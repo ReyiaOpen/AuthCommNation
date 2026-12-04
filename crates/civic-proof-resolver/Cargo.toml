@@ -1,0 +1,22 @@
+[package]
+name = "civic-proof-resolver"
+description = "Reference proof resolver for the Civic Proof protocol: write-once storage of sealed proofs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+civic-proof-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+axum.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+clap.workspace = true
+sha2 = "0.11"
+subtle = "2"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

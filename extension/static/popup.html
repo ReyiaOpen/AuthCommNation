@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Civic Proof</title>
+<link rel="stylesheet" href="pages.css">
+<style>
+  body { width: 360px; padding: 14px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  header h1 { margin: 0; font-size: 1.15rem; }
+  .history { list-style: none; padding: 0; margin: 0; }
+  .history li { display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
+  .history li:first-child { border-top: 0; padding-top: 0; }
+  .history .preview { overflow-wrap: anywhere; }
+  .result { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header><h1>Civic Proof</h1><span class="muted small">prototype</span></header>
+
+<section class="card" aria-labelledby="h-credential">
+  <h2 id="h-credential">Your credential</h2>
+  <div id="credential-none" hidden>
+    <p>You have no credential yet. You can verify other people's messages without one.</p>
+    <div class="actions"><button class="primary" id="enroll">Get a demo credential</button></div>
+  </div>
+  <div id="credential-some" hidden>
+    <p><strong id="claim-label"></strong> <span class="tag" id="demo-tag" hidden>DEMO</span></p>
+    <dl class="small"><dt>Issuer</dt><dd id="issuer-name"></dd><dt>Valid until</dt><dd id="valid-until"></dd></dl>
+    <p class="callout bad small" id="expired" hidden style="margin-top:10px">This credential has expired. Renew it to keep signing.</p>
+    <div class="actions" style="margin-top:10px"><button class="danger" id="forget">Remove</button><button id="renew">Renew</button></div>
+  </div>
+</section>
+
+<section class="card" id="site-card" aria-labelledby="h-site" hidden>
+  <h2 id="h-site">This site</h2>
+  <p class="small" id="site-text"></p>
+  <div class="actions"><button id="enable-site" hidden>Turn on for this site</button></div>
+</section>
+
+<section class="card" aria-labelledby="h-settings">
+  <h2 id="h-settings">Checking markers</h2>
+  <label class="check"><input type="checkbox" id="auto-verify"><span>Check markers automatically<br><span class="muted small">Each check asks the proof service for one sealed proof. Turn this off to check only the markers you select.</span></span></label>
+</section>
+
+<section class="card" aria-labelledby="h-history">
+  <h2 id="h-history">Messages you signed</h2>
+  <p class="muted small" id="history-empty">Nothing signed yet.</p>
+  <ul class="history" id="history"></ul>
+</section>
+
+<section class="card" aria-labelledby="h-manual">
+  <h2 id="h-manual">Check a copied message</h2>
+  <label for="manual-text" class="small muted">Paste the message together with its marker</label>
+  <textarea id="manual-text" rows="4"></textarea>
+  <div class="actions" style="margin-top:8px"><button id="manual-verify">Check</button></div>
+  <div id="manual-results" aria-live="polite"></div>
+</section>
+
+<p class="callout bad small" id="error" role="alert" hidden></p>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

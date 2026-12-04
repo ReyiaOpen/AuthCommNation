@@ -1,0 +1,27 @@
+[package]
+name = "civic-proof-core"
+description = "Canonicalization, markers and message-bound anonymous credential proofs for the Civic Proof protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zkryptium = { version = "0.9", default-features = false, features = ["bbsplus", "bbsplus_blind"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+sha2 = "0.11"
+hkdf = "0.13"
+chacha20poly1305 = "0.11"
+getrandom = "0.4"
+base64 = "0.23"
+unicode-normalization = "0.1"
+zeroize = { version = "1", features = ["derive"] }
+subtle = "2"
+
+[dev-dependencies]
+proptest = "1"
+# Keeps the generated test vector files in a readable field order.
+serde_json = { workspace = true, features = ["preserve_order"] }

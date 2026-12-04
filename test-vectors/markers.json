@@ -1,0 +1,215 @@
+{
+  "format": "civic-proof test vectors: cp1 markers",
+  "valid": [
+    {
+      "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "hint": "DK",
+      "secret_hex": "ee417d997da943cbcbe2c4facd1d8040",
+      "lookup_id": "_dQxcQXIJKDnRgSD4HIdOg"
+    },
+    {
+      "marker": "[cp1:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "hint": null,
+      "secret_hex": "ee417d997da943cbcbe2c4facd1d8040",
+      "lookup_id": "_dQxcQXIJKDnRgSD4HIdOg"
+    },
+    {
+      "marker": "[cp1:SE:AAAAAAAAAAAAAAAAAAAAAA]",
+      "hint": "SE",
+      "secret_hex": "00000000000000000000000000000000",
+      "lookup_id": "-6dn9qzGlVx1ickMNdGUvQ"
+    },
+    {
+      "marker": "[cp1:DK:_-_-_-_-_-_-_-_-_-_-_w]",
+      "hint": "DK",
+      "secret_hex": "ffeffeffeffeffeffeffeffeffeffeff",
+      "lookup_id": "WpCy1F2hYJzp4N0zKME35Q"
+    },
+    {
+      "marker": "[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]",
+      "hint": "DK",
+      "secret_hex": "666f6f62617262617a71757831323334",
+      "lookup_id": "j3EHm65beAVu8jcRViNLjQ"
+    }
+  ],
+  "invalid": [
+    {
+      "marker": "",
+      "why": "empty"
+    },
+    {
+      "marker": "cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA",
+      "why": "no brackets"
+    },
+    {
+      "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQ]",
+      "why": "21 characters"
+    },
+    {
+      "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQAA]",
+      "why": "23 characters"
+    },
+    {
+      "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQB]",
+      "why": "unused trailing bits are not zero"
+    },
+    {
+      "marker": "[cp1:dk:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "why": "lower-case hint"
+    },
+    {
+      "marker": "[cp1:DNK:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "why": "three-letter hint"
+    },
+    {
+      "marker": "[cp1:D1:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "why": "hint is not two letters"
+    },
+    {
+      "marker": "[cp2:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "why": "unknown format version"
+    },
+    {
+      "marker": "[CP1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "why": "upper-case prefix"
+    },
+    {
+      "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2A+A]",
+      "why": "standard base64 alphabet"
+    },
+    {
+      "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQ=]",
+      "why": "padding"
+    },
+    {
+      "marker": "[cp1:DK: 7kF9mX2pQ8vL4sT6zR2AQA]",
+      "why": "inner space"
+    },
+    {
+      "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA] ",
+      "why": "trailing data"
+    },
+    {
+      "marker": " [cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "why": "leading data"
+    },
+    {
+      "marker": "[cp1::7kF9mX2pQ8vL4sT6zR2AQA]",
+      "why": "empty hint"
+    },
+    {
+      "marker": "\uff3bcp1:DK:7kF9mX2pQ8vL4sT6zR2AQA\uff3d",
+      "why": "fullwidth brackets"
+    }
+  ],
+  "segmentation": [
+    {
+      "name": "no-marker",
+      "text": "Just a message.",
+      "segments": [],
+      "unsigned_tail": "Just a message."
+    },
+    {
+      "name": "marker-at-end",
+      "text": "Statement.\n\n[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "segments": [
+        {
+          "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+          "content": "Statement.\n\n"
+        }
+      ],
+      "unsigned_tail": ""
+    },
+    {
+      "name": "marker-on-same-line",
+      "text": "Statement. [cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "segments": [
+        {
+          "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+          "content": "Statement. "
+        }
+      ],
+      "unsigned_tail": ""
+    },
+    {
+      "name": "unsigned-tail",
+      "text": "Statement. [cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA] Added later.",
+      "segments": [
+        {
+          "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+          "content": "Statement. "
+        }
+      ],
+      "unsigned_tail": " Added later."
+    },
+    {
+      "name": "quote-and-reply",
+      "text": "> Quoted statement.\n> [cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]\n\nMy reply.\n[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]\n",
+      "segments": [
+        {
+          "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+          "content": "> Quoted statement.\n> "
+        },
+        {
+          "marker": "[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]",
+          "content": "\n\nMy reply.\n"
+        }
+      ],
+      "unsigned_tail": "\n"
+    },
+    {
+      "name": "adjacent-markers",
+      "text": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA][cp1:SE:AAAAAAAAAAAAAAAAAAAAAA]",
+      "segments": [
+        {
+          "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+          "content": ""
+        },
+        {
+          "marker": "[cp1:SE:AAAAAAAAAAAAAAAAAAAAAA]",
+          "content": ""
+        }
+      ],
+      "unsigned_tail": ""
+    },
+    {
+      "name": "malformed-marker-is-text",
+      "text": "Reply with [cp1:broken] noise [cp1:7kF9mX2pQ8vL4sT6zR2AQA] tail",
+      "segments": [
+        {
+          "marker": "[cp1:7kF9mX2pQ8vL4sT6zR2AQA]",
+          "content": "Reply with [cp1:broken] noise "
+        }
+      ],
+      "unsigned_tail": " tail"
+    },
+    {
+      "name": "lower-case-hint-is-text",
+      "text": "Text [cp1:dk:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "segments": [],
+      "unsigned_tail": "Text [cp1:dk:7kF9mX2pQ8vL4sT6zR2AQA]"
+    },
+    {
+      "name": "prefix-before-marker",
+      "text": "[cp1:[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "segments": [
+        {
+          "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+          "content": "[cp1:"
+        }
+      ],
+      "unsigned_tail": ""
+    },
+    {
+      "name": "multibyte",
+      "text": "R\u00f8dgr\u00f8d med fl\u00f8de \ud83c\udde9\ud83c\uddf0 [cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA] \u00e6\u00f8\u00e5",
+      "segments": [
+        {
+          "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+          "content": "R\u00f8dgr\u00f8d med fl\u00f8de \ud83c\udde9\ud83c\uddf0 "
+        }
+      ],
+      "unsigned_tail": " \u00e6\u00f8\u00e5"
+    }
+  ]
+}

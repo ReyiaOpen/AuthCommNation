@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign this message? – Civic Proof</title>
+<link rel="stylesheet" href="pages.css">
+<style>
+  html { font-size: 15px; }
+  main { max-width: 34rem; margin: 0 auto; padding: 18px 18px 90px; }
+  footer .actions { max-width: 34rem; margin: 0 auto; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px; background: var(--surface); border-top: 1px solid var(--line); }
+  #origin { font-weight: 600; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main id="content" hidden>
+  <h1>Sign this message?</h1>
+  <p class="muted">Requested on <span id="origin"></span></p>
+
+  <h2 id="h-text">Exactly this text will be signed</h2>
+  <div class="signed-text" id="text" tabindex="0" role="textbox" aria-readonly="true" aria-multiline="true" aria-labelledby="h-text"></div>
+  <p class="muted small">Extra spaces and blank lines are ignored. Any other change after signing, even one character, makes the signature fail.</p>
+
+  <div class="callout" id="lint" role="alert" hidden><strong>Check this text carefully</strong><ul id="lint-list"></ul></div>
+
+  <div class="card">
+    <h2>Readers will be able to verify</h2>
+    <ul>
+      <li><strong id="claim-label"></strong> <span class="tag" id="demo-tag" hidden>DEMO</span></li>
+      <li>That the holder of that credential authorized this exact text</li>
+      <li>The credential's validity period and today's date</li>
+    </ul>
+    <h2>Not revealed</h2>
+    <ul>
+      <li>Your name, CPR number or any other identity detail</li>
+      <li>Which credential holder you are, or which other messages are yours</li>
+    </ul>
+    <p class="muted small" style="margin:0">The account you post from, and what you write, can still identify you.</p>
+  </div>
+  <div class="callout bad" id="error" role="alert" hidden></div>
+</main>
+<main id="closed" hidden>
+  <h1>This signing request is no longer open</h1>
+  <p class="muted">Nothing was signed. You can close this window.</p>
+</main>
+<footer><div class="actions"><button id="cancel">Cancel</button><button class="primary" id="approve" disabled>Sign and add marker</button></div></footer>
+<script type="module" src="approve.js"></script>
+</body>
+</html>

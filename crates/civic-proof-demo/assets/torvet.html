@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torvet – demo forum</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f1ea; --card: #fffdf9; --ink: #2a2118; --muted: #6f6253; --line: #dfd5c6;
+    --accent: #9a3412; --accent-ink: #ffffff; --quote: #f0e8db; --note-bg: #fff4d6; --note-ink: #5c4300;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171310; --card: #211b16; --ink: #efe6da; --muted: #a99a88; --line: #3a3027;
+      --accent: #f4a67c; --accent-ink: #20120a; --quote: #2b231c; --note-bg: #3f3200; --note-ink: #ffe8a1; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  .note { background: var(--note-bg); color: var(--note-ink); text-align: center; padding: .5rem 1rem; font: .875rem/1.4 system-ui, sans-serif; }
+  header.site { max-width: 44rem; margin: 0 auto; padding: 1.75rem 1rem .25rem; border-bottom: 3px double var(--line); }
+  header.site h1 { margin: 0; font-size: 2rem; font-weight: 700; }
+  header.site p { margin: 0 0 .75rem; color: var(--muted); font-style: italic; }
+  main { max-width: 44rem; margin: 0 auto; padding: 0 1rem 4rem; }
+  .ui { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: .9375rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: .375rem; padding: 1rem 1.25rem; margin: 1rem 0; }
+  label { display: block; color: var(--muted); margin-bottom: .25rem; }
+  input[type=text] { width: 100%; font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: .25rem; padding: .4rem .6rem; }
+  #editor { min-height: 8rem; border: 1px solid var(--line); border-radius: .25rem; padding: .6rem .75rem; margin-top: .75rem; overflow-wrap: anywhere; }
+  #editor:empty::before { content: attr(data-placeholder); color: var(--muted); }
+  input:focus-visible, #editor:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: .25rem; background: transparent; color: var(--ink); padding: .3rem .8rem; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; padding: .45rem 1.1rem; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .75rem; }
+  #quoting { background: var(--quote); border-left: 4px solid var(--accent); padding: .5rem .75rem; margin-top: .75rem; display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+  #quoting[hidden] { display: none; }
+  article header { color: var(--muted); margin-bottom: .25rem; }
+  article header strong { color: var(--ink); }
+  article p { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+  blockquote { margin: .5rem 0 1rem; padding: .6rem 1rem .1rem; background: var(--quote); border-left: 4px solid var(--line); }
+  blockquote cite { display: block; font-style: normal; color: var(--muted); margin-bottom: .35rem; }
+  article footer { display: flex; gap: .5rem; border-top: 1px solid var(--line); padding-top: .6rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="note" role="note">Fictional demo platform. Not a real service; posts are kept in memory and visible to anyone using this demo.</div>
+<header class="site"><h1>Torvet</h1><p>The town square – a demo forum</p></header>
+<main>
+  <section class="card" aria-label="Write a post">
+    <div class="ui">
+      <label for="author">Display name (any pseudonym)</label>
+      <input type="text" id="author" value="Mågen fra Skagen" maxlength="40" autocomplete="off">
+    </div>
+    <div id="quoting" class="ui" hidden><span id="quoting-label"></span><button id="quoting-clear" aria-label="Remove quote">Remove</button></div>
+    <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Post text" data-placeholder="Write something for the square…"></div>
+    <div class="row ui"><span></span><button class="primary" id="post">Publish</button></div>
+  </section>
+  <section id="thread" aria-label="Posts" aria-live="polite"></section>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const editor = $('editor'), thread = $('thread');
+  let quoting = null;
+  const api = (path, method = 'GET', body) => fetch('/api/posts' + path, {
+    method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined,
+  });
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+
+  // This platform re-renders what users wrote: blank lines become paragraphs, single
+  // line breaks become <br>, runs of spaces collapse, and URLs turn into links.
+  function renderText(text) {
+    return text.split(/\n\s*\n/).filter((p) => p.trim()).map((paragraph) => {
+      const p = el('p');
+      paragraph.split('\n').forEach((line, i) => {
+        if (i) p.append(el('br'));
+        line.split(/(https?:\/\/[^\s<>"']+)/).forEach((part, j) => {
+          p.append(j % 2 ? el('a', { href: part, rel: 'noopener nofollow', textContent: part }) : part);
+        });
+      });
+      return p;
+    });
+  }
+
+  function setQuote(post) {
+    quoting = post ? { author: post.author, text: post.text } : null;
+    $('quoting').hidden = !quoting;
+    $('quoting-label').textContent = quoting ? 'Quoting ' + quoting.author : '';
+    if (quoting) editor.focus();
+  }
+
+  function renderPost(post) {
+    const article = el('article', { className: 'card post' });
+    article.dataset.postId = post.id;
+    article.append(el('header', { className: 'ui' }, el('strong', { textContent: post.author }), ' wrote'));
+    if (post.quote) {
+      article.append(el('blockquote', {}, el('cite', { className: 'ui', textContent: post.quote.author + ' wrote:' }),
+        el('div', { className: 'quote-body' }, ...renderText(post.quote.text))));
+    }
+    article.append(el('div', { className: 'body' }, ...renderText(post.text)));
+    const quote = el('button', { textContent: 'Quote' });
+    quote.addEventListener('click', () => setQuote(post));
+    const copy = el('button', { textContent: 'Copy text' });
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(post.text);
+      copy.textContent = 'Copied';
+      setTimeout(() => (copy.textContent = 'Copy text'), 1500);
+    });
+    article.append(el('footer', { className: 'ui' }, quote, copy));
+    return article;
+  }
+
+  async function refresh() {
+    const posts = await (await api('')).json();
+    thread.replaceChildren(...posts.map(renderPost));
+  }
+
+  $('quoting-clear').addEventListener('click', () => setQuote(null));
+  $('post').addEventListener('click', async () => {
+    const text = editor.innerText;
+    if (!text.trim()) return;
+    await api('', 'POST', { author: $('author').value, text, quote: quoting });
+    editor.replaceChildren();
+    setQuote(null);
+    refresh();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

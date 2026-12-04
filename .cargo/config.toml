@@ -1,0 +1,4 @@
+# getrandom needs an explicit backend on wasm32-unknown-unknown (browser / extension
+# service worker): use the Web Crypto API through wasm-bindgen.
+[target.wasm32-unknown-unknown]
+rustflags = ['--cfg', 'getrandom_backend="wasm_js"']

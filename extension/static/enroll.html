@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get a credential – Civic Proof</title>
+<link rel="stylesheet" href="pages.css">
+<style>
+  html { font-size: 16px; }
+  main { max-width: 38rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.6rem; margin-bottom: .75rem; }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted small">Civic Proof · prototype</p>
+
+  <section id="step-start" hidden>
+    <h1>Get a credential for signing messages</h1>
+    <p>A credential lets you show that a message was written by someone with a verified attribute, without showing who you are.</p>
+    <div class="callout">This prototype uses a <strong>mock identity broker</strong> with fictional test identities, not MitID. The credential you get is a demo credential and proves nothing about a real person.</div>
+    <div class="card">
+      <h2>What the issuer learns</h2>
+      <ul><li>That the broker authenticated you, and at which assurance level</li><li>Whether you have a CPR number: yes or no, never the number</li></ul>
+      <h2>What nobody learns</h2>
+      <ul><li>Which messages you sign, or where you post them. The issuer is not contacted when you sign or when someone checks a message.</li><li>Which credential holder signed a given message. Every signature is freshly randomized and cannot be linked to you or to your other messages by the proof itself.</li></ul>
+    </div>
+    <div class="actions"><button class="primary" id="start">Continue to the mock sign-in</button></div>
+  </section>
+
+  <section id="step-working" hidden>
+    <h1>Receiving your credential…</h1>
+    <p class="muted">Your wallet is completing the issuance with the issuer.</p>
+  </section>
+
+  <section id="step-done" hidden>
+    <h1>Your credential is ready</h1>
+    <div class="card">
+      <p><strong id="claim-label"></strong> <span class="tag" id="demo-tag" hidden>DEMO</span></p>
+      <dl><dt>Issuer</dt><dd id="issuer-name"></dd><dt>Valid</dt><dd id="validity"></dd></dl>
+    </div>
+    <p>It is stored in this browser profile only. To sign a message, write it on a site where Civic Proof is turned on and choose <strong>Sign</strong> next to the text field.</p>
+    <p class="muted">Everyone who enrolls in the same period receives a credential with the same visible attributes, so the attributes shown with your signatures do not single you out.</p>
+    <div class="actions"><button id="close">Close this tab</button></div>
+  </section>
+
+  <section id="step-error" hidden>
+    <h1>No credential was issued</h1>
+    <div class="callout bad" id="error-text" role="alert"></div>
+    <div class="actions"><button class="primary" id="retry">Start again</button></div>
+  </section>
+</main>
+<script type="module" src="enroll.js"></script>
+</body>
+</html>

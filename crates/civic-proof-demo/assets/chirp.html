@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chirp – demo microblog</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #eef3f8; --card: #ffffff; --ink: #14202b; --muted: #5a6b7b; --line: #d5dfe8;
+    --accent: #1565c0; --accent-ink: #ffffff; --danger: #b3261e; --note-bg: #fff4d6; --note-ink: #5c4300;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f151b; --card: #18212a; --ink: #e6edf3; --muted: #94a3b3; --line: #2a3643;
+      --accent: #7ab8ff; --accent-ink: #0b1620; --danger: #ffb4ab; --note-bg: #3f3200; --note-ink: #ffe8a1; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .note { background: var(--note-bg); color: var(--note-ink); text-align: center; padding: .5rem 1rem; font-size: .875rem; }
+  header.site { display: flex; align-items: baseline; gap: .75rem; max-width: 38rem; margin: 0 auto; padding: 1.5rem 1rem .5rem; }
+  header.site h1 { margin: 0; font-size: 1.75rem; letter-spacing: -.02em; }
+  header.site span { color: var(--muted); }
+  main { max-width: 38rem; margin: 0 auto; padding: 0 1rem 4rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; margin: .75rem 0; }
+  label { display: block; font-size: .875rem; color: var(--muted); margin-bottom: .25rem; }
+  input[type=text], textarea { width: 100%; font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: .5rem; padding: .5rem .75rem; }
+  textarea { min-height: 7rem; resize: vertical; margin-top: .75rem; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .75rem; }
+  .count { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+  button { font: inherit; cursor: pointer; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); padding: .35rem .9rem; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; padding: .5rem 1.25rem; }
+  button.danger { color: var(--danger); }
+  article header { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+  .avatar { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; flex: none; }
+  .author { font-weight: 600; overflow-wrap: anywhere; }
+  .edited { color: var(--muted); font-size: .8125rem; }
+  .post-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: .5rem; margin-top: .75rem; flex-wrap: wrap; }
+  .actions button { font-size: .875rem; }
+  .empty { color: var(--muted); text-align: center; padding: 2rem 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<div class="note" role="note">Fictional demo platform. Not a real service; posts are kept in memory and visible to anyone using this demo.</div>
+<header class="site"><h1>Chirp</h1><span>demo microblog</span></header>
+<main>
+  <section class="card" aria-label="Write a post">
+    <label for="handle">Your handle (any pseudonym)</label>
+    <input type="text" id="handle" value="@nordlys_42" maxlength="40" autocomplete="off">
+    <label for="compose" class="sr-only">Post text</label>
+    <textarea id="compose" maxlength="1000" placeholder="What's happening?"></textarea>
+    <div class="row"><span class="count" id="count" aria-live="off">0 / 1000</span><button class="primary" id="post">Post</button></div>
+  </section>
+  <section id="timeline" aria-label="Timeline" aria-live="polite"></section>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const compose = $('compose'), handle = $('handle'), timeline = $('timeline');
+  const api = (path, method = 'GET', body) => fetch('/api/posts' + path, {
+    method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined,
+  });
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+
+  function renderPost(post) {
+    const text = el('div', { className: 'post-text', textContent: post.text });
+    const actions = el('div', { className: 'actions' });
+    const article = el('article', { className: 'card post' },
+      el('header', {}, el('div', { className: 'avatar', textContent: (post.author.replace(/^@/, '')[0] || '?').toUpperCase(), ariaHidden: 'true' }),
+        el('div', {}, el('div', { className: 'author', textContent: post.author }), post.edited ? el('div', { className: 'edited', textContent: 'edited' }) : '')),
+      text, actions);
+    article.dataset.postId = post.id;
+
+    const copy = el('button', { textContent: 'Copy text' });
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(post.text);
+      copy.textContent = 'Copied';
+      setTimeout(() => (copy.textContent = 'Copy text'), 1500);
+    });
+    const edit = el('button', { textContent: 'Edit' });
+    edit.addEventListener('click', () => {
+      const box = el('textarea', { value: post.text, maxLength: 1000, ariaLabel: 'Edit post text' });
+      const save = el('button', { className: 'primary', textContent: 'Save edit' });
+      const cancel = el('button', { textContent: 'Cancel' });
+      save.addEventListener('click', async () => { await api('/' + post.id, 'PUT', { text: box.value }); refresh(); });
+      cancel.addEventListener('click', refresh);
+      text.replaceWith(box);
+      actions.replaceChildren(save, cancel);
+      box.focus();
+    });
+    const del = el('button', { className: 'danger', textContent: 'Delete' });
+    del.addEventListener('click', async () => { await api('/' + post.id, 'DELETE'); refresh(); });
+    actions.append(copy, edit, del);
+    return article;
+  }
+
+  async function refresh() {
+    const posts = await (await api('')).json();
+    timeline.replaceChildren(...(posts.length ? posts.map(renderPost) : [el('p', { className: 'empty', textContent: 'No posts yet.' })]));
+  }
+
+  compose.addEventListener('input', () => { $('count').textContent = compose.value.length + ' / 1000'; });
+  $('post').addEventListener('click', async () => {
+    if (!compose.value.trim()) return;
+    await api('', 'POST', { author: handle.value, text: compose.value });
+    compose.value = '';
+    $('count').textContent = '0 / 1000';
+    refresh();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>
