@@ -1,0 +1,21 @@
+[package]
+name = "civic-proof-wasm"
+description = "WebAssembly bindings of civic-proof-core for browser extensions and web clients"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+civic-proof-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen = "=0.2.130"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# Selects the Web Crypto backend for every getrandom user in the dependency tree.
+getrandom = { version = "0.4", features = ["wasm_js"] }

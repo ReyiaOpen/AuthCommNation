@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "issuers": [
+    {
+      "id": "demo-issuer.civic-proof.example",
+      "name": "Civic Proof demo issuer (mock identities)",
+      "jurisdiction": "DK",
+      "demo": true,
+      "claims": [
+        "DK_CPR_REGISTERED"
+      ],
+      "keys": [
+        {
+          "kid": "demo-2026",
+          "alg": "BBS-BLS12-381-SHA-256",
+          "public_key": "kXh-a6jeDPsJle5FCRSkr8U40JF2hu2aiVmdtx2zaQVQJ18CkS7_9MtvfTiHQp30Ag9y36mGZcmM3C_ntgaTwVOXcAB-91yqJ_-iDQKyVD4Tj3af0qQUIMYtxrIPpLOT",
+          "status": "active"
+        }
+      ]
+    }
+  ],
+  "resolvers": [
+    "http://localhost:8788"
+  ]
+}

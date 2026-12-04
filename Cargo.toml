@@ -1,0 +1,38 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/civic-proof-core",
+    "crates/civic-proof-wasm",
+    "crates/civic-proof-cli",
+    "crates/civic-proof-issuer",
+    "crates/civic-proof-resolver",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/ReyiaOpen/AuthCommNation"
+rust-version = "1.88"
+
+[workspace.dependencies]
+civic-proof-core = { path = "crates/civic-proof-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "fs"] }
+tower-http = { version = "0.7", features = ["cors"] }
+clap = { version = "4", features = ["derive", "env"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+
+# The WebAssembly build is shipped inside the browser extension: optimise for size.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

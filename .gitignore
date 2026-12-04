@@ -1,0 +1,8 @@
+/target/
+node_modules/
+/extension/dist/
+/extension/wasm/
+/e2e/artifacts/
+/.data/
+*.log
+.DS_Store
