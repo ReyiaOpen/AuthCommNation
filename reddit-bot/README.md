@@ -17,11 +17,11 @@ a marker and nothing more. This bot does the actual check, with the same protoco
 core the browser extension uses. [`automoderator.yaml`](automoderator.yaml) has
 two AutoModerator rules that work well next to it.
 
-A Reddit-hosted app (Devvit) would be easier for communities to install. It would
-need Reddit to approve the proof store's domain, and it is not clear that Reddit's
-runtime can run the WebAssembly core. The parts here that do not touch Reddit's
-API (`html-text`, `checker`, `decide`) are separate so that such an app could
-reuse them.
+There are two ways to run it. This directory is a stand-alone bot that polls
+Reddit's classic API with its own account. [`../reddit-devvit/`](../reddit-devvit/)
+is the same bot as an app for Devvit, Reddit's own app platform, which is what
+Reddit now steers new developers to. Both share the code here that does not touch
+Reddit (`html-text`, `markdown-text`, `checker`, `decide`, `moderator`).
 
 ## What it does
 
@@ -144,8 +144,8 @@ a reader's browser extension would, and not the Markdown source.
   (`\[cp1:…\]`); the bot reads the rendered form, where they are gone.
 * **Markdown mode.** Plain paragraphs work. Formatting does not: `**bold**` is
   signed with its asterisks and displayed without them. The bot recognizes this
-  case and says the text "does not match as displayed" instead of calling it
-  altered.
+  case and says the text is "not confirmed as displayed" instead of calling it
+  altered, and does not report it.
 * **Line breaks.** A single line break inside a Markdown paragraph is displayed as
   a space, which is a different text. Separate lines with a blank line.
 * **Quotes.** A signed statement quoted in someone else's comment verifies there
@@ -179,6 +179,6 @@ a reader's browser extension would, and not the Markdown source.
 npm test        # needs `cargo build` and scripts/build-wasm.sh
 ```
 
-Thirty-one tests: how rendered HTML becomes text, every decision and its wording, and
+Thirty-eight tests: how rendered HTML becomes text, every decision and its wording, and
 the whole loop with real signatures and a real proof store against a local
 stand-in for Reddit's API.

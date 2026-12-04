@@ -34,8 +34,15 @@ export function withDefaults(config) {
 
 const RETRY_REASONS = new Set(['resolver_unreachable', 'proof_unreadable']);
 
-/** Sorts a verification result into what it means for moderation. */
-export function classify({ result }) {
+/**
+ * Sorts a check into what it means for moderation:
+ * `verified`, `mismatch` (demonstrably not the signed text), `unconfirmed` (a signature
+ * matches, but not in a form readers are sure to see), `unclear` (formatted text that
+ * could not be matched either way), `lapsed`, `retry` or `unavailable`.
+ */
+export function classify({ result, unconfirmed, unclear }) {
+  if (unconfirmed) return 'unconfirmed';
+  if (unclear) return 'unclear';
   if (result.status === 'verified') return 'verified';
   if (result.status === 'invalid') return 'mismatch';
   if (result.status === 'expired' || result.status === 'revoked') return 'lapsed';
@@ -53,10 +60,11 @@ function verdict(segment, which) {
       const since = result.reason === 'ok_historical' ? ' The credential has expired since then.' : '';
       return `**Verified:** ${result.claim_label}${issuer}. The ${words(segment.words)} before ${which} are exactly what a credential holder signed.${since}`;
     }
+    case 'unconfirmed':
+      return `**Not confirmed as displayed.** ${capitalize(which)} matches this text, but the text contains formatting, and this check cannot be certain how Reddit displays it. Signing plain paragraphs without formatting avoids this.`;
+    case 'unclear':
+      return `**Could not be matched.** The text before ${which} contains formatting this check cannot follow, and it did not match what was signed. This is not a finding that the text was altered.`;
     case 'mismatch':
-      if (segment.displayDiffers) {
-        return `**Does not match as displayed.** ${capitalize(which)} matches the text as it was typed, but Reddit shows that text differently, so readers cannot confirm it. Signing plain paragraphs without formatting avoids this.`;
-      }
       if (result.reason === 'content_mismatch') {
         return `**Does not match.** The text before ${which} is not the text that was signed. It may have been edited after signing, or the marker may have been copied from another message. This check cannot tell which, or by whom.`;
       }
@@ -118,14 +126,17 @@ export function decide({ check, settings, required, previous }) {
     report: null,
     remove: false,
     retry: has('retry'),
-    signature: JSON.stringify([check.segments.map((s) => [s.result.reason, s.displayDiffers, s.words]), check.unsignedWords, required]),
+    signature: JSON.stringify([check.segments.map((s) => [s.result.reason, s.unconfirmed, s.unclear, s.words]), check.unsignedWords, required]),
   };
 
   if (has('mismatch')) {
     if (settings.report.mismatch) decision.report = 'Civic Proof: a marker does not match the text before it';
     if (settings.remove.mismatch) decision.remove = true;
+  } else if (has('unclear') && settings.report.mismatch) {
+    // Not a finding, but worth a moderator's glance: formatting must not be a way around the check.
+    decision.report = 'Civic Proof: a marker could not be matched to formatted text';
   }
-  const worthSaying = (settings.reply.verified && has('verified')) || (settings.reply.mismatch && has('mismatch'));
+  const worthSaying = (settings.reply.verified && has('verified')) || (settings.reply.mismatch && (has('mismatch') || has('unconfirmed') || has('unclear')));
   // Once the bot has replied, it keeps that reply truthful as things change.
   if (check.segments.length && (worthSaying || previous?.replyName)) decision.replyText = replyText(check, settings);
 

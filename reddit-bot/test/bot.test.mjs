@@ -192,7 +192,8 @@ test('text signed as Markdown but displayed differently is explained, not called
     html: `<div class="md"><p>I <strong>really</strong> agree with this.</p>\n\n<p>${marker}</p>\n</div>`,
   });
   await bot.runOnce();
-  assert.match(fake.changes('comment')[0].text, /Does not match as displayed/);
+  assert.match(fake.changes('comment')[0].text, /Not confirmed as displayed/);
+  assert.equal(fake.changes('report').length, 0, 'formatting is not grounds for a report');
 });
 
 test('a quoted signed statement verifies inside someone else\'s comment, and the rest is marked as uncovered', async () => {
@@ -304,4 +305,35 @@ test('a ready-made access token is used as it is, and a network block is reporte
 
   fake.blocked = true;
   await assert.rejects(withToken('token-1').newPosts(['test']), /Reddit blocked the request before looking at it.*another network/);
+});
+
+// On Reddit's Devvit platform a comment arrives as Markdown only, without rendered HTML.
+test('Markdown alone: plain text verifies, formatted text never does', async () => {
+  const checker = createChecker({ core, policy, resolvers: [RESOLVER] });
+  const escaped = (marker) => marker.replace(/[[\]]/g, '\\$&');
+  const outcome = async (markdown) => {
+    const { segments, unsignedWords } = await checker.check({ markdown });
+    return [segments.map((s) => (s.unconfirmed ? 'unconfirmed' : s.unclear ? 'unclear' : s.result.reason)), unsignedWords];
+  };
+
+  // As stored by the rich text editor: escaped punctuation, escaped marker.
+  const marker = await sign(STATEMENT);
+  assert.deepEqual(await outcome(`${STATEMENT.replace('.', '\\.')}\n\n${escaped(marker)}`), [['ok'], 0]);
+  assert.deepEqual(await outcome(`${STATEMENT.replace('broader', 'narrower')}\n\n${escaped(marker)}`), [['content_mismatch'], 0]);
+
+  // Signed in the rich text editor with a bold word: the displayed text was signed.
+  const bold = await sign('I really agree with this.');
+  assert.deepEqual(await outcome(`I **really** agree with this\\.\n\n${escaped(bold)}`), [['unconfirmed'], 0]);
+  // Signed in Markdown mode: the source was signed, asterisks included.
+  const typed = await sign('I **really** agree with this.');
+  assert.deepEqual(await outcome(`I **really** agree with this.\n\n${typed}`), [['unconfirmed'], 0]);
+  // A marker under formatted text it was never issued for: neither verified nor called altered.
+  assert.deepEqual(await outcome(`Something *else* entirely.\n\n${marker}`), [['unclear'], 0]);
+
+  // Formatting in a reply does not cast doubt on a plain quotation above it.
+  assert.deepEqual(await outcome(`> ${STATEMENT} ${escaped(marker)}\n\nI *only* half agree.`), [['ok'], 4]);
+  // Several statements in one comment are judged one by one.
+  assert.deepEqual(await outcome(`${STATEMENT} ${marker}\n\nI **really** agree with this. ${typed}\n\nUnsigned.`), [['ok', 'unconfirmed'], 1]);
+  // Something shaped like a marker but not valid is ordinary text.
+  assert.deepEqual(await outcome(`${STATEMENT} [cp1:DK:7kF9mX2pQ8vL4sT6zR2AQB]`), [[], 11]);
 });

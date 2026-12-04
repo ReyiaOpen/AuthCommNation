@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { classify, decide, replyText, requiredNotice, withDefaults } from '../src/decide.mjs';
 
 const verified = { status: 'verified', reason: 'ok', integrity: true, claim_label: 'Danish civil registration verified', demo_issuer: true };
-const segment = (result, extra = {}) => ({ marker: '[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]', words: 9, result, displayDiffers: false, ...extra });
+const segment = (result, extra = {}) => ({ marker: '[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]', words: 9, result, unconfirmed: false, unclear: false, ...extra });
 const mismatch = { status: 'invalid', reason: 'content_mismatch', integrity: false, demo_issuer: false };
 const unreachable = { status: 'unavailable', reason: 'resolver_unreachable', integrity: false, demo_issuer: false };
 const notFound = { status: 'unavailable', reason: 'proof_not_found', integrity: false, demo_issuer: false };
@@ -41,10 +41,23 @@ test('a marker that does not match is reported, not removed, and explained witho
   assert.equal(run([segment(mismatch)], { settings: withDefaults({ subreddits: ['t'], remove: { mismatch: true } }) }).remove, true);
 });
 
-test('text that matches as typed but not as displayed is explained as such', () => {
-  const d = run([segment(mismatch, { displayDiffers: true })]);
-  assert.match(d.replyText, /Does not match as displayed/);
+test('a signature that matches formatted text is explained, not called verified and not reported', () => {
+  const d = run([segment(mismatch, { unconfirmed: true })]);
+  assert.equal(classify(segment(mismatch, { unconfirmed: true })), 'unconfirmed');
+  assert.match(d.replyText, /Not confirmed as displayed/);
   assert.match(d.replyText, /Signing plain paragraphs/);
+  assert.doesNotMatch(d.replyText, /Verified|Danish/);
+  assert.deepEqual([d.report, d.remove], [null, false]);
+});
+
+test('formatted text that matches nothing goes to the moderators without a verdict', () => {
+  const d = run([segment(mismatch, { unclear: true })]);
+  assert.equal(classify(segment(mismatch, { unclear: true })), 'unclear');
+  assert.match(d.replyText, /Could not be matched/);
+  assert.match(d.replyText, /not a finding that the text was altered/);
+  assert.match(d.report, /could not be matched to formatted text/);
+  assert.equal(d.remove, false);
+  assert.equal(run([segment(mismatch, { unclear: true })], { settings: withDefaults({ subreddits: ['t'], remove: { mismatch: true } }) }).remove, false);
 });
 
 test('unavailable proofs lead to no public statement and no report', () => {

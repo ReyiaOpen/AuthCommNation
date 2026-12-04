@@ -3,10 +3,10 @@
 
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 
-import { decide, withDefaults } from './decide.mjs';
+import { withDefaults } from './decide.mjs';
+import { createModerator } from './moderator.mjs';
 
 const MAX_REMEMBERED = 5000;
-const RETRY_MINUTES = [1, 5, 30, 120, 720];
 const FLAIR_TTL_MS = 5 * 60_000;
 
 /** Keeps the bot's memory in a JSON file, written atomically. */
@@ -45,18 +45,12 @@ export function createBot({ reddit, checker, config, store, log = console, now =
   if (!Array.isArray(settings.subreddits) || !settings.subreddits.length) throw new Error('The configuration names no subreddits.');
   const state = store.load() ?? { initialized: false, items: {} };
   const flairs = new Map(); // post fullname -> { flair, at }
-  const exempt = new Set([...settings.exempt, settings.username].filter(Boolean).map((name) => name.toLowerCase()));
   let warnedAboutEdited = false;
-
-  /** Performs one change on Reddit, or only says so in a dry run. */
-  async function act(description, perform) {
-    if (settings.dryRun) {
-      log.info(`[dry run] would ${description}`);
-      return null;
-    }
-    log.info(description);
-    return perform();
-  }
+  const records = {
+    get: async (name) => state.items[name],
+    set: async (name, record) => void (state.items[name] = record),
+  };
+  const moderator = createModerator({ reddit, checker, settings, records, log, now });
 
   async function flairOf(postName) {
     const cached = flairs.get(postName);
@@ -67,66 +61,14 @@ export function createBot({ reddit, checker, config, store, log = console, now =
   }
 
   async function isRequired(item) {
-    if (!settings.require || item.kind !== 'comment' || item.distinguished) return false;
+    if (!settings.require || item.kind !== 'comment' || item.distinguished || moderator.isSkipped(item)) return false;
     const flair = await flairOf(item.postName);
     return typeof flair === 'string' && flair.trim().toLowerCase() === settings.require.postFlair.trim().toLowerCase();
   }
 
-  const remember = (item, record) => {
-    state.items[item.name] = { ...record, edited: item.edited, checkedAt: now() };
-  };
-
-  async function process(item) {
-    const previous = state.items[item.name];
-    const required = await isRequired(item);
-    // Most content has no marker. Skip it without any lookups.
-    if (!item.html.includes('cp1:') && !required && !previous?.replyName) return remember(item, {});
-
-    const decision = decide({ check: await checker.check(item), settings, required, previous });
-    const record = { replyName: previous?.replyName, replyText: previous?.replyText, reported: previous?.reported, removed: previous?.removed, signature: decision.signature };
-
-    if (decision.remove && !record.removed) {
-      await act(`remove ${item.name}`, () => reddit.remove(item.name));
-      record.removed = !settings.dryRun;
-    }
-    if (decision.report && record.reported !== decision.report) {
-      await act(`report ${item.name}: ${decision.report}`, () => reddit.report(item.name, decision.report));
-      if (!settings.dryRun) record.reported = decision.report;
-    }
-    if (decision.replyText !== null && !record.replyName) {
-      const name = await act(`reply to ${item.name}`, () => reddit.reply(item.name, decision.replyText));
-      if (name) {
-        record.replyName = name;
-        record.replyText = decision.replyText;
-        if (settings.distinguish) {
-          await reddit.distinguish(name).catch((error) => log.warn(`Could not mark ${name} as a moderator comment: ${error.message}`));
-        }
-      }
-    } else if (decision.replyText !== null && record.replyText !== decision.replyText) {
-      await act(`update reply ${record.replyName} on ${item.name}`, () => reddit.editText(record.replyName, decision.replyText));
-      if (!settings.dryRun) record.replyText = decision.replyText;
-    } else if (decision.replyText === null && record.replyName) {
-      // The markers are gone, so the earlier reply no longer describes anything.
-      await act(`delete reply ${record.replyName} on ${item.name}`, () => reddit.delete(record.replyName));
-      if (!settings.dryRun) record.replyName = record.replyText = undefined;
-    }
-
-    if (decision.retry) {
-      const attempt = previous?.retries ?? 0;
-      if (attempt < RETRY_MINUTES.length) {
-        record.retries = attempt + 1;
-        record.retryAt = now() + RETRY_MINUTES[attempt] * 60_000;
-      }
-    }
-    remember(item, record);
-  }
-
-  const skipped = (item) => item.removed || item.author === '[deleted]' || exempt.has(item.author.toLowerCase());
-
   function prune() {
     const names = Object.keys(state.items);
     if (names.length <= MAX_REMEMBERED) return;
-    // Forget the oldest first, but never an item the bot has acted on recently enough to matter.
     names.sort((a, b) => state.items[a].checkedAt - state.items[b].checkedAt);
     for (const name of names.slice(0, names.length - MAX_REMEMBERED)) delete state.items[name];
   }
@@ -150,7 +92,7 @@ export function createBot({ reddit, checker, config, store, log = console, now =
       state.initialized = true;
       if (!settings.backfill) {
         // Start from now: what is already there is not acted on.
-        for (const item of [...posts, ...comments]) remember(item, {});
+        for (const item of [...posts, ...comments]) state.items[item.name] = { edited: item.edited, checkedAt: now() };
         store.save(state);
         return { handled: 0 };
       }
@@ -166,13 +108,9 @@ export function createBot({ reddit, checker, config, store, log = console, now =
 
     let handled = 0;
     for (const item of todo.values()) {
-      if (skipped(item)) {
-        remember(item, {});
-        continue;
-      }
       try {
-        await process(item);
-        handled++;
+        const { acted } = await moderator.handle(item, { required: await isRequired(item) });
+        if (acted) handled++;
       } catch (error) {
         // Left unrecorded, so the next round tries again.
         log.error(`Could not handle ${item.name}: ${error.message}`);
