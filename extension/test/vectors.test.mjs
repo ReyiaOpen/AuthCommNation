@@ -58,7 +58,7 @@ function check(name, result, expect) {
     else assert.deepEqual(result[key], expected, `${name}: ${key}`);
   }
   if (!result.integrity) {
-    for (const key of ['claim', 'claim_label', 'issuer', 'issuer_name', 'jurisdiction', 'signed_on', 'valid_until']) {
+    for (const key of ['claim', 'claim_label', 'issuer', 'issuer_name', 'jurisdiction', 'signed_on', 'valid_until', 'pseudonym']) {
       assert.equal(result[key], undefined, `${name}: ${key} reported without integrity`);
     }
     assert.equal(result.demo_issuer, false, name);
@@ -109,9 +109,9 @@ test('enrollment starts with a fresh commitment each time', () => {
   // holder's first step is checked.
   const { request, state } = JSON.parse(core.begin_issuance());
   assert.match(request.commitment, /^[A-Za-z0-9_-]{192}$/);
-  assert.deepEqual(Object.keys(state).sort(), ['holder_secret', 'prover_blind']);
+  assert.deepEqual(Object.keys(state).sort(), ['prover_blind', 'prover_nym']);
   const again = JSON.parse(core.begin_issuance());
   assert.notEqual(again.request.commitment, request.commitment);
-  assert.notEqual(again.state.holder_secret, state.holder_secret);
+  assert.notEqual(again.state.prover_nym, state.prover_nym);
   assert.equal(core.protocol_version(), 1);
 });

@@ -218,7 +218,7 @@ test('the published proof is sealed and reveals no identity', async () => {
   const marker = signedPost.match(MARKER)[0];
   const { stdout: exported } = await promisify(execFile)(bin('civic-proof'), ['export', marker], { cwd: root });
   const proof = JSON.parse(exported);
-  assert.deepEqual(Object.keys(proof).sort(), ['canon', 'claim', 'digest', 'issuer', 'kid', 'proof', 'signed_on', 'v', 'valid_from', 'valid_until']);
+  assert.deepEqual(Object.keys(proof).sort(), ['canon', 'claim', 'digest', 'issuer', 'kid', 'nym', 'proof', 'signed_on', 'v', 'valid_from', 'valid_until']);
   assert.doesNotMatch(exported, /anna|testesen|mock-sub|cpr[^_]|\d{6}-?\d{4}/i);
 
   // What the resolver holds is ciphertext: none of the proof's fields are readable.

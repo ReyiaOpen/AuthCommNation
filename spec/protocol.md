@@ -30,11 +30,19 @@ A proof that verifies establishes two things:
    from an issuer in the verifier's trust policy, attesting one named claim, for
    example `DK_CPR_REGISTERED`.
 
+It also carries one deliberate link:
+
+3. **The pseudonym's day.** A credential is one *pseudonym*, and a person can hold
+   only a few (five a year at the reference issuer). Every proof shows a tag that
+   is the same for all messages that pseudonym signs on the same day. A platform
+   can therefore count how many signed messages one pseudonym posts in a day, and
+   limit them. Section 6 defines the tag.
+
 It establishes nothing else. It does not say who the holder is, that the holder
 typed the text, that a human wrote it, that the text is true, or who posted,
-reposted or quoted it. Two proofs cannot be linked to each other or to the
-enrollment by their contents, so a proof is not a pseudonym either: it does not
-say that two messages come from the same person.
+reposted or quoted it. Tags from different days are unrelated, and so are the tags
+of a person's different pseudonyms: beyond one pseudonym's single day, proofs
+cannot be linked to each other or to the enrollment by their contents.
 
 ### Roles
 
@@ -179,7 +187,7 @@ The signed messages are:
 | 1 | the claim identifier | issuer | disclosed |
 | 2 | `valid_from` | issuer | disclosed |
 | 3 | `valid_until` | issuer | disclosed |
-| 4 | the holder secret, 32 random bytes | holder, committed blind | hidden |
+| 4 | the pseudonym secret | holder and issuer together, blind | hidden |
 
 Each message is the UTF-8 or raw bytes shown, mapped to a scalar by the
 ciphersuite's hash-to-scalar message mapping. The BBS header binds the issuer and
@@ -191,13 +199,21 @@ key:
 
 where `len32` is the byte length as a 4-byte big-endian integer.
 
-**Blind issuance.** The holder commits to its holder secret and sends only the
-commitment, with its proof of correctness, to the issuer. A commitment to exactly
-one message is 144 bytes; an issuer must reject any other length before doing
-group operations. The issuer signs the commitment together with messages 0 to 3.
-It never sees the holder secret, so the issuer's records are not enough to present
-anyone's credential. The holder must verify the returned signature against the
-trust policy before using it.
+**Blind issuance.** Issuance follows the pseudonym extension of blind BBS,
+`draft-irtf-cfrg-bbs-per-verifier-linkability-05`, also an Internet-Draft. The
+holder picks a random scalar, commits to it, and sends only the commitment with
+its proof of correctness. A commitment to exactly one such scalar is 144 bytes; an
+issuer must reject any other length before doing group operations. The issuer
+picks its own random scalar, signs the commitment together with messages 0 to 3,
+and returns the signature and its scalar. The **pseudonym secret** is the sum of
+the two. The issuer never learns it, so the issuer's records are not enough to
+present anyone's credential; and the holder cannot choose it, so nobody can aim
+for a particular pseudonym. The holder must verify the returned signature against
+the trust policy before using it.
+
+**One credential is one pseudonym.** How many a person may hold is the issuer's
+issuance limit. The reference issuer allows five per person and validity period.
+A wallet that enrolls again receives a new, unrelated pseudonym.
 
 **Anonymity set.** Messages 0 to 3 are the only credential data a proof discloses,
 so they must be identical for as many holders as possible. An issuer must use a
@@ -228,6 +244,7 @@ copied or shared stays usable until it expires, up to fifteen months (section 11
   "valid_until": "2027-03-31",
   "digest": "jFlTgy0AMRP03l4BnsTs0bcp54r4rcIx0kt-e19sD-Y",
   "signed_on": "2026-12-04",
+  "nym": "<base64url, 48 bytes>",
   "proof": "<base64url, 344 bytes>"
 }
 ```
@@ -242,14 +259,15 @@ copied or shared stays usable until it expires, up to fifteen months (section 11
 | `digest` | Message digest of section 3, base64url |
 | `signed_on` | The day of signing, as stated by the signer |
 | `context` | Optional. An application context the proof is bound to; see below |
+| `nym` | The pseudonym tag for the signing day, base64url; see below |
 | `proof` | The BBS proof, base64url |
 
 The proof is a zero-knowledge proof of knowledge of a credential signature, with
-messages 0 to 3 disclosed and the holder secret hidden. Its **presentation header**
-is
+messages 0 to 3 disclosed and the pseudonym secret hidden, and of the fact that
+`nym` was computed from that same secret. Its **presentation header** is
 
 ```text
-"civic-proof/v1/presentation\n" || JCS(proof object without the member "proof")
+"civic-proof/v1/presentation\n" || JCS(proof object without the members "proof" and "nym")
 ```
 
 where JCS is the JSON Canonicalization Scheme of RFC 8785: members ordered by key,
@@ -260,10 +278,47 @@ civic-proof/v1/presentation
 {"canon":"text-v1","claim":"DK_CPR_REGISTERED","digest":"jFlT…D-Y","issuer":"demo-issuer.civic-proof.example","kid":"demo-2026","signed_on":"2026-12-04","v":1,"valid_from":"2026-01-01","valid_until":"2027-03-31"}
 ```
 
-Because the digest and every other member are inside the presentation header, the
-proof is one statement: *the holder of a credential with these attributes
-authorizes this digest*. It is not a credential proof placed next to a separately
-signed hash, and no member can be changed, added or removed afterwards.
+Because the digest and every other member are inside the presentation header, and
+`nym` is the pseudonym the proof is about, the proof is one statement: *the holder
+of a credential with these attributes, whose tag for this day is `nym`, authorizes
+this digest*. It is not a credential proof placed next to a separately signed
+hash, and no member can be changed, added or removed afterwards.
+
+### The pseudonym tag
+
+`nym` is a pseudonym in the sense of the per-verifier-linkability draft: a point
+of the curve computed from the credential's pseudonym secret and a *scope*, 48
+bytes in compressed form. The scope is
+
+```text
+"civic-proof/v1/pseudonym\n" || signed_on                       ; ordinary message
+"civic-proof/v1/pseudonym\n" || signed_on || "\n" || context    ; proof bound to a context
+```
+
+It follows that:
+
+* proofs made with the same credential on the same day carry the same tag;
+* proofs from different days, or from different credentials, carry unrelated tags,
+  and nothing short of the pseudonym secret links them;
+* a proof bound to a context is tagged inside that context, so an incident report
+  cannot be linked to the same pseudonym's public messages, nor to its reports in
+  another incident;
+* a tag cannot be borrowed from another pseudonym, forged, or moved to another
+  day: any of these makes the proof fail.
+
+**Counting.** A platform that wants to know how many signed messages a pseudonym
+posts in a day counts the messages it receives per tag. It must count a proof only
+if `signed_on` is the day the platform received the message, because the scope is
+the date the signer states: a signer could otherwise date a message to another
+day and obtain a fresh tag. A message whose signing day is not its posting day,
+such as an older statement quoted later, is still verified; it just is not one of
+that day's. With at most five pseudonyms per person, a platform that allows *n*
+signed messages per pseudonym a day bounds one person at *5n*.
+
+**What this costs.** Before this tag existed no two proofs could be linked. Now
+all of a pseudonym's public messages of one day can be, on whatever platform they
+appear. A person who wants to keep two activities apart on the same day uses two
+pseudonyms.
 
 The serialized proof is the blind-proof encoding of the blind signatures draft: an
 8-byte length, then three G1 points and six scalars. It is always 344 bytes; a
@@ -369,8 +424,8 @@ date and, optionally, the resolver's `stored_on` date and an expected context:
     (`credential_expired`).
 12. Otherwise `verified` (`ok`).
 
-**Attributes follow integrity.** The claim, issuer, jurisdiction and dates are
-reported only if steps 1 to 9 passed. A genuine marker copied beneath other text
+**Attributes follow integrity.** The claim, issuer, jurisdiction, dates and
+pseudonym tag are reported only if steps 1 to 9 passed. A genuine marker copied beneath other text
 yields `content_mismatch` and nothing more, so that it cannot lend that text an
 issuer's name.
 
@@ -439,9 +494,9 @@ authorized MitID broker would be used:
    where `request` is the blind commitment, and receives the signature.
 
 The issuer refuses an assurance level below *substantial* and identities without
-the attested attribute. To cap issuance it keeps, per validity period, a counter
-under a salted hash of the broker's subject identifier, and nothing else: no
-commitments, no signatures.
+the attested attribute. To cap the number of pseudonyms per person it keeps, per
+validity period, a counter under a salted hash of the broker's subject identifier,
+and nothing else: no commitments, no signatures. The default cap is five.
 
 ## 11. Open questions
 
@@ -455,9 +510,17 @@ These are known gaps, not oversights to be discovered later.
   mechanism is needed before that is acceptable in production.
 * **Trusted time.** A resolver's storage day is the only time evidence, and a
   verifier has to trust the resolver for it.
-* **Identity farming.** One person can hold several credentials, limited only by
-  the issuer's per-period cap. Proofs carry no per-context pseudonym, so the
-  protocol cannot show that two messages come from different people.
+* **Same-day linkage across platforms.** The tag's scope is the day, not the
+  day and the platform, so one pseudonym's messages on two platforms on the same
+  day share a tag. Scoping it to a platform as well would remove that, and needs
+  an agreed way to name platforms.
+* **Counting needs an honest date.** A platform can enforce the signing day only
+  against the time it received a message. A statement first published elsewhere
+  cannot be told from one dated to dodge a count, which is why such messages are
+  shown with their date and not counted.
+* **Distinct people.** Two tags may belong to one person's two pseudonyms. The
+  protocol bounds how many voices a person has; it cannot show that two voices
+  are two people.
 * **Lost or shared credentials.** A credential is a bearer secret in the wallet.
   Version 1 has no hardware binding, no user-presence proof and no recovery other
   than enrolling again.

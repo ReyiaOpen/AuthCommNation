@@ -69,6 +69,8 @@ Set per community, by its moderators.
 | Reply when a marker does not match or cannot be confirmed | on | |
 | Report markers that do not match | on | |
 | Remove content whose marker does not match | off | |
+| Daily limit per pseudonym | 0 (none) | Signed messages one pseudonym may post here in a day |
+| Messages over the daily limit | report | Or remove |
 | Signed-only threads: post flair | empty (off) | Posts with this flair accept only fully signed comments |
 | Signed-only threads: what happens to other comments | remove | Or report |
 | Signed-only threads: leave a short notice | on | |
@@ -115,7 +117,7 @@ message text are stored.
 npm run build && npm run typecheck && npm test    # needs `cargo build`
 ```
 
-Ten tests: the app's logic with real signatures and a real proof store against
+Eleven tests: the app's logic with real signatures and a real proof store against
 stand-ins for Devvit's clients, and a start of the built bundle.
 
 ## Publishing

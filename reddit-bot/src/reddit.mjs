@@ -25,6 +25,7 @@ function toItem({ kind, data }) {
     html: (comment ? data.body_html : data.selftext_html) ?? '',
     markdown: (comment ? data.body : data.selftext) ?? '',
     edited: data.edited || false,
+    created: typeof data.created_utc === 'number' ? data.created_utc * 1000 : undefined,
     postName: comment ? data.link_id : data.name,
     postFlair: comment ? undefined : (data.link_flair_text ?? null),
     distinguished: data.distinguished ?? null,

@@ -291,38 +291,29 @@ fn context_binding() {
 #[test]
 fn proofs_disclose_nothing_identifying_and_are_unlinkable() {
     let (_, policy, credential) = setup();
+    let blank = |p: &ProofObject| ProofObject {
+        proof: String::new(),
+        nym: String::new(),
+        ..p.clone()
+    };
     let a = create_proof(TEXT, &credential, &policy, d("2026-12-04"), None).unwrap();
     let b = create_proof(TEXT, &credential, &policy, d("2026-12-04"), None).unwrap();
-    // Same holder, same text: every public field is identical except the randomized proof.
+    // Same holder, same text, same day: the proofs are freshly randomized, and every
+    // other public field is identical.
     assert_ne!(a.proof, b.proof);
-    assert_eq!(
-        ProofObject {
-            proof: String::new(),
-            ..a.clone()
-        },
-        ProofObject {
-            proof: String::new(),
-            ..b.clone()
-        }
-    );
+    assert_eq!(blank(&a), blank(&b));
 
-    // Two different holders enrolled in the same period produce proofs with identical
-    // public attributes: nothing in the proof object tells them apart.
+    // Two different holders enrolled in the same period produce proofs whose public
+    // attributes are identical apart from the day tag.
     let key = issuer_key(1);
     let other_holder = enroll(&key, &policy);
     let c = create_proof(TEXT, &other_holder, &policy, d("2026-12-04"), None).unwrap();
-    assert_eq!(
-        ProofObject {
-            proof: String::new(),
-            ..a.clone()
-        },
-        ProofObject { proof: String::new(), ..c }
-    );
+    assert_eq!(blank(&a), blank(&c));
 
     // The public proof contains only the documented fields; none of the wallet secrets.
     let wallet: serde_json::Value = serde_json::to_value(&credential).unwrap();
     let json = a.to_json();
-    for secret in ["signature", "holder_secret", "prover_blind"] {
+    for secret in ["signature", "nym_secret", "prover_blind"] {
         let value = wallet[secret].as_str().unwrap();
         assert!(!json.contains(value), "{secret} leaked");
     }
@@ -340,6 +331,7 @@ fn proofs_disclose_nothing_identifying_and_are_unlinkable() {
             "digest",
             "issuer",
             "kid",
+            "nym",
             "proof",
             "signed_on",
             "v",
@@ -415,4 +407,76 @@ fn hint_mismatch_is_only_a_warning() {
     assert_eq!(v.status, Status::Verified);
     assert_eq!(v.jurisdiction.as_deref(), Some("DK"));
     assert_eq!(v.warnings.len(), 1);
+}
+
+#[test]
+fn the_day_tag_links_one_pseudonym_within_one_day_and_nothing_else() {
+    let (key, policy, credential) = setup();
+    let tag = |text: &str, credential: &Credential, day: &str| create_proof(text, credential, &policy, d(day), None).unwrap().nym;
+
+    // One pseudonym, one day: the same tag whatever is signed. This is what lets a
+    // platform count a pseudonym's messages in a day.
+    let today = tag(TEXT, &credential, "2026-12-04");
+    assert_eq!(today, tag("Something else entirely.", &credential, "2026-12-04"));
+    assert_eq!(b64::decode(&today).unwrap().len(), 48);
+
+    // Another day: an unrelated tag, so days cannot be linked to each other.
+    let tomorrow = tag(TEXT, &credential, "2026-12-05");
+    assert_ne!(today, tomorrow);
+    assert_eq!(tomorrow, tag(TEXT, &credential, "2026-12-05"));
+
+    // Another credential is another pseudonym, even for the same person at the same
+    // issuer: holder and issuer both contribute fresh randomness to its secret.
+    let second = enroll(&key, &policy);
+    assert_ne!(today, tag(TEXT, &second, "2026-12-04"));
+
+    // A proof bound to an application context is tagged inside that context: a
+    // witness's report cannot be linked to their public messages of the same day,
+    // nor to their reports in another incident, but repeats within one incident can.
+    let in_context = |context: &str| create_proof(TEXT, &credential, &policy, d("2026-12-04"), Some(context)).unwrap().nym;
+    let incident = in_context("reyia:incident:2026-000123");
+    assert_ne!(incident, today);
+    assert_ne!(incident, in_context("reyia:incident:2026-000999"));
+    assert_eq!(incident, in_context("reyia:incident:2026-000123"));
+
+    // A verifier reports the tag only for a proof that covers the content.
+    let auth = authorize_text(TEXT, &credential, &policy, d("2026-12-04"), None).unwrap();
+    let v = verify_marked(TEXT, &auth.marker, ProofSource::Sealed(&auth.sealed), &policy, &ctx("2026-12-04"));
+    assert_eq!(v.pseudonym.as_deref(), Some(today.as_str()));
+    let altered = verify_marked("Altered.", &auth.marker, ProofSource::Sealed(&auth.sealed), &policy, &ctx("2026-12-04"));
+    assert_eq!(altered.pseudonym, None);
+}
+
+#[test]
+fn a_tag_cannot_be_swapped_forged_or_moved_to_another_day() {
+    let (key, policy, credential) = setup();
+    let other = enroll(&key, &policy);
+    let proof = create_proof(TEXT, &credential, &policy, d("2026-12-04"), None).unwrap();
+    let verdict = |p: &ProofObject, today: &str| {
+        let v = verify_proof(TEXT, p, &policy, &ctx(today));
+        (v.status, v.reason, v.pseudonym)
+    };
+    assert_eq!(verdict(&proof, "2026-12-04"), (Status::Verified, Reason::Ok, Some(proof.nym.clone())));
+
+    // Someone else's genuine tag for the same day.
+    let borrowed = create_proof(TEXT, &other, &policy, d("2026-12-04"), None).unwrap().nym;
+    // The signer's own genuine tag for another day (to dodge a daily count).
+    let own_other_day = create_proof(TEXT, &credential, &policy, d("2026-12-05"), None).unwrap().nym;
+    for nym in [
+        borrowed,
+        own_other_day,
+        String::new(),
+        "AAAA".into(),
+        b64::encode([0u8; 48]),
+        b64::encode([0xffu8; 48]),
+    ] {
+        let forged = ProofObject { nym, ..proof.clone() };
+        assert_eq!(verdict(&forged, "2026-12-04"), (Status::Invalid, Reason::BadProof, None), "{}", forged.nym);
+    }
+    // Moving the stated day moves the tag's scope, which the proof does not cover.
+    let redated = ProofObject {
+        signed_on: d("2026-12-05"),
+        ..proof.clone()
+    };
+    assert_eq!(verdict(&redated, "2026-12-05"), (Status::Invalid, Reason::BadProof, None));
 }

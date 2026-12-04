@@ -127,3 +127,29 @@ test('the outcome signature changes when the outcome does', () => {
   assert.notEqual(run([segment(verified)]).signature, run([segment(mismatch)]).signature);
   assert.notEqual(run([segment(verified)]).signature, run([segment(verified)], { unsignedWords: 1 }).signature);
 });
+
+test('the pseudonym\'s count for the day is worded and acted on', () => {
+  const counted = (ordinal, extra = {}) => segment({ ...verified, signed_on: '2026-12-04', pseudonym: 'tag' }, { ordinal, ...extra });
+  const limited = withDefaults({ subreddits: ['t'], dailyLimit: 3 });
+  const text = (seg, s = limited) => replyText({ segments: [seg], unsignedWords: 0 }, s);
+
+  for (const [n, word] of [[1, '1st'], [2, '2nd'], [3, '3rd'], [4, '4th'], [11, '11th'], [12, '12th'], [13, '13th'], [21, '21st'], [22, '22nd'], [101, '101st'], [111, '111th']]) {
+    assert.match(text(counted(n)), new RegExp(`It is this pseudonym's ${word} signed message here today\\.`));
+  }
+  assert.doesNotMatch(text(counted(1), settings), /signed message here today/, 'the first is not remarked on unless a limit is set');
+  assert.match(text(counted(4, { overLimit: true })), /4th signed message here today\. That is over this community's limit of 3 a day\./);
+  assert.match(text(counted(undefined, { staleDate: true })), /It was signed on 2026-12-04, not on the day it was posted, so it does not count as one of today's\./);
+
+  const over = run([counted(4, { overLimit: true })], { settings: limited });
+  assert.deepEqual([over.report, over.remove], ['Civic Proof: pseudonym over the daily limit of 3 signed messages', false]);
+  assert.equal(run([counted(4, { overLimit: true })], { settings: withDefaults({ subreddits: ['t'], dailyLimit: 3, overLimit: 'remove' }) }).remove, true);
+  const stale = run([counted(undefined, { staleDate: true })], { settings: limited });
+  assert.deepEqual([stale.report, stale.remove], [null, false]);
+
+  // In a signed-only thread a comment has to be signed today, by a pseudonym within its limit.
+  const strict = withDefaults({ subreddits: ['t'], dailyLimit: 3, require: { postFlair: 'x' } });
+  assert.equal(run([counted(2)], { settings: strict, required: true }).remove, false);
+  assert.equal(run([counted(4, { overLimit: true })], { settings: strict, required: true }).remove, true);
+  assert.equal(run([counted(undefined, { staleDate: true })], { settings: strict, required: true }).remove, true);
+  assert.notEqual(run([counted(1)]).signature, run([counted(2)]).signature);
+});

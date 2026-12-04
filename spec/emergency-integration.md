@@ -192,7 +192,7 @@ largest open items of the threat model ([A1, A6](threat-model.md)).
 | Tamper-evident reports and instructions | Ready for text |
 | Nonces and session context, replay protection | Ready: context-bound proofs |
 | Exportable proofs, cached trust material, offline verification | Proof export and offline verification ready; freshness policy to define (Step 2) |
-| Selective disclosure, protecting witnesses | Ready for the single claim; multi-attribute credentials to build (Step 3) |
+| Selective disclosure, protecting witnesses | Ready for the single claim, and a report's pseudonym tag is scoped to its incident, so it cannot be linked to the witness's public messages or other incidents; multi-attribute credentials to build (Step 3) |
 | Verified organizational membership and responder roles | To build: claims, issuers, schema v2, revocation (Step 3) |
 | Credential-bound calls and push-to-talk sessions | Design sketched; nothing built (Step 4) |
 | Interoperability between organizations and jurisdictions | The trust policy lists several issuers and jurisdictions; governance undefined |

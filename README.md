@@ -52,8 +52,10 @@ over a secret it never sees. The credential is renewed once a year. To sign a me
 canonical form, hashes it, and makes a zero-knowledge proof that it holds a valid
 credential, with the hash bound into that proof. The proof reveals the claim
 ("Danish civil registration verified"), the issuer and the credential's validity
-period, and nothing about the holder; two proofs from the same person cannot be
-linked by their contents. The proof is encrypted under a random secret and stored
+period, and nothing about the holder. It also shows a tag that is the same for
+every message one pseudonym signs that day, so that platforms can count and limit
+them; a person can hold five pseudonyms a year, and across days nothing links
+their messages. The proof is encrypted under a random secret and stored
 at a resolver, and the secret becomes the marker. A verifier reads the marker,
 fetches and opens the proof, recomputes the hash from the text beside it, and
 checks the proof against the issuers it trusts.
@@ -123,12 +125,12 @@ scripts/test.sh --no-e2e   # without the browser test
 
 | Suite | What it shows |
 |---|---|
-| `cargo test --workspace` | 50 tests: protocol behaviour, the published vectors, property tests, resolver rules |
-| `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 133 vectors |
+| `cargo test --workspace` | 52 tests: protocol behaviour, the published vectors, property tests, resolver rules |
+| `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 138 vectors |
 | `npm test` in `extension/` | The WebAssembly build agrees on the same vectors |
 | `e2e/demo.test.mjs` | 16 scenarios in Chromium with the real extension, issuer and resolver |
-| `npm test` in `reddit-bot/` | 38 tests of the Reddit bot, against a local stand-in for Reddit's API |
-| `npm test` in `reddit-devvit/` | 10 tests of the Devvit app, against stand-ins for Devvit's clients |
+| `npm test` in `reddit-bot/` | 42 tests of the Reddit bot, against a local stand-in for Reddit's API |
+| `npm test` in `reddit-devvit/` | 11 tests of the Devvit app, against stand-ins for Devvit's clients |
 
 The browser test needs Playwright (`npm install` in `e2e/`, then
 `npx playwright install chromium`).

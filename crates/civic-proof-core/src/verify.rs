@@ -115,6 +115,12 @@ pub struct Verification {
     /// Day a resolver reports having first stored the proof, if supplied.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stored_on: Option<Date>,
+    /// The pseudonym tag for the `signed_on` day: equal for every message the same
+    /// credential signed that day, unrelated across days and credentials. A platform
+    /// that counts messages per pseudonym must also check that `signed_on` is the day
+    /// it received the message.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pseudonym: Option<String>,
     /// Non-fatal observations, for example a marker hint that disagrees with the proof.
     pub warnings: Vec<String>,
 }
@@ -136,6 +142,7 @@ impl Verification {
             signed_on: None,
             valid_until: None,
             stored_on: None,
+            pseudonym: None,
             warnings: Vec::new(),
         }
     }
@@ -219,6 +226,7 @@ pub fn verify_proof(content: &str, proof: &ProofObject, policy: &TrustPolicy, ct
     v.signed_on = Some(proof.signed_on);
     v.valid_until = Some(proof.valid_until);
     v.stored_on = ctx.stored_on;
+    v.pseudonym = Some(proof.nym.clone());
     v.integrity = true;
 
     if key.status == KeyStatus::Revoked {

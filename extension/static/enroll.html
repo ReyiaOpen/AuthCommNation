@@ -23,7 +23,7 @@
       <h2>What the issuer learns</h2>
       <ul><li>That the broker authenticated you, and at which assurance level</li><li>Whether you have a CPR number: yes or no, never the number</li></ul>
       <h2>What nobody learns</h2>
-      <ul><li>Which messages you sign, or where you post them. The issuer is not contacted when you sign or when someone checks a message.</li><li>Which credential holder signed a given message. Every signature is freshly randomized and cannot be linked to you or to your other messages by the proof itself.</li></ul>
+      <ul><li>Which messages you sign, or where you post them. The issuer is not contacted when you sign or when someone checks a message.</li><li>Which credential holder signed a given message. Every signature is freshly randomized and cannot be linked to you by the proof itself.</li></ul>
     </div>
     <div class="actions"><button class="primary" id="start">Continue to the mock sign-in</button></div>
   </section>
@@ -41,6 +41,7 @@
     </div>
     <p>It is stored in this browser profile only. To sign a message, write it on a site where Civic Proof is turned on and choose <strong>Sign</strong> next to the text field.</p>
     <p class="muted">Everyone who enrolls in the same period receives a credential with the same visible attributes, so the attributes shown with your signatures do not single you out.</p>
+    <p class="muted">This credential is one pseudonym. Messages you sign with it on the same day can be seen to come from one pseudonym; across days they cannot be linked. You can hold up to five pseudonyms a year.</p>
     <div class="actions"><button id="close">Close this tab</button></div>
   </section>
 

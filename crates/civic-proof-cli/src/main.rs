@@ -287,6 +287,13 @@ fn print_results(results: &[(String, Verification)], as_json: bool) {
         println!("{marker}\n  {}", describe(v));
         if let (Some(signed_on), Some(issuer)) = (v.signed_on, v.issuer_name.as_deref()) {
             println!("  issuer: {issuer}; signing date stated by signer: {signed_on}");
+            if let Some(tag) = &v.pseudonym {
+                // Enough of the tag to compare by eye; platforms compare the whole value.
+                println!(
+                    "  pseudonym tag for {signed_on}: {} (shared by every message this pseudonym signs that day)",
+                    &tag[..tag.len().min(12)]
+                );
+            }
         }
         for warning in &v.warnings {
             println!("  note: {warning}");

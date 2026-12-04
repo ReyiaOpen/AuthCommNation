@@ -18,6 +18,8 @@ export interface Verification {
   signed_on?: string;
   valid_until?: string;
   stored_on?: string;
+  /** Tag shared by every message the same pseudonym signed on `signed_on`. */
+  pseudonym?: string;
   warnings: string[];
 }
 

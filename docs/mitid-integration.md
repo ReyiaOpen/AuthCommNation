@@ -97,6 +97,9 @@ handled 28 to 30 million sign-ins a month in December 2024.
 
 ### Per year, at one sign-in per person
 
+Each sign-in yields one pseudonym. A person may hold up to five a year, so someone
+who uses all five signs in five times; most people will need one.
+
 | People enrolled | Sign-ins a year | Wholesale (0.188) | Broker list price (0.28) |
 |---|---|---|---|
 | 500,000 | 0.5 million | DKK 94,000 | DKK 140,000 |

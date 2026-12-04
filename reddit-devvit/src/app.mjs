@@ -23,6 +23,8 @@ const LOCK_SECONDS = 30;
 const fullname = (/** @type {'t1_' | 't3_'} */ prefix, /** @type {string} */ id) => (id.startsWith(prefix) ? id : `${prefix}${id}`);
 const isComment = (/** @type {string} */ name) => name.startsWith('t1_');
 const sleep = (/** @type {number} */ ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Event timestamps as milliseconds, whether Reddit sent seconds or milliseconds. */
+const toMillis = (/** @type {number | undefined} */ time) => (time ? (time < 1e12 ? time * 1000 : time) : undefined);
 
 /** Subreddit settings as the moderator's configuration. */
 export function toSettings(/** @type {Record<string, unknown>} */ values, /** @type {string | undefined} */ appUser) {
@@ -33,6 +35,8 @@ export function toSettings(/** @type {Record<string, unknown>} */ values, /** @t
     report: { mismatch: values.reportMismatch !== false },
     remove: { mismatch: values.removeMismatch === true },
     require: flair ? { postFlair: flair, action: values.requireAction === 'report' ? 'report' : 'remove', reply: values.requireNotice !== false } : null,
+    dailyLimit: Math.max(0, Math.floor(Number(values.dailyLimit) || 0)),
+    overLimit: values.overLimitAction === 'remove' ? 'remove' : 'report',
     exempt: String(values.exempt ?? 'AutoModerator').split(',').map((name) => name.trim().replace(/^u\//i, '')).filter(Boolean),
     infoUrl: /^https:\/\/[^\s()[\]<>"']+$/.test(String(values.infoUrl ?? '')) ? String(values.infoUrl) : null,
   });
@@ -154,7 +158,10 @@ export function createApp({ reddit, redis, settings, scheduler, loadCore, demoPo
     const { comment, post, subreddit } = event;
     if (!comment || comment.deleted || comment.spam) return;
     const author = event.author?.name || comment.author;
-    const item = { name: fullname('t1_', comment.id), kind: /** @type {const} */ ('comment'), author, markdown: comment.body, edited: comment.lastModifiedAt || false };
+    const item = {
+      name: fullname('t1_', comment.id), kind: /** @type {const} */ ('comment'), author, markdown: comment.body,
+      edited: comment.lastModifiedAt || false, created: toMillis(comment.createdAt), subreddit: subreddit?.name,
+    };
     await run(item, async () => {
       const values = /** @type {Record<string, unknown>} */ (await settings.getAll());
       const flair = String(values.requireFlair ?? '').trim().toLowerCase();
@@ -173,7 +180,10 @@ export function createApp({ reddit, redis, settings, scheduler, loadCore, demoPo
       // For posts Reddit's own rendering is available, which settles what is displayed.
       html = await reddit.getPostById(/** @type {T3} */ (name)).then((full) => full.bodyHtml, () => undefined);
     }
-    const item = { name, kind: /** @type {const} */ ('post'), author: event.author?.name ?? '', html, markdown: post.selftext, edited: post.updatedAt || false };
+    const item = {
+      name, kind: /** @type {const} */ ('post'), author: event.author?.name ?? '', html, markdown: post.selftext,
+      edited: post.updatedAt || false, created: toMillis(post.createdAt), subreddit: event.subreddit?.name,
+    };
     await run(item, async () => false);
   }
 
@@ -185,10 +195,10 @@ export function createApp({ reddit, redis, settings, scheduler, loadCore, demoPo
     let item;
     if (isComment(name)) {
       const comment = await reddit.getCommentById(/** @type {T1} */ (name));
-      item = { name, kind: 'comment', author: comment.authorName, markdown: comment.body, edited: comment.edited, removed: comment.removed };
+      item = { name, kind: 'comment', author: comment.authorName, markdown: comment.body, edited: comment.edited, removed: comment.removed, created: comment.createdAt.getTime(), subreddit: comment.subredditName };
     } else {
       const post = await reddit.getPostById(/** @type {T3} */ (name));
-      item = { name, kind: 'post', author: post.authorName, html: post.bodyHtml, markdown: post.body ?? '', edited: post.edited, removed: post.removed };
+      item = { name, kind: 'post', author: post.authorName, html: post.bodyHtml, markdown: post.body ?? '', edited: post.edited, removed: post.removed, created: post.createdAt.getTime(), subreddit: post.subredditName };
     }
     await run(item, async () => event.data?.required === true);
   }

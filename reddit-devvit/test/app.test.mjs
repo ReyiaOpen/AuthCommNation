@@ -72,14 +72,14 @@ function world(settingValues = {}) {
   const w = {
     calls: [], jobs: [], logs: [], store: new Map(), comments: new Map(), posts: new Map(), moderators: new Set(['amod']),
     settings: { resolverUrl: 'https://proofs.test', ...settingValues },
-    down: false, clock: Date.parse('2026-12-04T12:00:00Z'), coreBroken: false, replies: 0,
+    down: false, clock: Date.now(), coreBroken: false, replies: 0,
     did: (kind) => w.calls.filter((call) => call.kind === kind),
   };
   const commentObject = (id) => ({
     id,
     get body() { return w.comments.get(id)?.body ?? ''; },
     authorName: w.comments.get(id)?.author ?? APP_USER,
-    edited: false, removed: false,
+    edited: false, removed: false, createdAt: new Date(w.clock), subredditName: 'test',
     edit: async ({ text }) => void w.calls.push({ kind: 'edit', id, text }),
     distinguish: async () => void w.calls.push({ kind: 'distinguish', id }),
     delete: async () => void w.calls.push({ kind: 'delete', id }),
@@ -91,7 +91,7 @@ function world(settingValues = {}) {
       return commentObject(reply);
     },
     getCommentById: async (id) => commentObject(id),
-    getPostById: async (id) => ({ id, ...w.posts.get(id), authorName: 'poster', edited: false, removed: false }),
+    getPostById: async (id) => ({ id, ...w.posts.get(id), authorName: 'poster', edited: false, removed: false, createdAt: new Date(w.clock), subredditName: 'test' }),
     remove: async (id, spam) => void w.calls.push({ kind: 'remove', id, spam }),
     report: async (thing, { reason }) => (w.calls.push({ kind: 'report', id: thing.id, reason }), {}),
     getAppUser: async () => ({ username: APP_USER }),
@@ -119,11 +119,11 @@ function world(settingValues = {}) {
     now: () => w.clock,
   });
   /** A comment event as Devvit delivers it. */
-  w.comment = (id, body, { author = 'someone', flair, type = 'CommentCreate', edited = 0 } = {}) => {
+  w.comment = (id, body, { author = 'someone', flair, type = 'CommentCreate', edited = 0, created } = {}) => {
     w.comments.set(id, { body, author });
     return w.app.onComment({
       type,
-      comment: { id, body, author, deleted: false, spam: false, lastModifiedAt: edited, postId: 't3_post', parentId: 't3_post' },
+      comment: { id, body, author, deleted: false, spam: false, lastModifiedAt: edited, createdAt: created ?? w.clock, postId: 't3_post', parentId: 't3_post' },
       author: { name: author },
       post: { id: 't3_post', linkFlair: flair ? { text: flair } : undefined },
       subreddit: { name: 'test' },
@@ -275,4 +275,30 @@ test('subreddit settings map onto the bot\'s configuration', () => {
   // A link that is not plain https never reaches a reply.
   assert.equal(toSettings({ infoUrl: 'javascript:alert(1)' }, APP_USER).infoUrl, null);
   assert.equal(toSettings({ infoUrl: 'https://example.org/a) [x](https://evil.example' }, APP_USER).infoUrl, null);
+});
+
+test('a pseudonym\'s messages are counted per day against the community\'s limit', async () => {
+  const w = world({ dailyLimit: 1 });
+  const first = 'First of the day.';
+  const second = 'Second of the day.';
+  await w.comment('t1_one', `${stored(first)}\n\n${stored(await sign(first))}`);
+  // Reddit reports times in seconds in some places and milliseconds in others.
+  await w.comment('t1_two', `${stored(second)}\n\n${stored(await sign(second))}`, { created: Math.floor(w.clock / 1000) });
+  const replies = w.did('reply').map((c) => c.text);
+  assert.match(replies[0], /this pseudonym's 1st signed message here today\.$/m);
+  assert.match(replies[1], /2nd signed message here today\. That is over this community's limit of 1 a day\./);
+  assert.deepEqual(w.did('report').map((c) => [c.id, c.reason]), [['t1_two', 'Civic Proof: pseudonym over the daily limit of 1 signed messages']]);
+  assert.equal(w.did('remove').length, 0);
+
+  // The same event again does not count twice.
+  await w.comment('t1_one', `${stored(first)}\n\n${stored(await sign(first))}`);
+  assert.equal(w.did('edit').length, 0);
+
+  // Signed today, posted three days later: verified, dated, not counted.
+  await w.comment('t1_late', `${stored(first)}\n\n${stored(await sign(first))}`, { created: w.clock + 3 * 86_400_000 });
+  assert.match(w.did('reply').at(-1).text, /It was signed on \d{4}-\d{2}-\d{2}, not on the day it was posted/);
+  assert.equal(w.did('report').length, 1);
+
+  assert.deepEqual([toSettings({ dailyLimit: 3, overLimitAction: 'remove' }, APP_USER).dailyLimit, toSettings({ dailyLimit: 3, overLimitAction: 'remove' }, APP_USER).overLimit], [3, 'remove']);
+  assert.deepEqual([toSettings({ dailyLimit: -2 }, APP_USER).dailyLimit, toSettings({ dailyLimit: 'x' }, APP_USER).dailyLimit, toSettings({}, APP_USER).overLimit], [0, 0, 'report']);
 });

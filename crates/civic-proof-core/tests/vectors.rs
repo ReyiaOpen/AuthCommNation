@@ -107,7 +107,16 @@ fn check(name: &str, v: &Verification, expect: &Value) {
         }
     }
     if !v.integrity {
-        for key in ["claim", "claim_label", "issuer", "issuer_name", "jurisdiction", "signed_on", "valid_until"] {
+        for key in [
+            "claim",
+            "claim_label",
+            "issuer",
+            "issuer_name",
+            "jurisdiction",
+            "signed_on",
+            "valid_until",
+            "pseudonym",
+        ] {
             assert!(got.get(key).is_none(), "{name}: {key} reported without integrity");
         }
         assert!(!v.demo_issuer, "{name}");
@@ -134,6 +143,15 @@ fn proof_vectors() {
 
     let cases = list(&vectors, "cases");
     assert!(cases.len() >= 30);
+    // The day tag: same pseudonym and day, same tag; another day or credential, another tag.
+    let tag = |name: &str| {
+        let case = cases.iter().find(|c| text(c, "name") == name).unwrap_or_else(|| panic!("no case {name}"));
+        text(&case["expect"], "pseudonym").to_owned()
+    };
+    assert_eq!(tag("verified"), tag("pseudonym-same-day"));
+    assert_ne!(tag("verified"), tag("pseudonym-next-day"));
+    assert_ne!(tag("verified"), tag("pseudonym-other-credential"));
+    assert_ne!(tag("verified"), tag("context-bound"));
     let mut reasons = std::collections::BTreeSet::new();
     for case in cases {
         let name = text(case, "name");

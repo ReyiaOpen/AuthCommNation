@@ -21,16 +21,18 @@ export async function startFakeReddit() {
   const things = new Map();
   const fake = {
     posts: [], comments: [], edited: [], calls: [], tokenRequests: 0, editedForbidden: false, blocked: false, url: '',
+    /** When new content is "posted", in seconds since 1970. */
+    clock: Math.floor(Date.now() / 1000),
     /** Calls of one kind, e.g. `changes('comment')`. */
     changes: (kind) => fake.calls.filter((call) => call.kind === kind),
     addPost({ name, text = '', flair = null, author = 'poster' }) {
-      const thing = { kind: 't3', data: { name, author, subreddit: 'test', selftext: richTextMarkdown(text), selftext_html: text ? renderParagraphs(text) : null, link_flair_text: flair, edited: false } };
+      const thing = { kind: 't3', data: { name, author, subreddit: 'test', created_utc: fake.clock, selftext: richTextMarkdown(text), selftext_html: text ? renderParagraphs(text) : null, link_flair_text: flair, edited: false } };
       things.set(name, thing);
       fake.posts.unshift(thing);
     },
     /** `text` is typed in the rich text editor unless `markdown` and `html` are given. */
     addComment({ name, text, markdown, html, post = 't3_post1', author = 'someone', distinguished = null }) {
-      const data = { name, author, subreddit: 'test', link_id: post, edited: false, distinguished, body: markdown ?? richTextMarkdown(text), body_html: html ?? renderParagraphs(text) };
+      const data = { name, author, subreddit: 'test', created_utc: fake.clock, link_id: post, edited: false, distinguished, body: markdown ?? richTextMarkdown(text), body_html: html ?? renderParagraphs(text) };
       const thing = { kind: 't1', data };
       things.set(name, thing);
       fake.comments.unshift(thing);

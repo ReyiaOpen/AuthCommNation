@@ -17,6 +17,8 @@ export const DEFAULTS = Object.freeze({
   report: { mismatch: true },
   remove: { mismatch: false },
   require: null, // { postFlair: "Verified only", action: "remove" | "report", reply: true }
+  dailyLimit: 0, // signed messages one pseudonym may post here per day; 0 for no limit
+  overLimit: 'report', // or "remove"
   exempt: ['AutoModerator'],
   distinguish: true,
   backfill: false,
@@ -50,15 +52,24 @@ export function classify({ result, unconfirmed, unclear }) {
 }
 
 const words = (n) => `${n} ${n === 1 ? 'word' : 'words'}`;
+const nth = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
+
+/** What a verified reply adds about the pseudonym's day: its count here, or why it is not counted. */
+function pseudonymNote(segment, settings) {
+  if (segment.staleDate) return ` It was signed on ${segment.result.signed_on}, not on the day it was posted, so it does not count as one of today's.`;
+  if (!segment.ordinal || (segment.ordinal === 1 && !settings.dailyLimit)) return '';
+  const count = ` It is this pseudonym's ${nth(segment.ordinal)} signed message here today.`;
+  return segment.overLimit ? `${count} That is over this community's limit of ${settings.dailyLimit} a day.` : count;
+}
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
-function verdict(segment, which) {
+function verdict(segment, which, settings) {
   const { result } = segment;
   switch (classify(segment)) {
     case 'verified': {
       const issuer = result.demo_issuer ? ' (demo issuer)' : '';
       const since = result.reason === 'ok_historical' ? ' The credential has expired since then.' : '';
-      return `**Verified:** ${result.claim_label}${issuer}. The ${words(segment.words)} before ${which} are exactly what a credential holder signed.${since}`;
+      return `**Verified:** ${result.claim_label}${issuer}. The ${words(segment.words)} before ${which} are exactly what a credential holder signed.${since}${pseudonymNote(segment, settings)}`;
     }
     case 'unconfirmed':
       return `**Not confirmed as displayed.** ${capitalize(which)} matches this text, but the text contains formatting, and this check cannot be certain how Reddit displays it. Signing plain paragraphs without formatting avoids this.`;
@@ -88,10 +99,10 @@ export function replyText(check, settings) {
   const classes = segments.map(classify);
   const lines = [];
   if (segments.length === 1) {
-    lines.push(`**Civic Proof** · ${verdict(segments[0], 'the marker')}`);
+    lines.push(`**Civic Proof** · ${verdict(segments[0], 'the marker', settings)}`);
   } else {
     lines.push(`**Civic Proof** · ${segments.length} markers checked`);
-    lines.push(segments.map((segment, i) => `${i + 1}. ${verdict(segment, `the ${(ORDINALS[i] ?? `${i + 1}th`).toLowerCase()} marker`)}`).join('\n'));
+    lines.push(segments.map((segment, i) => `${i + 1}. ${verdict(segment, `the ${(ORDINALS[i] ?? `${i + 1}th`).toLowerCase()} marker`, settings)}`).join('\n'));
   }
   const notes = [];
   if (classes.includes('verified')) notes.push('A verified marker does not show who posted the text, or that it is true.');
@@ -106,7 +117,7 @@ export function replyText(check, settings) {
 export function requiredNotice(settings) {
   return [
     '**Civic Proof** · This thread accepts only signed comments.',
-    'A comment here needs a verified Civic Proof marker at its end, covering all of its text. This one was set aside automatically. Nothing is wrong with unsigned comments elsewhere in this community.',
+    'A comment here needs a verified Civic Proof marker at its end, covering all of its text and signed today. This one was set aside automatically. Nothing is wrong with unsigned comments elsewhere in this community.',
     `*Automated check.*${settings.infoUrl ? ` [How this works](${settings.infoUrl})` : ''}`,
   ].join('\n\n');
 }
@@ -126,7 +137,7 @@ export function decide({ check, settings, required, previous }) {
     report: null,
     remove: false,
     retry: has('retry'),
-    signature: JSON.stringify([check.segments.map((s) => [s.result.reason, s.unconfirmed, s.unclear, s.words]), check.unsignedWords, required]),
+    signature: JSON.stringify([check.segments.map((s) => [s.result.reason, s.unconfirmed, s.unclear, s.words, s.ordinal, s.overLimit, s.staleDate]), check.unsignedWords, required]),
   };
 
   if (has('mismatch')) {
@@ -136,12 +147,19 @@ export function decide({ check, settings, required, previous }) {
     // Not a finding, but worth a moderator's glance: formatting must not be a way around the check.
     decision.report = 'Civic Proof: a marker could not be matched to formatted text';
   }
+  if (check.segments.some((segment) => segment.overLimit)) {
+    // A pseudonym past the community's daily limit: genuine, but more than its share.
+    decision.report ??= `Civic Proof: pseudonym over the daily limit of ${settings.dailyLimit} signed messages`;
+    if (settings.overLimit === 'remove') decision.remove = true;
+  }
   const worthSaying = (settings.reply.verified && has('verified')) || (settings.reply.mismatch && (has('mismatch') || has('unconfirmed') || has('unclear')));
   // Once the bot has replied, it keeps that reply truthful as things change.
   if (check.segments.length && (worthSaying || previous?.replyName)) decision.replyText = replyText(check, settings);
 
   if (required) {
-    const compliant = check.segments.length > 0 && classes.every((kind) => kind === 'verified') && check.unsignedWords === 0;
+    // Signed today, by a pseudonym within its limit, covering the whole comment.
+    const fresh = check.segments.every((segment) => !segment.staleDate && !segment.overLimit);
+    const compliant = check.segments.length > 0 && classes.every((kind) => kind === 'verified') && check.unsignedWords === 0 && fresh;
     // During an outage the comment is left alone and checked again later.
     const undecided = has('retry') && !has('mismatch');
     if (!compliant && !undecided) {

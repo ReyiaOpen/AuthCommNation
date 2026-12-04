@@ -63,7 +63,8 @@ struct Cli {
     /// insecure demo seed.
     #[arg(long, env = "CIVIC_PROOF_ISSUER_SEED_FILE")]
     seed_file: Option<PathBuf>,
-    /// Maximum credentials issued to one person per validity period.
+    /// Maximum credentials issued to one person per validity period. Each credential
+    /// is one pseudonym, so this is how many pseudonyms a person can hold in a year.
     #[arg(long, default_value_t = 5)]
     max_per_period: u32,
     #[command(subcommand)]
@@ -430,7 +431,7 @@ async fn credential(State(state): State<Arc<AppState>>, Json(body): Json<Credent
             return api_error(
                 StatusCode::TOO_MANY_REQUESTS,
                 "issuance_limit",
-                "The issuance limit for this validity period has been reached.",
+                "This person already holds the maximum number of pseudonyms for this validity period.",
             );
         }
         *count += 1;

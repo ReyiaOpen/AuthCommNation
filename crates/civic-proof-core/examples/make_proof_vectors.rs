@@ -28,6 +28,8 @@ const CONTEXT: &str = "reyia:incident:2026-000123";
 const TEXT: &str = "I think Denmark needs a broader discussion about digital sovereignty.";
 const TWO_PARAGRAPHS: &str = "R\u{f8}dgr\u{f8}d med fl\u{f8}de.\n\nAnden del: p\u{e5} r\u{e5}dhuset.";
 const REPLY: &str = "I agree, and it should start with open standards.";
+const SECOND: &str = "And it should happen in the open.";
+const NEXT_DAY: &str = "2026-12-05";
 const REPORT: &str = "Smoke from the third floor at Havnegade 12. Two people at the window.";
 
 fn d(s: &str) -> Date {
@@ -88,21 +90,23 @@ impl Resolver {
     }
 }
 
-fn verified(reason: &str, issuer: &str, warnings: usize) -> Value {
-    with_attributes("verified", reason, issuer, warnings)
+fn verified(reason: &str, proof: &ProofObject, warnings: usize) -> Value {
+    with_attributes("verified", reason, proof, warnings)
 }
 
-fn with_attributes(status: &str, reason: &str, issuer: &str, warnings: usize) -> Value {
+/// What a verifier must report for a genuine proof that covers the content.
+fn with_attributes(status: &str, reason: &str, proof: &ProofObject, warnings: usize) -> Value {
     json!({
         "status": status,
         "reason": reason,
         "integrity": true,
         "claim": claims::DK_CPR_REGISTERED,
         "jurisdiction": "DK",
-        "issuer": issuer,
+        "issuer": proof.issuer,
         "demo_issuer": true,
-        "signed_on": SIGNED_ON,
+        "signed_on": proof.signed_on,
         "valid_until": VALID_UNTIL,
+        "pseudonym": proof.nym,
         "warning_count": warnings,
     })
 }
@@ -197,17 +201,30 @@ fn main() {
     let other_holder = enroll(&active, &signing_policy);
     let holder_of_revoked = enroll(&revoked, &signing_policy);
     let holder_of_stranger = enroll(&stranger, &signing_policy);
-    let sign = |text: &str, credential: &Credential, context: Option<&str>| {
-        authorize_text(text, credential, &signing_policy, d(SIGNED_ON), context).expect("authorization")
+    let sign_on = |day: &str, text: &str, credential: &Credential, context: Option<&str>| {
+        authorize_text(text, credential, &signing_policy, d(day), context).expect("authorization")
     };
+    let sign = |text: &str, credential: &Credential, context: Option<&str>| sign_on(SIGNED_ON, text, credential, context);
 
     let mut resolver = Resolver::default();
     let main = sign(TEXT, &holder, None);
     let m_main = resolver.store(&main);
     let m_paragraphs = resolver.store(&sign(TWO_PARAGRAPHS, &holder, None));
-    let m_reply = resolver.store(&sign(REPLY, &other_holder, None));
-    let m_context = resolver.store(&sign(REPORT, &holder, Some(CONTEXT)));
-    let m_revoked = resolver.store(&sign(TEXT, &holder_of_revoked, None));
+    let reply = sign(REPLY, &other_holder, None);
+    let m_reply = resolver.store(&reply);
+    // The same pseudonym again on the same day, and once more on the next day.
+    let second = sign(SECOND, &holder, None);
+    let m_second = resolver.store(&second);
+    let next_day = sign_on(NEXT_DAY, SECOND, &holder, None);
+    let m_next_day = resolver.store(&next_day);
+    assert_eq!(second.proof.nym, main.proof.nym);
+    assert_ne!(next_day.proof.nym, main.proof.nym);
+    assert_ne!(reply.proof.nym, main.proof.nym);
+    let report = sign(REPORT, &holder, Some(CONTEXT));
+    let m_context = resolver.store(&report);
+    assert_ne!(report.proof.nym, main.proof.nym);
+    let under_revoked_key = sign(TEXT, &holder_of_revoked, None);
+    let m_revoked = resolver.store(&under_revoked_key);
     let m_stranger = resolver.store(&sign(TEXT, &holder_of_stranger, None));
     let m_absent = Marker::generate(Some("DK")).unwrap().to_string();
     let m_hint_se = Marker {
@@ -233,6 +250,8 @@ fn main() {
     let m_digest = resolver.store_proof(&tampered(&|p| p.digest = b64::encode(canon::digest(other_text))));
     let m_claim = resolver.store_proof(&tampered(&|p| p.claim = claims::DK_EID_AUTHENTICATED.into()));
     let m_context_added = resolver.store_proof(&tampered(&|p| p.context = Some(CONTEXT.into())));
+    let m_nym_borrowed = resolver.store_proof(&tampered(&|p| p.nym = reply.proof.nym.clone()));
+    let m_nym_other_day = resolver.store_proof(&tampered(&|p| p.nym = next_day.proof.nym.clone()));
     let m_version = resolver.store_proof(&tampered(&|p| p.v = 2));
     let m_canon = resolver.store_proof(&tampered(&|p| p.canon = "text-v2".into()));
     let mut with_extra = serde_json::to_value(&main.proof).unwrap();
@@ -249,7 +268,7 @@ fn main() {
     let paragraphs_joined = "R\u{f8}dgr\u{f8}d med fl\u{f8}de. Anden del: p\u{e5} r\u{e5}dhuset.";
     let altered = "I think Denmark needs a narrower discussion about digital sovereignty.";
     let lower_case = "i think denmark needs a broader discussion about digital sovereignty.";
-    let ok = |warnings| verified("ok", ISSUER, warnings);
+    let ok = |warnings| verified("ok", &main.proof, warnings);
 
     let cases = vec![
         Case::new("verified", "The exact signed text.", TEXT, &m_main, "2026-12-05", ok(0)),
@@ -309,6 +328,46 @@ fn main() {
             "2026-12-05",
             failed("invalid", "content_mismatch"),
         ),
+        Case::new(
+            "pseudonym-same-day",
+            "A second message from the same pseudonym on the same day carries the same tag as the first.",
+            SECOND,
+            &m_second,
+            "2026-12-05",
+            ok(0),
+        ),
+        Case::new(
+            "pseudonym-next-day",
+            "The same pseudonym a day later: a different tag, which cannot be linked to the first day's.",
+            SECOND,
+            &m_next_day,
+            "2026-12-05",
+            verified("ok", &next_day.proof, 0),
+        ),
+        Case::new(
+            "pseudonym-other-credential",
+            "Another credential on the same day: another pseudonym, another tag.",
+            REPLY,
+            &m_reply,
+            "2026-12-05",
+            verified("ok", &reply.proof, 0),
+        ),
+        Case::new(
+            "tampered-pseudonym-borrowed",
+            "The tag replaced with another pseudonym's genuine tag for the same day.",
+            TEXT,
+            &m_nym_borrowed,
+            "2026-12-05",
+            failed("invalid", "bad_proof"),
+        ),
+        Case::new(
+            "tampered-pseudonym-other-day",
+            "The tag replaced with the signer's own tag for another day, to escape a daily count.",
+            TEXT,
+            &m_nym_other_day,
+            "2026-12-05",
+            failed("invalid", "bad_proof"),
+        ),
         Case::new("marker-without-hint", "The hint is optional.", TEXT, &m_no_hint, "2026-12-05", ok(0)),
         Case::new(
             "marker-hint-mismatch",
@@ -333,7 +392,7 @@ fn main() {
             TEXT,
             &m_main,
             "2027-02-01",
-            with_attributes("expired", "credential_expired", ISSUER, 0),
+            with_attributes("expired", "credential_expired", &main.proof, 0),
         ),
         Case::new(
             "expired-but-stored-in-time",
@@ -341,7 +400,7 @@ fn main() {
             TEXT,
             &m_main,
             "2027-02-01",
-            verified("ok_historical", ISSUER, 0),
+            verified("ok_historical", &main.proof, 0),
         )
         .stored_on("2026-12-04"),
         Case::new(
@@ -350,7 +409,7 @@ fn main() {
             TEXT,
             &m_main,
             "2027-03-01",
-            with_attributes("expired", "credential_expired", ISSUER, 0),
+            with_attributes("expired", "credential_expired", &main.proof, 0),
         )
         .stored_on("2027-02-10"),
         Case::new(
@@ -359,7 +418,7 @@ fn main() {
             TEXT,
             &m_revoked,
             "2026-12-05",
-            with_attributes("revoked", "key_revoked", ISSUER, 0),
+            with_attributes("revoked", "key_revoked", &under_revoked_key.proof, 0),
         ),
         Case::new(
             "unknown-issuer",
@@ -486,11 +545,11 @@ fn main() {
         .expected_context(CONTEXT),
         Case::new(
             "context-bound",
-            "A report bound to an incident, checked for that incident.",
+            "A report bound to an incident, checked for that incident. Its tag is scoped to the incident and differs from the same pseudonym's public tag.",
             REPORT,
             &m_context,
             "2026-12-05",
-            ok(0),
+            verified("ok", &report.proof, 0),
         )
         .expected_context(CONTEXT),
         Case::new(
@@ -535,7 +594,7 @@ fn main() {
             "note": "Two signed statements by different holders, then unsigned text.",
             "text": format!("{TEXT} {m_main}\n\n{REPLY}\n{m_reply}\nUnsigned postscript."),
             "today": "2026-12-05",
-            "expect": [ok(0), ok(0)],
+            "expect": [ok(0), verified("ok", &reply.proof, 0)],
             "unsigned_tail": "\nUnsigned postscript.",
         },
         {
@@ -551,7 +610,7 @@ fn main() {
             "note": "An altered quotation fails without affecting the reply below it.",
             "text": format!("{altered} {m_main}\n\n{REPLY} {m_reply}"),
             "today": "2026-12-05",
-            "expect": [failed("invalid", "content_mismatch"), ok(0)],
+            "expect": [failed("invalid", "content_mismatch"), verified("ok", &reply.proof, 0)],
             "unsigned_tail": "",
         },
         {
@@ -595,7 +654,8 @@ fn main() {
             "`policy` is the verifier's trust policy. Its issuer keys come from public seeds and are for testing only.",
             "`resolver` maps a lookup identifier to a base64url sealed proof, standing in for a proof resolver.",
             "For a case with source `resolver`, derive the lookup identifier from `marker`; an absent entry means the proof was not found. Sources `withdrawn` and `unreachable` are the resolver's other answers.",
-            "`expect` lists the fields a conforming verifier must report. When `integrity` is false no claim, issuer or date may be reported.",
+            "`expect` lists the fields a conforming verifier must report. When `integrity` is false no claim, issuer, date or pseudonym may be reported.",
+            "`pseudonym` is the proof's day tag. Cases that expect the same value were signed with the same credential on the same day; platforms count on exactly this.",
             "`documents` are whole texts: split them into signed segments and verify each against its marker, in order.",
             "`exported` cases carry the proof object in the clear. `expect_error` marks proof objects that must be rejected as malformed.",
         ]),

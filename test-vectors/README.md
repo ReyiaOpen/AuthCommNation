@@ -8,7 +8,7 @@ implementation that agrees on all of them interoperates with this one.
 | `canonicalization.json` | 38 inputs with their `text-v1` canonical form and digest, and 11 pairs that must not share a digest | hand, in `make_vectors.py` |
 | `markers.json` | Valid and invalid markers, and texts split into signed segments | hand, in `make_vectors.py` |
 | `sealing.json` | A sealed proof made by the Python reference, and blobs that must not open | `make_vectors.py` |
-| `proofs.json` | A trust policy, a stand-in resolver and 35 verification cases, 5 whole documents and 4 exported proofs | `cargo run -p civic-proof-core --example make_proof_vectors` |
+| `proofs.json` | A trust policy, a stand-in resolver and 40 verification cases, 5 whole documents and 4 exported proofs | `cargo run -p civic-proof-core --example make_proof_vectors` |
 
 Three implementations read them:
 

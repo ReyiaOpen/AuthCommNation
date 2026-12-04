@@ -7,10 +7,27 @@
 //! to a separately signed hash: the holder's credential and the message are bound in
 //! one proof.
 //!
-//! Each proof is freshly randomized. Two proofs from the same credential cannot be
-//! linked to each other or to the issuance session by the proof values themselves.
+//! Each proof is freshly randomized and cannot be linked to the issuance session.
+//!
+//! ## The day tag
+//!
+//! Every proof also carries a *pseudonym tag* (`nym`). It is a one-way function of
+//! the credential's pseudonym secret and the signing day, proven correct inside the
+//! same zero-knowledge proof (draft-irtf-cfrg-bbs-per-verifier-linkability, with the
+//! day as the context). Consequently:
+//!
+//! * proofs made with the same credential on the same day carry the same tag, so a
+//!   platform can count how many messages one pseudonym signed that day;
+//! * proofs from different days, or from different credentials, carry unrelated tags
+//!   and cannot be linked to each other by their contents;
+//! * a proof bound to an application context is tagged within that context, so it
+//!   cannot be linked to the same pseudonym's public messages either.
+//!
+//! The tag is scoped to the signer-stated `signed_on` date. A platform that counts
+//! must therefore accept a proof for counting only if that date is the day it
+//! received the message; otherwise a signer could pick another date for a fresh tag.
 
-use crate::credential::{bbs_header, issuer_messages, Credential, ISSUER_MESSAGES};
+use crate::credential::{bbs_header, issuer_messages, Credential, ISSUER_MESSAGES, NYM_VECTOR_LEN};
 use crate::date::Date;
 use crate::marker::{find_markers, Marker};
 use crate::trust::{KeyStatus, TrustPolicy};
@@ -18,24 +35,44 @@ use crate::{b64, canon, claims, seal, Error, PROTOCOL_VERSION};
 use serde::{Deserialize, Serialize};
 use zkryptium::bbsplus::keys::BBSplusPublicKey;
 use zkryptium::bbsplus::proof::{BlindProofGenInput, BlindProofVerifyInput, Disclosure};
+use zkryptium::bbsplus::pseudonym::BBSplusPseudonym;
 use zkryptium::schemes::algorithms::BbsBls12381Sha256;
 use zkryptium::schemes::generics::BlindPoKSignature;
 
 /// Domain separation prefix of the presentation header.
 const PRESENTATION_DOMAIN: &[u8] = b"civic-proof/v1/presentation\n";
 
+/// Domain separation prefix of the pseudonym context. The signing day follows it.
+const NYM_DOMAIN: &[u8] = b"civic-proof/v1/pseudonym\n";
+
 /// Size of the serialized proof: an 8-byte length prefix, then the BBS proof of 3 G1
-/// points, 3 fixed scalars, 2 hidden-message scalars (prover blind and holder secret)
-/// and the challenge. No committed disclosures are used.
+/// points, 3 fixed scalars, 2 hidden scalars (prover blind and pseudonym secret) and
+/// the challenge, then the pseudonym proof's point and no committed disclosures.
 pub const PROOF_BYTES: usize = 8 + 3 * 48 + (3 + 2 + 1) * 32;
+
+/// Size of a pseudonym tag: one compressed G1 point.
+pub const NYM_BYTES: usize = 48;
+
+/// The scope of a proof's pseudonym tag: the signing day and, for a proof bound to an
+/// application context, that context. Tags made for an incident report are therefore
+/// unrelated to the same pseudonym's tags on public messages that day.
+fn nym_context(signed_on: Date, context: Option<&str>) -> Vec<u8> {
+    let mut scope = [NYM_DOMAIN, signed_on.to_string().as_bytes()].concat();
+    if let Some(context) = context {
+        scope.push(b'\n');
+        scope.extend_from_slice(context.as_bytes());
+    }
+    scope
+}
 
 /// Maximum length in bytes of the optional `context` field.
 pub const MAX_CONTEXT_BYTES: usize = 256;
 
 /// The public proof object stored (sealed) at a resolver or exported for offline use.
 ///
-/// Every field except `proof` is bound into `proof`; unknown fields are rejected so
-/// that nothing unauthenticated can ride along.
+/// Every field except `proof` is bound into `proof`: `nym` as the pseudonym the proof
+/// is about, all others through the presentation header. Unknown fields are rejected
+/// so that nothing unauthenticated can ride along.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct ProofObject {
@@ -61,6 +98,9 @@ pub struct ProofObject {
     /// session identifier). Absent for ordinary public messages.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub context: Option<String>,
+    /// Pseudonym tag for the `signed_on` day (and `context`, if any), base64url. Equal
+    /// for all proofs made with the same credential in that scope, unrelated otherwise.
+    pub nym: String,
     /// The BBS proof, base64url.
     pub proof: String,
 }
@@ -86,7 +126,8 @@ fn jcs_string(out: &mut Vec<u8>, s: &str) {
 
 impl ProofObject {
     /// The bytes bound into the BBS proof as presentation header: a domain prefix
-    /// followed by the RFC 8785 serialization of every field except `proof`.
+    /// followed by the RFC 8785 serialization of every field except `proof` and `nym`
+    /// (the proof binds `nym` directly, as the pseudonym it proves).
     pub fn presentation_header(&self) -> Vec<u8> {
         enum Field<'a> {
             Text(&'a str),
@@ -150,17 +191,24 @@ impl ProofObject {
         let Ok(proof) = BlindPoKSignature::<BbsBls12381Sha256>::from_bytes(&bytes, 0) else {
             return false;
         };
-        let mut disclosures = [Disclosure::Disclose; ISSUER_MESSAGES + 1];
-        disclosures[ISSUER_MESSAGES] = Disclosure::Hide;
+        let Ok(nym) = b64::decode_array::<NYM_BYTES>(&self.nym) else {
+            return false;
+        };
+        let Ok(pseudonym) = BBSplusPseudonym::from_bytes(&nym) else {
+            return false;
+        };
         proof
-            .blind_proof_verify(
+            .proof_verify_with_nym(
                 pk,
+                &pseudonym,
+                &nym_context(self.signed_on, self.context.as_deref()),
+                NYM_VECTOR_LEN,
                 BlindProofVerifyInput {
                     header: Some(&bbs_header(&self.issuer, &self.kid)),
                     ph: Some(&self.presentation_header()),
                     issuer_known_messages_no: ISSUER_MESSAGES,
                     disclosed_messages: &issuer_messages(&self.claim, self.valid_from, self.valid_until),
-                    message_disclosures: &disclosures,
+                    message_disclosures: &[Disclosure::Disclose; ISSUER_MESSAGES],
                 },
             )
             .is_ok()
@@ -209,24 +257,28 @@ pub fn create_proof(text: &str, credential: &Credential, policy: &TrustPolicy, s
         digest: b64::encode(canon::digest_canonical(&canonical)),
         signed_on,
         context: context.map(str::to_owned),
+        nym: String::new(),
         proof: String::new(),
     };
 
     let pk = key.decode()?;
     let secrets = credential.secrets()?;
-    let (proof, _holder_only) = BlindPoKSignature::<BbsBls12381Sha256>::blind_proof_gen(
+    let (proof, pseudonym, _holder_only) = BlindPoKSignature::<BbsBls12381Sha256>::proof_gen_with_nym(
         &pk,
         &secrets.signature,
+        std::slice::from_ref(&secrets.nym_secret),
+        &nym_context(signed_on, context),
         BlindProofGenInput {
             header: Some(&bbs_header(&object.issuer, &object.kid)),
             ph: Some(&object.presentation_header()),
             issuer_messages: &issuer_messages(&object.claim, object.valid_from, object.valid_until),
-            blind_messages: std::slice::from_ref(&secrets.holder_message),
+            blind_messages: &[],
             issuer_message_disclosures: &[Disclosure::Disclose; ISSUER_MESSAGES],
-            blind_message_disclosures: &[Disclosure::Hide],
+            blind_message_disclosures: &[],
             secret_prover_blind: Some(&secrets.prover_blind),
         },
     )?;
+    object.nym = b64::encode(pseudonym.to_bytes());
     object.proof = b64::encode(proof.to_bytes());
 
     // Never hand out a proof that does not verify (for example a corrupted wallet).
@@ -288,6 +340,7 @@ mod tests {
             digest: "ZGlnZXN0".into(),
             signed_on: Date::parse("2026-12-04").unwrap(),
             context: context.map(str::to_owned),
+            nym: "also-ignored".into(),
             proof: "ignored".into(),
         }
     }
@@ -307,7 +360,7 @@ mod tests {
             with_context.contains(r#""claim":"DK_CPR_REGISTERED","context":"incident \u0001å\n","digest""#),
             "{with_context}"
         );
-        // The proof value itself is not part of what it binds.
+        // Neither the proof value nor the tag it proves is part of the header.
         assert!(!with_context.contains("ignored"));
     }
 

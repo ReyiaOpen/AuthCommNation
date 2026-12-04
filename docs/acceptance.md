@@ -43,8 +43,9 @@ test has been run against an existing social platform.
 are covered by the vectors and the Rust tests but not by a browser scenario.
 
 **Criterion 6.** By construction as well as by test: the issuer receives only a
-commitment to the holder's secret, a proof discloses the claim, the issuer and the
-credential's validity period, and the resolver stores ciphertext. What can still
+commitment to the holder's part of the pseudonym secret, a proof discloses the
+claim, the issuer, the credential's validity period and a tag for the pseudonym's
+day, and the resolver stores ciphertext. What can still
 identify a signer is listed in the threat model, section 4.
 
 ## Not covered by any automated test

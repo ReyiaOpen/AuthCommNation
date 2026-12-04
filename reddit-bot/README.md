@@ -36,6 +36,21 @@ Reddit (`html-text`, `markdown-text`, `checker`, `decide`, `moderator`).
 Optionally, in threads you mark with a post flair, it sets aside comments that
 are not fully signed (see *Signed-only threads*).
 
+### Counting per pseudonym
+
+Every proof carries a tag that is the same for all messages one pseudonym signs
+on the same day, and a person can hold at most five pseudonyms a year. The bot
+counts verified messages per tag in each community. From a pseudonym's second
+message of the day its reply says which one it is ("this pseudonym's 3rd signed
+message here today"). With `dailyLimit` set, messages over the limit are reported
+to the moderators, or removed if you choose.
+
+A message only counts if it was posted on the day it was signed; otherwise a
+signer could date it differently to get a fresh tag. A statement signed earlier
+and quoted later is still verified. The reply gives its signing date and it is
+not counted. The bot stores the tags it has seen, with the items that carried
+them, and nothing about who posted.
+
 A reply looks like this:
 
 > **Civic Proof** · **Verified:** Danish civil registration verified (demo issuer).
@@ -104,6 +119,8 @@ what is posted or edited from then on, unless `backfill` is set.
 | `reply.mismatch` | `true` | Reply when a marker does not match its text |
 | `report.mismatch` | `true` | Report mismatches to the moderators |
 | `remove.mismatch` | `false` | Remove content whose marker does not match |
+| `dailyLimit` | `0` | Signed messages one pseudonym may post here in a day; `0` for no limit |
+| `overLimit` | `"report"` | What happens to messages over the limit: `"report"` or `"remove"` |
 | `require` | `null` | Signed-only threads, see below |
 | `exempt` | `["AutoModerator"]` | Accounts the bot ignores. It always ignores itself |
 | `distinguish` | `true` | Mark replies as a moderator's |
@@ -179,6 +196,6 @@ a reader's browser extension would, and not the Markdown source.
 npm test        # needs `cargo build` and scripts/build-wasm.sh
 ```
 
-Thirty-eight tests: how rendered HTML becomes text, every decision and its wording, and
+Forty-two tests: how rendered HTML becomes text, every decision and its wording, and
 the whole loop with real signatures and a real proof store against a local
 stand-in for Reddit's API.

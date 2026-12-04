@@ -4,10 +4,15 @@
 // polling bot (bot.mjs) and the Devvit app (reddit-devvit/) both call it, each with
 // its own way of talking to Reddit and of remembering what was done.
 
-import { decide } from './decide.mjs';
+import { classify, decide } from './decide.mjs';
 
 /** Minutes to wait before each further try at a proof that could not be fetched. */
 export const RETRY_MINUTES = [1, 5, 30, 120, 720];
+
+const DAY = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+/** True if something posted at `created` was posted on `day` (UTC), allowing an hour past midnight. */
+export const postedOnDay = (created, day) => DAY(created) === day || DAY(created - 3_600_000) === day;
 
 /**
  * @typedef {object} Item  A post or comment, reduced to what the bot needs.
@@ -17,6 +22,8 @@ export const RETRY_MINUTES = [1, 5, 30, 120, 720];
  * @property {string} [html]    Reddit's rendered HTML, where the platform provides it.
  * @property {string} markdown  The Markdown source.
  * @property {number | boolean} edited  Changes whenever the content is edited.
+ * @property {number} [created]  When it was posted, in milliseconds since 1970.
+ * @property {string} [subreddit]
  * @property {string | null} [distinguished]
  * @property {boolean} [removed]
  *
@@ -57,6 +64,34 @@ export function createModerator({ reddit, checker, settings, records, log = cons
 
   const remember = (item, record) => records.set(item.name, { ...record, edited: item.edited, checkedAt: now() });
 
+  /**
+   * Counts this item under each pseudonym tag it verifiably carries, and notes how
+   * many signed messages that pseudonym has made here that day.
+   *
+   * A tag is scoped to the day the signer states. It only counts as today's if the
+   * message was also posted that day; otherwise a signer could pick another date to
+   * get a fresh tag. A statement signed earlier and quoted later is still verified,
+   * it is just not counted, and the reply gives its date.
+   */
+  async function countPseudonyms(item, check) {
+    for (const segment of check.segments) {
+      const tag = segment.result.pseudonym;
+      if (classify(segment) !== 'verified' || !tag) continue;
+      if (item.created !== undefined && !postedOnDay(item.created, segment.result.signed_on)) {
+        segment.staleDate = true;
+        continue;
+      }
+      const key = `nym:${item.subreddit ?? ''}:${tag}`;
+      const items = (await records.get(key))?.items ?? [];
+      if (!items.includes(item.name)) {
+        items.push(item.name);
+        await records.set(key, { items: items.slice(-1000), checkedAt: now() });
+      }
+      segment.ordinal = items.indexOf(item.name) + 1;
+      segment.overLimit = settings.dailyLimit > 0 && segment.ordinal > settings.dailyLimit;
+    }
+  }
+
   /** True for content the bot never acts on: its own, exempt accounts', removed or deleted. */
   const isSkipped = (item) => Boolean(item.removed) || item.author === '[deleted]' || exempt.has(String(item.author).toLowerCase());
 
@@ -78,7 +113,9 @@ export function createModerator({ reddit, checker, settings, records, log = cons
       return { acted: false };
     }
 
-    const decision = decide({ check: await checker.check(item), settings, required, previous });
+    const check = await checker.check(item);
+    await countPseudonyms(item, check);
+    const decision = decide({ check, settings, required, previous });
     const record = { replyName: previous?.replyName, replyText: previous?.replyText, reported: previous?.reported, removed: previous?.removed, signature: decision.signature };
 
     if (decision.remove && !record.removed) {

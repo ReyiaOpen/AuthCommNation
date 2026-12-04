@@ -236,14 +236,16 @@ def open_sealed(secret: bytes, sealed: bytes) -> bytes:
 # --- proof object ---------------------------------------------------------------
 
 PRESENTATION_DOMAIN = b"civic-proof/v1/presentation\n"
-PROOF_FIELDS = {"v", "canon", "claim", "issuer", "kid", "valid_from", "valid_until", "digest", "signed_on", "context", "proof"}
+PROOF_FIELDS = {"v", "canon", "claim", "issuer", "kid", "valid_from", "valid_until", "digest", "signed_on", "context", "nym", "proof"}
+# Members bound by the proof itself rather than through the presentation header.
+NOT_IN_HEADER = {"proof", "nym"}
 
 
 def presentation_header(proof: dict) -> bytes:
     """Domain prefix followed by the RFC 8785 serialization of every field except
-    `proof`. All values are strings except the integer `v`, so sorted keys and
-    minimal JSON string escaping give exactly the RFC 8785 form."""
-    bound = {key: value for key, value in proof.items() if key != "proof"}
+    `proof` and `nym`. All values are strings except the integer `v`, so sorted
+    keys and minimal JSON string escaping give exactly the RFC 8785 form."""
+    bound = {key: value for key, value in proof.items() if key not in NOT_IN_HEADER}
     return PRESENTATION_DOMAIN + json.dumps(bound, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
@@ -361,8 +363,10 @@ def check_proofs(failures):
                 return
             if not set(proof) <= PROOF_FIELDS or proof["digest"] != b64u(digest(content)):
                 failures.append(f"proofs/{name}: digest does not match the content")
-            if len(b64u_decode(proof["proof"])) != 344:
-                failures.append(f"proofs/{name}: unexpected proof length")
+            if len(b64u_decode(proof["proof"])) != 344 or len(b64u_decode(proof["nym"])) != 48:
+                failures.append(f"proofs/{name}: unexpected proof or tag length")
+            if proof["nym"] != expect["pseudonym"] or proof["signed_on"] != expect["signed_on"]:
+                failures.append(f"proofs/{name}: tag or signing day differs from the expectation")
         elif expect["reason"] == "content_mismatch":
             if proof is None or proof["digest"] == b64u(digest(content)):
                 failures.append(f"proofs/{name}: expected a digest mismatch")

@@ -73,6 +73,27 @@
         "label": "Remove content whose marker does not match",
         "defaultValue": false
       },
+      "dailyLimit": {
+        "type": "number",
+        "label": "Daily limit per pseudonym",
+        "helpText": "How many signed messages one pseudonym may post here in a day. 0 means no limit. A person can hold at most five pseudonyms a year.",
+        "defaultValue": 0
+      },
+      "overLimitAction": {
+        "type": "select",
+        "label": "Messages over the daily limit",
+        "options": [
+          {
+            "label": "Report them",
+            "value": "report"
+          },
+          {
+            "label": "Remove them",
+            "value": "remove"
+          }
+        ],
+        "defaultValue": "report"
+      },
       "requireFlair": {
         "type": "string",
         "label": "Signed-only threads: post flair",

@@ -231,7 +231,7 @@ td:first-child { width: 46%; }
 <main>
   <header>
     <h1>Civic Proof playground</h1>
-    <p class="lede">Sign a message with a demo credential, then change the text and watch the check fail. The signing and checking below are the real protocol code, running in this page.</p>
+    <p class="lede">Sign a message with a demo credential, then change the text and watch the check fail. Sign a few more and watch the platform count them per pseudonym. The signing and checking below are the real protocol code, running in this page.</p>
     <p class="notice"><strong>Demo only.</strong> <span>The issuer is a mock with fictional people and a public key.</span> <span>Nothing here is connected to MitID or CPR.</span></p>
     <p class="note" id="boot" role="status">Loading the protocol code…</p>
   </header>
@@ -242,9 +242,10 @@ td:first-child { width: 46%; }
 
       <div class="card">
         <div class="step"><b>1</b><h2>Get a credential</h2></div>
-        <p class="small">Sign in as a fictional person. The issuer checks eligibility, then signs a credential over a secret it never sees.</p>
+        <p class="small">Sign in as a fictional person. The issuer checks eligibility, then signs a credential over a secret it never sees. Each credential is one pseudonym, and a person can hold five a year.</p>
         <div class="people" id="people"></div>
         <div class="note ok" id="wallet" hidden></div>
+        <div class="row"><button class="btn" id="another" type="button" hidden>Get another pseudonym</button></div>
         <div class="note refused" id="enroll-result" role="status" hidden></div>
       </div>
 
@@ -275,6 +276,7 @@ td:first-child { width: 46%; }
       <div class="card">
         <div class="step"><b>3</b><h2>Check what arrived</h2></div>
         <label class="field" for="published">The message as it appears on some platform. Edit it and the check reruns.</label>
+        <p class="small">This platform allows <strong>3 signed messages per pseudonym a day</strong>. Sign more than that in step 2 to see it count.</p>
         <textarea id="published" spellcheck="false"></textarea>
         <div class="row" id="experiments">
           <button class="btn" type="button" data-try="word">Change a word</button>
@@ -301,7 +303,7 @@ td:first-child { width: 46%; }
     <div class="holds">
       <div class="card">
         <h3>The proof</h3>
-        <p class="small">Readable by anyone who has the marker. Everyone who enrolled this year shows the same values, except <code>digest</code> and <code>proof</code>.</p>
+        <p class="small">Readable by anyone who has the marker. Everyone who enrolled this year shows the same values, except <code>digest</code>, <code>proof</code> and <code>nym</code>. The <code>nym</code> tag is shared by this pseudonym's messages today and is different tomorrow.</p>
         <pre class="data" id="hold-proof">Nothing signed yet.</pre>
       </div>
       <div class="card">
@@ -311,7 +313,7 @@ td:first-child { width: 46%; }
       </div>
       <div class="card">
         <h3>The issuer</h3>
-        <p class="small">Knows who enrolled. It is not contacted when a message is signed or checked, and cannot tell which proofs came from which credential.</p>
+        <p class="small">Knows who enrolled and how many pseudonyms each person has. It is not contacted when a message is signed or checked, and cannot tell which proofs came from which pseudonym.</p>
         <div class="records" id="hold-issuer"><p class="small">No enrollments.</p></div>
       </div>
     </div>
@@ -324,6 +326,7 @@ td:first-child { width: 46%; }
       <li>It does not say the text is true, or that a human typed it.</li>
       <li>It does not say who the person is, or that they are a Danish citizen or live in Denmark.</li>
       <li>It does not say who posted it. A signed statement stays checkable wherever it is copied.</li>
+      <li>Messages one pseudonym signs on the same day share a tag, so a platform can count them and set a daily limit. Across days, and between a person's pseudonyms, nothing links them.</li>
       <li>Text with no marker is simply unverified. That is not a mark against it.</li>
       <li>In this page the issuer and the proof store are simulated in memory. In the full demo they are separate services.</li>
     </ul>
@@ -347,6 +350,7 @@ td:first-child { width: 46%; }
               <tr><td>A comment or text post whose marker verifies</td><td>Replies once: verified, which claim, how many words are covered</td></tr>
               <tr><td>A marker under text it was not issued for, or text edited after signing</td><td>Replies that the text does not match, and reports it to the moderators</td></tr>
               <tr><td>A signed comment that is edited later</td><td>Rewrites its own reply to say what is true now</td></tr>
+              <tr><td>A pseudonym's 4th signed message in a day, where the community allows 3</td><td>Says so in its reply and reports it, or removes it if the moderators choose</td></tr>
               <tr><td>No proof available, or the proof store is down</td><td>Nothing. After an outage it looks again later</td></tr>
               <tr><td>No marker</td><td>Nothing</td></tr>
             </tbody>
@@ -443,6 +447,10 @@ const REASONS = {
 const today = new Date().toISOString().slice(0, 10);
 const store = new Map();      // lookup id -> { sealed, storedOn, withdrawn }
 const issuerLog = [];         // what the issuer keeps
+const feed = new Map();       // the platform's count: pseudonym tag -> lookup ids of messages posted today
+const PSEUDONYMS_PER_YEAR = 5;
+const DAILY_LIMIT = 3;
+const nth = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 let core, policy, credential = null, credentialInfo = null, person = null;
 let lastPublished = '', lastSigned = null, pendingText = null;
 
@@ -481,7 +489,13 @@ function enroll(who) {
     out.textContent = `Refused. The identity source did not attest a CPR number for ${who.name}, so this claim cannot be issued. The wallet is unchanged.`;
     return;
   }
-  // Blind issuance: the holder commits to a secret, the issuer signs the commitment.
+  // The issuer's limit: each credential is one pseudonym, and a person gets five a year.
+  const held = issuerLog.filter((entry) => entry.who === who.name).length;
+  if (held >= PSEUDONYMS_PER_YEAR) {
+    out.textContent = `Refused. ${who.name} already holds ${PSEUDONYMS_PER_YEAR} pseudonyms for this year. The wallet is unchanged.`;
+    return;
+  }
+  // Blind issuance: the holder commits to a secret, the issuer adds its own part and signs.
   const { request, state } = JSON.parse(core.begin_issuance());
   const response = core.playground_issue(JSON.stringify(request), today);
   credential = core.finish_issuance(JSON.stringify(state), response, policy);
@@ -493,7 +507,9 @@ function enroll(who) {
   $('wallet').replaceChildren(
     el('strong', {}, 'Credential in your wallet: '), 'Danish civil registration verified ', el('span', { class: 'chip' }, 'DEMO'),
     el('br'), `Valid ${credentialInfo.valid_from} to ${credentialInfo.valid_until}, the same dates as everyone who enrolls this year.`,
+    el('br'), `This is pseudonym ${held + 1} of the ${PSEUDONYMS_PER_YEAR} that ${who.name} may hold this year.`,
   );
+  $('another').hidden = false;
   renderPeople();
   renderHolds();
 }
@@ -526,6 +542,8 @@ function sign(text) {
   const auth = JSON.parse(core.authorize(text, credential, policy, today, undefined));
   // Publish the sealed proof. The store gets ciphertext and an opaque identifier.
   store.set(auth.lookup_id, { sealed: auth.sealed, storedOn: today, withdrawn: false });
+  // The platform notes the message under its pseudonym tag for the day.
+  feed.set(auth.proof.nym, [...(feed.get(auth.proof.nym) ?? []), auth.lookup_id]);
   lastSigned = auth;
   lastPublished = `${text.trimEnd()}\n\n${auth.marker}`;
   $('published').value = lastPublished;
@@ -568,6 +586,13 @@ function resultCard(segment, v) {
   card.append(el('p', { class: 'covered' }, covered ? el('span', {}, covered) : '(no text before the marker)'));
   if (v.integrity) {
     card.append(el('p', { class: 'small' }, `${v.issuer_name}. Signing date stated by the signer: ${v.signed_on}. ${v.claim_not_implied}`));
+  }
+  if (v.status === 'verified' && v.pseudonym) {
+    const ordinal = (feed.get(v.pseudonym) ?? []).indexOf(segment.lookup_id) + 1;
+    const over = ordinal > DAILY_LIMIT;
+    const count = ordinal ? `This pseudonym's ${nth(ordinal)} signed message on this platform today.${over ? ` That is over the limit of ${DAILY_LIMIT} a day.` : ''}` : '';
+    card.append(el('p', { class: `note ${over ? 'refused' : ''}`.trim(), 'data-ordinal': String(ordinal), 'data-over': String(over) },
+      el('strong', {}, `Pseudonym tag for ${v.signed_on}: `), el('span', { class: 'mono' }, `${v.pseudonym.slice(0, 12)}…`), el('br'), count));
   }
   card.append(el('p', { class: 'small mono' }, segment.marker));
   return card;
@@ -623,8 +648,9 @@ function renderHolds() {
     : [['id', id], ['stored on', entry.storedOn], ['ciphertext', shorten(entry.sealed, 22)]]), 'Empty.');
   records('hold-issuer', issuerLog.map((entry) => [
     ['person', entry.who],
+    ['pseudonym', `${issuerLog.filter((other, i) => other.who === entry.who && i <= issuerLog.indexOf(entry)).length} of ${PSEUDONYMS_PER_YEAR} this year`],
     ['saw', `a blind commitment, ${shorten(entry.commitment, 12)}`],
-    ['never saw', 'the holder secret, the finished credential, or any message'],
+    ['never saw', 'the pseudonym secret, the finished credential, or any message'],
   ]), 'No enrollments.');
 }
 
@@ -646,6 +672,7 @@ async function boot() {
   $('sign').disabled = false;
   $('sign').addEventListener('click', askToSign);
   $('cancel').addEventListener('click', closeApproval);
+  $('another').addEventListener('click', () => person && enroll(person));
   $('approve').addEventListener('click', () => {
     const text = pendingText;
     closeApproval();

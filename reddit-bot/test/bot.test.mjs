@@ -40,17 +40,17 @@ async function waitFor(url) {
   throw new Error(`${url} did not start`);
 }
 
-function cli(args, input) {
+function cli(args, input, wallet = 'wallet.json') {
   return new Promise((resolve, reject) => {
-    const child = execFile(bin('civic-proof'), ['--wallet', join(workdir, 'wallet.json'), '--resolver', RESOLVER, '--policy', join(root, 'config', 'demo-trust-policy.json'), ...args],
+    const child = execFile(bin('civic-proof'), ['--wallet', join(workdir, wallet), '--resolver', RESOLVER, '--policy', join(root, 'config', 'demo-trust-policy.json'), ...args],
       (error, stdout, stderr) => (error ? reject(new Error(stderr || error.message)) : resolve(stdout)));
     child.stdin.end(input ?? '');
   });
 }
 
 /** Signs `text` and returns the marker. */
-async function sign(text) {
-  const published = await cli(['sign'], text);
+async function sign(text, wallet) {
+  const published = await cli(['sign'], text, wallet);
   return published.match(/\[cp1:DK:[A-Za-z0-9]{22}\]/)[0];
 }
 
@@ -88,7 +88,7 @@ after(() => {
 test.beforeEach(async () => {
   fake = await startFakeReddit();
   fake.addPost({ name: 't3_post1', text: 'An ordinary post.' });
-  clock = Date.parse('2026-12-04T12:00:00Z');
+  clock = Date.now();
   resolverDown = false;
 });
 test.afterEach(() => fake.close());
@@ -336,4 +336,57 @@ test('Markdown alone: plain text verifies, formatted text never does', async () 
   assert.deepEqual(await outcome(`${STATEMENT} ${marker}\n\nI **really** agree with this. ${typed}\n\nUnsigned.`), [['ok', 'unconfirmed'], 1]);
   // Something shaped like a marker but not valid is ordinary text.
   assert.deepEqual(await outcome(`${STATEMENT} [cp1:DK:7kF9mX2pQ8vL4sT6zR2AQB]`), [[], 11]);
+});
+
+test('a pseudonym\'s signed messages are counted per day, and a daily limit is enforced', async () => {
+  const bot = await startedBot({ dailyLimit: 2 });
+  const texts = ['First statement of the day.', 'Second statement of the day.', 'Third statement of the day.'];
+  for (const [i, text] of texts.entries()) fake.addComment({ name: `t1_n${i + 1}`, text: `${text}\n\n${await sign(text)}` });
+  await bot.runOnce();
+
+  const replies = Object.fromEntries(fake.changes('comment').map((c) => [c.thing_id, c.text]));
+  assert.match(replies.t1_n1, /Verified.*It is this pseudonym's 1st signed message here today\.$/m);
+  assert.match(replies.t1_n2, /It is this pseudonym's 2nd signed message here today\.$/m);
+  assert.match(replies.t1_n3, /It is this pseudonym's 3rd signed message here today\. That is over this community's limit of 2 a day\./);
+  // Over the limit is a matter for the moderators, not a removal, unless they choose that.
+  assert.deepEqual(fake.changes('report').map((c) => [c.thing_id, c.reason]), [['t1_n3', 'Civic Proof: pseudonym over the daily limit of 2 signed messages']]);
+  assert.equal(fake.changes('remove').length, 0);
+
+  // Looking again, or an edit that keeps the text, does not count a message twice.
+  fake.calls.length = 0;
+  await bot.runOnce();
+  fake.editComment('t1_n1', `${texts[0]}\n\n${replies.t1_n1 && (await sign(texts[0]))}`);
+  await bot.runOnce();
+  assert.equal(fake.changes('editusertext').length, 0, 'still the 1st');
+
+  // Another credential is another pseudonym, with its own count. One person can hold five.
+  await cli(['enroll', '--issuer', ISSUER, '--identity', 'anna'], '', 'second-wallet.json');
+  fake.addComment({ name: 't1_other', text: `A different voice.\n\n${await sign('A different voice.', 'second-wallet.json')}` });
+  await bot.runOnce();
+  assert.match(fake.changes('comment').at(-1).text, /this pseudonym's 1st signed message here today/);
+
+  // A statement signed on another day than it is posted is verified, not counted, and says so.
+  fake.clock += 3 * 86_400;
+  fake.addComment({ name: 't1_later', author: 'quoter', text: `${texts[1]}\n\n${await sign(texts[1])}` });
+  await bot.runOnce();
+  const later = fake.changes('comment').at(-1).text;
+  assert.match(later, /Verified.*It was signed on \d{4}-\d{2}-\d{2}, not on the day it was posted, so it does not count as one of today's\./);
+  assert.equal(fake.changes('report').length, 0, 'quoting an older statement is not an offence');
+});
+
+test('with removal chosen, messages over the daily limit are removed', async () => {
+  const bot = await startedBot({ dailyLimit: 1, overLimit: 'remove' });
+  for (const [i, text] of ['One.', 'Two.'].entries()) fake.addComment({ name: `t1_r${i + 1}`, text: `${text}\n\n${await sign(text)}` });
+  await bot.runOnce();
+  assert.deepEqual(fake.changes('remove').map((c) => c.id), ['t1_r2']);
+});
+
+test('without a limit the count is mentioned only from the second message on', async () => {
+  const bot = await startedBot();
+  for (const [i, text] of ['Alpha.', 'Beta.'].entries()) fake.addComment({ name: `t1_c${i + 1}`, text: `${text}\n\n${await sign(text)}` });
+  await bot.runOnce();
+  const replies = Object.fromEntries(fake.changes('comment').map((c) => [c.thing_id, c.text]));
+  assert.doesNotMatch(replies.t1_c1, /signed message here today/);
+  assert.match(replies.t1_c2, /this pseudonym's 2nd signed message here today/);
+  assert.equal(fake.changes('report').length, 0);
 });
