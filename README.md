@@ -31,6 +31,7 @@ reference implementation and a working demo.
 | [`spec/threat-model.md`](spec/threat-model.md) | What is defended, what is not, and what is still open |
 | [`spec/emergency-integration.md`](spec/emergency-integration.md) | The path from this demonstrator to emergency communications (Reyia) |
 | [`docs/acceptance.md`](docs/acceptance.md) | The paper's prototype acceptance criteria and the evidence for each |
+| [`docs/mitid-integration.md`](docs/mitid-integration.md) | What connecting to MitID would take, what sign-ins cost, and why renewal is yearly |
 | [`test-vectors/`](test-vectors/) | Vectors and an independent Python reference implementation |
 | `crates/civic-proof-core` | The protocol in Rust; no network I/O |
 | `crates/civic-proof-wasm` | The same code as WebAssembly |
@@ -45,7 +46,7 @@ reference implementation and a working demo.
 ## How it works, in one paragraph
 
 At enrollment the issuer checks the person's eligibility and signs a credential
-over a secret it never sees. To sign a message, the wallet reduces the text to a
+over a secret it never sees. The credential is renewed once a year. To sign a message, the wallet reduces the text to a
 canonical form, hashes it, and makes a zero-knowledge proof that it holds a valid
 credential, with the hash bound into that proof. The proof reveals the claim
 ("Danish civil registration verified"), the issuer and the credential's validity

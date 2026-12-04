@@ -224,8 +224,8 @@ copied or shared stays usable until it expires, up to fifteen months (section 11
   "claim": "DK_CPR_REGISTERED",
   "issuer": "demo-issuer.civic-proof.example",
   "kid": "demo-2026",
-  "valid_from": "2026-12-01",
-  "valid_until": "2027-01-31",
+  "valid_from": "2026-01-01",
+  "valid_until": "2027-03-31",
   "digest": "jFlTgy0AMRP03l4BnsTs0bcp54r4rcIx0kt-e19sD-Y",
   "signed_on": "2026-12-04",
   "proof": "<base64url, 344 bytes>"
@@ -257,7 +257,7 @@ no white space, minimal string escaping. For the example above:
 
 ```text
 civic-proof/v1/presentation
-{"canon":"text-v1","claim":"DK_CPR_REGISTERED","digest":"jFlT…D-Y","issuer":"demo-issuer.civic-proof.example","kid":"demo-2026","signed_on":"2026-12-04","v":1,"valid_from":"2026-12-01","valid_until":"2027-01-31"}
+{"canon":"text-v1","claim":"DK_CPR_REGISTERED","digest":"jFlT…D-Y","issuer":"demo-issuer.civic-proof.example","kid":"demo-2026","signed_on":"2026-12-04","v":1,"valid_from":"2026-01-01","valid_until":"2027-03-31"}
 ```
 
 Because the digest and every other member are inside the presentation header, the
