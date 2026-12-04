@@ -44,6 +44,10 @@ tests pick the new case up on their next run.
 Proof vectors contain randomized proofs, so regenerating `proofs.json` changes
 every proof in it. Regenerate only when the protocol changes.
 
+The validity dates in `proofs.json` are test data chosen to exercise expiry. They
+do not follow the reference issuer's yearly schedule, which is issuer policy and
+not part of the protocol.
+
 The issuer keys in `proofs.json` are derived from seeds published in the
 generator. They exist so the vectors can be reproduced and must never appear in a
 real trust policy.

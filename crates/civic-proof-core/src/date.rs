@@ -87,19 +87,27 @@ impl Date {
         Self::from_unix_seconds(secs).unwrap_or(Self { year: 1970, month: 1, day: 1 })
     }
 
-    /// The first day of this date's month.
-    pub fn first_of_month(self) -> Self {
-        Self { day: 1, ..self }
-    }
-
-    /// The last day of the month following this date's month.
-    pub fn end_of_next_month(self) -> Self {
-        let (year, month) = if self.month == 12 { (self.year + 1, 1) } else { (self.year, self.month + 1) };
-        Self {
-            year,
-            month,
-            day: days_in_month(year, month),
-        }
+    /// The yearly validity period that contains this date: from 1 January of its year
+    /// to 31 March of the following year.
+    ///
+    /// Every credential issued in the same calendar year carries these same two
+    /// dates, so the dates a proof discloses place the holder among everyone who
+    /// enrolled that year. The three months of overlap let renewals spread over the
+    /// first quarter instead of falling due on one day. A holder renews once a year;
+    /// someone who first enrolls late in a year renews in the following first
+    /// quarter and yearly from then on.
+    pub fn yearly_period(self) -> (Self, Self) {
+        let from = Self {
+            year: self.year,
+            month: 1,
+            day: 1,
+        };
+        let until = Self {
+            year: self.year.saturating_add(1).min(9999),
+            month: 3,
+            day: 31,
+        };
+        (from, until)
     }
 
     /// Year component.
@@ -152,10 +160,31 @@ mod tests {
         let b = Date::parse("2027-01-31").unwrap();
         assert!(a < b);
         assert_eq!(a.to_string(), "2026-12-04");
-        assert_eq!(a.first_of_month().to_string(), "2026-12-01");
-        assert_eq!(a.end_of_next_month(), b);
-        assert_eq!(Date::parse("2027-01-15").unwrap().end_of_next_month().to_string(), "2027-02-28");
-        assert_eq!(Date::parse("2028-01-15").unwrap().end_of_next_month().to_string(), "2028-02-29");
+    }
+
+    #[test]
+    fn yearly_period_is_shared_by_a_calendar_year_and_overlaps_the_next() {
+        let period = |s: &str| {
+            let (from, until) = Date::parse(s).unwrap().yearly_period();
+            (from.to_string(), until.to_string())
+        };
+        let y2026 = ("2026-01-01".to_owned(), "2027-03-31".to_owned());
+        let y2027 = ("2027-01-01".to_owned(), "2028-03-31".to_owned());
+        // Everyone who enrolls in the same year gets the same dates ...
+        for day in ["2026-01-01", "2026-06-15", "2026-12-04", "2026-12-31"] {
+            assert_eq!(period(day), y2026, "{day}");
+        }
+        // ... and the next year's period starts on 1 January, while the old one is
+        // still valid until the end of March.
+        for day in ["2027-01-01", "2027-03-31", "2027-04-01"] {
+            assert_eq!(period(day), y2027, "{day}");
+        }
+        // The date itself always lies inside its period.
+        for day in ["2026-01-01", "2026-12-31", "2028-02-29"] {
+            let date = Date::parse(day).unwrap();
+            let (from, until) = date.yearly_period();
+            assert!(from <= date && date <= until);
+        }
     }
 
     #[test]

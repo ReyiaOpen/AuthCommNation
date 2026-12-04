@@ -179,3 +179,53 @@ pub fn verify_exported(
     let ctx = context(today, stored_on, expected_context)?;
     serde_json::to_string(&verify_proof(content, &proof, &policy, &ctx)).map_err(err)
 }
+
+/// An issuer that lives inside the page, for the self-contained playground.
+///
+/// Its key is derived from a constant in this file, so anyone can mint credentials
+/// under it. The policy it publishes is flagged `demo`, and this module is compiled
+/// only with the `playground` feature, which the browser extension never enables.
+#[cfg(feature = "playground")]
+mod playground {
+    use super::{err, parse_date};
+    use civic_proof_core::trust::{TrustPolicy, TrustedIssuer};
+    use civic_proof_core::{claims, IssuanceRequest, IssuerSigningKey};
+    use wasm_bindgen::prelude::*;
+
+    const ISSUER: &str = "playground-issuer.civic-proof.example";
+    const KID: &str = "playground-1";
+    const INSECURE_SEED: &[u8] = b"civic-proof PLAYGROUND issuer key material - PUBLIC and INSECURE";
+
+    fn key() -> Result<IssuerSigningKey, JsError> {
+        IssuerSigningKey::from_seed(ISSUER, KID, INSECURE_SEED).map_err(err)
+    }
+
+    /// The trust policy that accepts the playground issuer, as JSON.
+    #[wasm_bindgen]
+    pub fn playground_policy() -> Result<String, JsError> {
+        let policy = TrustPolicy {
+            version: 1,
+            issuers: vec![TrustedIssuer {
+                id: ISSUER.into(),
+                name: "Playground issuer (mock identities, in this page)".into(),
+                jurisdiction: "DK".into(),
+                demo: true,
+                claims: vec![claims::DK_CPR_REGISTERED.into()],
+                keys: vec![key()?.public_key_entry()],
+            }],
+            resolvers: vec![],
+        };
+        serde_json::to_string(&policy).map_err(err)
+    }
+
+    /// Issues a demo credential over the holder's blind commitment, valid for the
+    /// yearly period that contains `today`. Eligibility is the caller's business, as it is
+    /// the identity broker's in the real flow.
+    #[wasm_bindgen]
+    pub fn playground_issue(request_json: &str, today: &str) -> Result<String, JsError> {
+        let request: IssuanceRequest = serde_json::from_str(request_json).map_err(err)?;
+        let (valid_from, valid_until) = parse_date(today)?.yearly_period();
+        let response = key()?.issue(&request, claims::DK_CPR_REGISTERED, valid_from, valid_until).map_err(err)?;
+        serde_json::to_string(&response).map_err(err)
+    }
+}

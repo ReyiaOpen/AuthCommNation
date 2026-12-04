@@ -146,7 +146,7 @@ issuer: the organization, or an authority that accredits it.
   perhaps region), of which a proof discloses only those the situation needs. BBS
   supports this; version 1's fixed schema of four messages does not use it. This is
   a `civic-proof/credential/v2` schema and a matching proof object.
-* **Faster revocation.** Monthly expiry is acceptable for "has a CPR number". It
+* **Faster revocation.** Yearly expiry is acceptable for "has a CPR number". It
   is not acceptable for "is an active duty officer". Role credentials need either
   much shorter validity, renewed automatically, or a privacy-preserving status
   check. This is the largest open design question on this path.

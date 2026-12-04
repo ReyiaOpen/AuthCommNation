@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic Proof playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: two desks side by side. The signer's on the left (get a credential, sign),
+   a reader's on the right (check what arrived). Below them, what each third party holds. */
+:root {
+  --bg: #edf0ef;
+  --surface: #fbfcfc;
+  --sunken: #f1f4f3;
+  --ink: #14201d;
+  --muted: #55655f;
+  --line: #cdd6d3;
+  --accent: #1b4b8f;
+  --accent-ink: #ffffff;
+  --ok: #0b6b47;
+  --ok-bg: #def2e8;
+  --bad: #a32828;
+  --bad-bg: #fae5e2;
+  --wait: #765600;
+  --wait-bg: #f8edc9;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e1513;
+    --surface: #161f1d;
+    --sunken: #111917;
+    --ink: #e5eeeb;
+    --muted: #9badaa;
+    --line: #2a3835;
+    --accent: #8db6f2;
+    --accent-ink: #0b1a33;
+    --ok: #66d4a4;
+    --ok-bg: #12342a;
+    --bad: #ff9d92;
+    --bad-bg: #3b1917;
+    --wait: #efcd68;
+    --wait-bg: #382e0e;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1513;
+  --surface: #161f1d;
+  --sunken: #111917;
+  --ink: #e5eeeb;
+  --muted: #9badaa;
+  --line: #2a3835;
+  --accent: #8db6f2;
+  --accent-ink: #0b1a33;
+  --ok: #66d4a4;
+  --ok-bg: #12342a;
+  --bad: #ff9d92;
+  --bad-bg: #3b1917;
+  --wait: #efcd68;
+  --wait-bg: #382e0e;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--font-body);
+}
+main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; display: flex; flex-direction: column; gap: 22px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font: 700 clamp(1.9rem, 4.4vw, 2.7rem)/1.08 var(--font-display); letter-spacing: -0.01em; }
+h2 { font: 600 1.2rem/1.25 var(--font-display); }
+h3 { font: 600 0.8rem/1.3 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+p { margin: 0; }
+.lede { max-width: 68ch; font-size: 1.06rem; color: var(--ink); text-wrap: pretty; }
+.small { font-size: 0.875rem; color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: 0.84rem; }
+
+header { display: flex; flex-direction: column; gap: 12px; }
+.notice {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center;
+  padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--wait);
+  border-radius: 6px; background: var(--surface); font-size: 0.875rem;
+}
+.notice strong { color: var(--wait); }
+
+.desks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.desk { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.desk-label { display: flex; align-items: baseline; gap: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.desk-label span { font-size: 0.875rem; color: var(--muted); }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+.step { display: flex; align-items: center; gap: 10px; }
+.step b {
+  flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--surface); font: 600 0.9rem/1 var(--font-body); font-variant-numeric: tabular-nums;
+}
+
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.person {
+  text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunken);
+  color: var(--ink); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+}
+.person strong { font-weight: 600; }
+.person span { font-size: 0.8rem; color: var(--muted); }
+.person:hover { border-color: var(--accent); }
+.person[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--surface); }
+
+textarea {
+  width: 100%; min-height: 6.2rem; resize: vertical; padding: 12px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--sunken); color: var(--ink);
+  font: 400 1rem/1.5 var(--font-body);
+}
+#published { min-height: 9rem; }
+label.field { font-size: 0.875rem; font-weight: 500; }
+button { font: inherit; }
+.btn {
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); font-weight: 500; font-size: 0.9rem; cursor: pointer;
+}
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+:is(.btn, .person, textarea, select, input):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row.spread { justify-content: space-between; }
+
+.note { padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; background: var(--sunken); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.note.ok { background: var(--ok-bg); border-color: transparent; }
+.note.refused { background: var(--wait-bg); border-color: transparent; }
+.note.bad { background: var(--bad-bg); border-color: transparent; }
+.chip {
+  display: inline-block; padding: 1px 7px; border-radius: 4px; background: var(--wait-bg); color: var(--wait);
+  font: 600 0.7rem/1.5 var(--font-body); letter-spacing: 0.06em; vertical-align: 0.1em;
+}
+
+.approval { border: 1px solid var(--accent); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
+.exact {
+  margin: 0; padding: 12px; border-radius: 6px; background: var(--sunken); border: 1px solid var(--line);
+  font: 400 1rem/1.5 var(--font-body); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.warnings { margin: 0; padding-left: 1.1rem; font-size: 0.875rem; color: var(--wait); }
+
+.conditions { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 0.875rem; padding-top: 10px; border-top: 1px solid var(--line); }
+.conditions label { display: inline-flex; align-items: center; gap: 6px; }
+select { font: inherit; font-size: 0.875rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+input[type="checkbox"] { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }
+
+.results { display: flex; flex-direction: column; gap: 12px; }
+.result { border-radius: var(--radius); border: 1px solid var(--line); border-left-width: 5px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); min-width: 0; }
+.result[data-status="verified"] { border-left-color: var(--ok); }
+.result[data-status="invalid"], .result[data-status="revoked"] { border-left-color: var(--bad); }
+.result[data-status="unavailable"], .result[data-status="expired"] { border-left-color: var(--wait); }
+.result[data-status="unverified"] { border-left-color: var(--muted); }
+.result-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; font-weight: 600; font-size: 0.875rem; }
+.pill svg { width: 14px; height: 14px; flex: none; }
+[data-status="verified"] .pill { background: var(--ok-bg); color: var(--ok); }
+[data-status="invalid"] .pill, [data-status="revoked"] .pill { background: var(--bad-bg); color: var(--bad); }
+[data-status="unavailable"] .pill, [data-status="expired"] .pill { background: var(--wait-bg); color: var(--wait); }
+[data-status="unverified"] .pill { background: var(--sunken); color: var(--muted); border: 1px solid var(--line); }
+.result-head strong { font-weight: 600; }
+.facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.92rem; }
+.covered { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--sunken); white-space: pre-wrap; overflow-wrap: anywhere; }
+.covered span { text-decoration: underline; text-decoration-color: var(--ok); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+[data-status="invalid"] .covered span { text-decoration-color: var(--bad); text-decoration-style: wavy; text-decoration-thickness: 1px; }
+:is([data-status="unavailable"], [data-status="expired"], [data-status="revoked"]) .covered span { text-decoration: none; }
+.tail { font-size: 0.875rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.holds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.holds .card { gap: 10px; }
+.data {
+  margin: 0; padding: 12px; border-radius: 6px; background: var(--sunken); border: 1px solid var(--line);
+  font: 400 0.8rem/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 17rem; overflow-y: auto;
+}
+.records {
+  display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 6px;
+  background: var(--sunken); border: 1px solid var(--line); max-height: 17rem; overflow-y: auto;
+}
+.kv { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; font: 400 0.8rem/1.5 var(--font-mono); }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.records .kv + .kv { padding-top: 12px; border-top: 1px dashed var(--line); }
+.section-head { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.limits { columns: 2 320px; column-gap: 32px; margin: 0; padding-left: 1.1rem; font-size: 0.92rem; }
+.limits li { break-inside: avoid; margin-bottom: 6px; }
+footer { font-size: 0.875rem; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .desks { grid-template-columns: minmax(0, 1fr); }
+  .holds { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result { transition: border-color 0.15s ease; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Civic Proof playground</h1>
+    <p class="lede">Sign a message with a demo credential, then change the text and watch the check fail. The signing and checking below are the real protocol code, running in this page.</p>
+    <p class="notice"><strong>Demo only.</strong> <span>The issuer is a mock with fictional people and a public key.</span> <span>Nothing here is connected to MitID or CPR.</span></p>
+    <p class="note" id="boot" role="status">Loading the protocol code…</p>
+  </header>
+
+  <div class="desks">
+    <section class="desk" aria-labelledby="signer-title">
+      <div class="desk-label"><h2 id="signer-title">The signer</h2><span>you, with a credential</span></div>
+
+      <div class="card">
+        <div class="step"><b>1</b><h2>Get a credential</h2></div>
+        <p class="small">Sign in as a fictional person. The issuer checks eligibility, then signs a credential over a secret it never sees.</p>
+        <div class="people" id="people"></div>
+        <div class="note ok" id="wallet" hidden></div>
+        <div class="note refused" id="enroll-result" role="status" hidden></div>
+      </div>
+
+      <div class="card">
+        <div class="step"><b>2</b><h2>Write and sign</h2></div>
+        <label class="field" for="compose">Your message</label>
+        <textarea id="compose" spellcheck="false">I think Denmark needs a broader discussion about digital sovereignty.</textarea>
+        <div class="row">
+          <button class="btn primary" id="sign" type="button" disabled>Sign this text…</button>
+          <span class="small" id="sign-status" role="status"></span>
+        </div>
+        <div class="approval" id="approval" hidden>
+          <h3>Exactly this text will be signed</h3>
+          <pre class="exact" id="approval-text"></pre>
+          <ul class="warnings" id="approval-warnings" hidden></ul>
+          <p class="small">Extra spaces and blank lines are ignored. Any other change after signing, even one character, makes the check fail.</p>
+          <div class="row">
+            <button class="btn primary" id="approve" type="button">Sign and add marker</button>
+            <button class="btn" id="cancel" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="desk" aria-labelledby="reader-title">
+      <div class="desk-label"><h2 id="reader-title">A reader</h2><span>anyone, anywhere, no credential needed</span></div>
+
+      <div class="card">
+        <div class="step"><b>3</b><h2>Check what arrived</h2></div>
+        <label class="field" for="published">The message as it appears on some platform. Edit it and the check reruns.</label>
+        <textarea id="published" spellcheck="false"></textarea>
+        <div class="row" id="experiments">
+          <button class="btn" type="button" data-try="word">Change a word</button>
+          <button class="btn" type="button" data-try="reflow">Mangle the spacing</button>
+          <button class="btn" type="button" data-try="move">Put the marker under other text</button>
+          <button class="btn" type="button" data-try="strip">Remove the marker</button>
+          <button class="btn" type="button" data-try="restore">Restore</button>
+        </div>
+        <div class="results" id="results" aria-live="polite"></div>
+        <div class="conditions">
+          <label><input type="checkbox" id="online" checked> Proof store reachable</label>
+          <label for="when">Check on <select id="when"><option value="0">today</option><option value="480">a day sixteen months from now</option></select></label>
+          <button class="btn" type="button" id="withdraw">Withdraw the proof (as signer)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="desk" aria-labelledby="holds-title">
+    <div class="section-head">
+      <h2 id="holds-title">Who ends up holding what</h2>
+      <p class="small">These update as you sign. None of the three contains a name, a CPR number or an account.</p>
+    </div>
+    <div class="holds">
+      <div class="card">
+        <h3>The proof</h3>
+        <p class="small">Readable by anyone who has the marker. Everyone who enrolled this year shows the same values, except <code>digest</code> and <code>proof</code>.</p>
+        <pre class="data" id="hold-proof">Nothing signed yet.</pre>
+      </div>
+      <div class="card">
+        <h3>The proof store</h3>
+        <p class="small">Keeps the proof encrypted under a key derived from the marker, which it never receives. It records the day and nothing finer.</p>
+        <div class="records" id="hold-store"><p class="small">Empty.</p></div>
+      </div>
+      <div class="card">
+        <h3>The issuer</h3>
+        <p class="small">Knows who enrolled. It is not contacted when a message is signed or checked, and cannot tell which proofs came from which credential.</p>
+        <div class="records" id="hold-issuer"><p class="small">No enrollments.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="desk" aria-labelledby="means-title">
+    <div class="section-head"><h2 id="means-title">What a verified result does and does not say</h2></div>
+    <ul class="limits">
+      <li>It says the text is exactly what was authorized, and that the authorizer held a credential for the stated claim.</li>
+      <li>It does not say the text is true, or that a human typed it.</li>
+      <li>It does not say who the person is, or that they are a Danish citizen or live in Denmark.</li>
+      <li>It does not say who posted it. A signed statement stays checkable wherever it is copied.</li>
+      <li>Text with no marker is simply unverified. That is not a mark against it.</li>
+      <li>In this page the issuer and the proof store are simulated in memory. In the full demo they are separate services.</li>
+    </ul>
+  </section>
+
+  <footer>Research prototype. Not security reviewed. Reload the page to start over.</footer>
+</main>
+
+<noscript><p style="padding:20px">This page needs JavaScript and WebAssembly to run the protocol code.</p></noscript>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+
+const PEOPLE = [
+  { id: 'anna', name: 'Anna Testesen', note: 'Has a CPR number. Assurance: substantial.', assurance: 'substantial', hasCpr: true },
+  { id: 'bo', name: 'Bo Eksempel', note: 'Has a CPR number. Assurance: low.', assurance: 'low', hasCpr: true },
+  { id: 'chris', name: 'Chris Udenlandsk', note: 'No CPR number. Assurance: substantial.', assurance: 'substantial', hasCpr: false },
+];
+const OTHER_TEXT = 'Denmark should leave every international standards body.';
+const ICONS = {
+  check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>',
+  cross: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  dash: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>',
+};
+// Status, short label and explanation for every reason the verifier can give.
+const REASONS = {
+  ok: ['Verified', ''],
+  ok_historical: ['Verified, credential since expired', 'The proof store recorded this proof while the credential was valid. The credential has expired since then.'],
+  content_mismatch: ['Does not match signed text', 'The text before this marker is not what was signed. It may have been edited, or the marker may have been copied from a different message.'],
+  bad_proof: ['Proof is not valid', 'The proof behind this marker does not verify.'],
+  signed_outside_validity: ['Proof is not valid', 'The stated signing date is outside the credential’s validity.'],
+  claim_not_accredited: ['Proof is not valid', 'The issuer is not accredited for the stated claim.'],
+  context_mismatch: ['Made for a different setting', 'This proof was bound to another context and does not apply here.'],
+  credential_expired: ['Credential expired', 'The proof is genuine and matches the text, but the credential has expired and nothing shows the proof existed in time.'],
+  key_revoked: ['Issuer key revoked', 'The proof is genuine, but the issuer key behind it has been revoked.'],
+  proof_not_found: ['No proof found', 'No proof is stored for this marker. That says nothing against the text.'],
+  proof_withdrawn: ['Proof withdrawn', 'The signer withdrew this proof. That says nothing against the text.'],
+  resolver_unreachable: ['Could not check', 'The proof store could not be reached. That says nothing against the text. Try again later.'],
+  proof_unreadable: ['Could not check', 'What the proof store returned could not be opened with this marker.'],
+  unknown_issuer: ['Unknown issuer', 'The proof comes from an issuer this checker does not trust.'],
+  unsupported: ['Not supported', 'The proof uses a version this checker does not support.'],
+};
+
+const today = new Date().toISOString().slice(0, 10);
+const store = new Map();      // lookup id -> { sealed, storedOn, withdrawn }
+const issuerLog = [];         // what the issuer keeps
+let core, policy, credential = null, credentialInfo = null, person = null;
+let lastPublished = '', lastSigned = null, pendingText = null;
+
+const el = (tag, attrs = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === 'class') node.className = value;
+    else if (key === 'html') node.innerHTML = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children);
+  return node;
+};
+const shorten = (text, keep = 28) => (text.length > keep * 2 + 3 ? `${text.slice(0, keep)}…${text.slice(-keep)}` : text);
+const addDays = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+
+// ---- Step 1: enrollment -------------------------------------------------------
+
+function renderPeople() {
+  $('people').replaceChildren(...PEOPLE.map((p) => {
+    const button = el('button', { class: 'person', type: 'button', 'aria-pressed': String(person?.id === p.id) }, el('strong', {}, p.name), el('span', {}, p.note));
+    button.addEventListener('click', () => enroll(p));
+    return button;
+  }));
+}
+
+function enroll(who) {
+  const out = $('enroll-result');
+  // The identity broker's part: is this person eligible for the claim?
+  out.hidden = false;
+  if (who.assurance === 'low') {
+    out.textContent = `Refused. ${who.name} authenticated at assurance level "low"; "substantial" or higher is required. The wallet is unchanged.`;
+    return;
+  }
+  if (!who.hasCpr) {
+    out.textContent = `Refused. The identity source did not attest a CPR number for ${who.name}, so this claim cannot be issued. The wallet is unchanged.`;
+    return;
+  }
+  // Blind issuance: the holder commits to a secret, the issuer signs the commitment.
+  const { request, state } = JSON.parse(core.begin_issuance());
+  const response = core.playground_issue(JSON.stringify(request), today);
+  credential = core.finish_issuance(JSON.stringify(state), response, policy);
+  credentialInfo = JSON.parse(response);
+  person = who;
+  issuerLog.push({ who: who.name, commitment: request.commitment });
+  out.hidden = true;
+  $('wallet').hidden = false;
+  $('wallet').replaceChildren(
+    el('strong', {}, 'Credential in your wallet: '), 'Danish civil registration verified ', el('span', { class: 'chip' }, 'DEMO'),
+    el('br'), `Valid ${credentialInfo.valid_from} to ${credentialInfo.valid_until}, the same dates as everyone who enrolls this year.`,
+  );
+  renderPeople();
+  renderHolds();
+}
+
+// ---- Step 2: signing ----------------------------------------------------------
+
+function askToSign() {
+  const text = $('compose').value;
+  const status = $('sign-status');
+  status.textContent = '';
+  if (!credential) { status.textContent = 'Get a credential first.'; return; }
+  if (JSON.parse(core.signed_segments(text)).length) { status.textContent = 'This text already contains a marker. Remove it, or write something new.'; return; }
+  const canonical = core.canonicalize(text);
+  if (!canonical) { status.textContent = 'Write something first.'; return; }
+  pendingText = text;
+  $('approval-text').textContent = canonical;
+  const warnings = JSON.parse(core.lint_text(text));
+  $('approval-warnings').hidden = !warnings.length;
+  $('approval-warnings').replaceChildren(...warnings.map((w) => el('li', {}, w.message)));
+  $('approval').hidden = false;
+  $('approve').focus();
+}
+
+function closeApproval() {
+  $('approval').hidden = true;
+  pendingText = null;
+}
+
+function sign(text) {
+  const auth = JSON.parse(core.authorize(text, credential, policy, today, undefined));
+  // Publish the sealed proof. The store gets ciphertext and an opaque identifier.
+  store.set(auth.lookup_id, { sealed: auth.sealed, storedOn: today, withdrawn: false });
+  lastSigned = auth;
+  lastPublished = `${text.trimEnd()}\n\n${auth.marker}`;
+  $('published').value = lastPublished;
+  $('sign-status').textContent = 'Signed. The message and its marker are on the reader’s side.';
+  check();
+  renderHolds();
+}
+
+// ---- Step 3: checking ---------------------------------------------------------
+
+function verifySegment(segment) {
+  const entry = store.get(segment.lookup_id);
+  const source = !$('online').checked ? 'unreachable' : !entry ? 'not_found' : entry.withdrawn ? 'withdrawn' : 'found';
+  const on = addDays(today, Number($('when').value));
+  return JSON.parse(core.verify(segment.content, segment.marker, source, source === 'found' ? entry.sealed : undefined, policy, on, entry?.storedOn, undefined));
+}
+
+function resultCard(segment, v) {
+  const [label, explanation] = REASONS[v.reason] ?? [v.status, ''];
+  const icon = v.status === 'verified' ? ICONS.check : v.status === 'invalid' || v.status === 'revoked' ? ICONS.cross : ICONS.dash;
+  const head = el('div', { class: 'result-head' }, el('span', { class: 'pill', html: `${icon}<span></span>` }));
+  head.querySelector('.pill span').textContent = label;
+  const card = el('div', { class: 'result', 'data-status': v.status, 'data-reason': v.reason }, head);
+  const facts = el('ul', { class: 'facts' });
+  if (v.integrity) {
+    head.append(el('strong', {}, v.claim_label));
+    if (v.demo_issuer) head.append(el('span', { class: 'chip' }, 'DEMO'));
+  }
+  if (v.status === 'verified') {
+    facts.append(
+      el('li', {}, `Credential verified. ${v.claim_meaning}`),
+      el('li', {}, 'Message integrity verified. The underlined text is exactly what was signed.'),
+      el('li', {}, 'Legal identity not disclosed by this proof.'),
+    );
+  }
+  if (explanation) facts.append(el('li', {}, explanation));
+  for (const warning of v.warnings) facts.append(el('li', {}, warning));
+  if (facts.children.length) card.append(facts);
+  const covered = core.canonicalize(segment.content);
+  card.append(el('p', { class: 'covered' }, covered ? el('span', {}, covered) : '(no text before the marker)'));
+  if (v.integrity) {
+    card.append(el('p', { class: 'small' }, `${v.issuer_name}. Signing date stated by the signer: ${v.signed_on}. ${v.claim_not_implied}`));
+  }
+  card.append(el('p', { class: 'small mono' }, segment.marker));
+  return card;
+}
+
+function check() {
+  const text = $('published').value;
+  const segments = JSON.parse(core.signed_segments(text));
+  const cards = segments.map((segment) => resultCard(segment, verifySegment(segment)));
+  if (!segments.length) {
+    const head = el('div', { class: 'result-head' }, el('span', { class: 'pill', html: `${ICONS.dash}<span>Unverified</span>` }));
+    cards.push(el('div', { class: 'result', 'data-status': 'unverified', 'data-reason': 'no_marker' }, head,
+      el('ul', { class: 'facts' }, el('li', {}, 'This text carries no marker, so there is nothing to check. That is not a mark against it.'))));
+  }
+  const tail = core.canonicalize(core.unsigned_tail(text));
+  if (segments.length && tail) cards.push(el('p', { class: 'tail' }, `Not covered by any marker: “${tail}”`));
+  $('results').replaceChildren(...cards);
+  $('withdraw').disabled = !lastSigned || store.get(lastSigned.lookup_id)?.withdrawn;
+}
+
+function tryExperiment(kind) {
+  const box = $('published');
+  const segments = JSON.parse(core.signed_segments(box.value));
+  const marker = segments[0]?.marker ?? lastSigned?.marker;
+  const content = segments[0]?.content ?? box.value;
+  if (kind === 'restore') box.value = lastPublished;
+  else if (kind === 'strip') box.value = content.trimEnd();
+  else if (kind === 'move' && marker) box.value = `${OTHER_TEXT}\n\n${marker}`;
+  else if (kind === 'word' && marker) {
+    const changed = content.includes('broader') ? content.replace('broader', 'narrower') : content.replace(/\p{L}{4,}/u, 'something');
+    box.value = `${changed.trimEnd()}\n\n${marker}`;
+  } else if (kind === 'reflow' && marker) {
+    // What platforms do: other line endings, no-break and doubled spaces, indentation, blank lines.
+    // Line breaks stay where they are: a line break turned into a space is a real change.
+    const mangled = content.split(/\r\n|[\n\r]/).filter((line) => line.trim()).map((line) =>
+      `   ${line.trim().split(/[ \t ]+/).map((word, i) => (i % 3 === 2 ? `${word}  ` : `${word}  `)).join('').trimEnd()}\t`).join('\n\n\n');
+    box.value = `\n${mangled}\n\n ${marker}`;
+  }
+  check();
+}
+
+// ---- Who holds what -----------------------------------------------------------
+
+function renderHolds() {
+  if (lastSigned) {
+    const shown = { ...lastSigned.proof, proof: shorten(lastSigned.proof.proof, 24) };
+    $('hold-proof').textContent = JSON.stringify(shown, null, 2);
+  }
+  const records = (target, items, empty) => $(target).replaceChildren(...(items.length ? items.map((pairs) =>
+    el('dl', { class: 'kv' }, ...pairs.flatMap(([key, value]) => [el('dt', {}, key), el('dd', {}, value)]))) : [el('p', { class: 'small' }, empty)]));
+  records('hold-store', [...store].map(([id, entry]) => entry.withdrawn
+    ? [['id', id], ['state', 'withdrawn; the identifier stays reserved']]
+    : [['id', id], ['stored on', entry.storedOn], ['ciphertext', shorten(entry.sealed, 22)]]), 'Empty.');
+  records('hold-issuer', issuerLog.map((entry) => [
+    ['person', entry.who],
+    ['saw', `a blind commitment, ${shorten(entry.commitment, 12)}`],
+    ['never saw', 'the holder secret, the finished credential, or any message'],
+  ]), 'No enrollments.');
+}
+
+// ---- Start --------------------------------------------------------------------
+
+async function boot() {
+  try {
+    core = await import('./civic_proof.js');
+    const { default: encoded } = await import('./civic_proof_wasm.js');
+    await core.default({ module_or_path: Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)) });
+    policy = core.playground_policy();
+  } catch (error) {
+    $('boot').className = 'note bad';
+    $('boot').textContent = `The protocol code could not start here, so nothing below will respond. This page needs WebAssembly. (${error?.message ?? error})`;
+    return;
+  }
+  $('boot').hidden = true;
+  renderPeople();
+  $('sign').disabled = false;
+  $('sign').addEventListener('click', askToSign);
+  $('cancel').addEventListener('click', closeApproval);
+  $('approve').addEventListener('click', () => {
+    const text = pendingText;
+    closeApproval();
+    try { sign(text); } catch (error) { $('sign-status').textContent = `Could not sign: ${error?.message ?? error}`; }
+  });
+  let timer;
+  $('published').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(check, 120); });
+  $('experiments').addEventListener('click', (event) => { const kind = event.target.closest('button')?.dataset.try; if (kind) tryExperiment(kind); });
+  $('online').addEventListener('change', check);
+  $('when').addEventListener('change', check);
+  $('withdraw').addEventListener('click', () => {
+    const entry = lastSigned && store.get(lastSigned.lookup_id);
+    if (entry) { entry.withdrawn = true; entry.sealed = ''; }
+    check();
+    renderHolds();
+  });
+  // Open in a working state: one person enrolled, one message signed and checked.
+  enroll(PEOPLE[0]);
+  sign($('compose').value);
+  $('sign-status').textContent = '';
+}
+boot();
+</script>
+</body>
+</html>

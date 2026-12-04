@@ -31,6 +31,7 @@ reference implementation and a working demo.
 | [`spec/threat-model.md`](spec/threat-model.md) | What is defended, what is not, and what is still open |
 | [`spec/emergency-integration.md`](spec/emergency-integration.md) | The path from this demonstrator to emergency communications (Reyia) |
 | [`docs/acceptance.md`](docs/acceptance.md) | The paper's prototype acceptance criteria and the evidence for each |
+| [`docs/mitid-integration.md`](docs/mitid-integration.md) | What connecting to MitID would take, what sign-ins cost, and why renewal is yearly |
 | [`test-vectors/`](test-vectors/) | Vectors and an independent Python reference implementation |
 | `crates/civic-proof-core` | The protocol in Rust; no network I/O |
 | `crates/civic-proof-wasm` | The same code as WebAssembly |
@@ -39,12 +40,13 @@ reference implementation and a working demo.
 | `crates/civic-proof-resolver` | Stores sealed proofs so markers can stay short |
 | `crates/civic-proof-demo` | Two fictional platforms to post on: a microblog and a forum |
 | `extension/` | Browser extension: wallet, signing and in-page verification |
+| `playground/` | A single page that runs the whole flow in the browser, with an in-page mock issuer |
 | `e2e/` | End-to-end test in a real browser |
 
 ## How it works, in one paragraph
 
 At enrollment the issuer checks the person's eligibility and signs a credential
-over a secret it never sees. To sign a message, the wallet reduces the text to a
+over a secret it never sees. The credential is renewed once a year. To sign a message, the wallet reduces the text to a
 canonical form, hashes it, and makes a zero-knowledge proof that it holds a valid
 credential, with the hash bound into that proof. The proof reveals the claim
 ("Danish civil registration verified"), the issuer and the credential's validity
@@ -101,6 +103,14 @@ $ sed 's/public/private/' post.txt | civic-proof verify
 
 `civic-proof` is at `target/debug/civic-proof` after a build. Exit status is 0
 for verified, 1 for invalid, expired or revoked, 2 for unavailable or unsigned.
+
+## Playground
+
+`scripts/build-playground.sh` builds a self-contained page into `playground/dist/`
+that runs the whole flow in one browser tab: enrollment, signing, checking, and
+what each party ends up holding. The cryptography is the same core compiled to
+WebAssembly; the issuer and the proof store are simulated in the page. Serve the
+three files from any static web server.
 
 ## Tests
 
