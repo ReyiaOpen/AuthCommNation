@@ -1,0 +1,367 @@
+{
+  "format": "civic-proof test vectors: text-v1 canonicalization",
+  "digest": "SHA-256(\"civic-proof/v1/text-v1\\n\" || UTF-8(canonical)); `digest` is unpadded base64url, `digest_hex` is hexadecimal",
+  "cases": [
+    {
+      "name": "ascii-sentence",
+      "note": "Ordinary text is unchanged.",
+      "input": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "canonical": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "digest": "jFlTgy0AMRP03l4BnsTs0bcp54r4rcIx0kt-e19sD-Y",
+      "digest_hex": "8c5953832d003113f4de5e019ec4ecd1b729e78af8adc231d24b7e7b5f6c0fe6"
+    },
+    {
+      "name": "trim",
+      "note": "Leading and trailing spaces of a line are removed.",
+      "input": "  Hello world  ",
+      "canonical": "Hello world",
+      "digest": "4nIEi1GMSu6PFE6Bb0DrllRoqKgQmf05oOtFqr-o6Us",
+      "digest_hex": "e272048b518c4aee8f144e816f40eb965468a8a81099fd39a0eb45aabfa8e94b"
+    },
+    {
+      "name": "collapse-spaces",
+      "note": "Runs of spaces collapse to one.",
+      "input": "Hello    world",
+      "canonical": "Hello world",
+      "digest": "4nIEi1GMSu6PFE6Bb0DrllRoqKgQmf05oOtFqr-o6Us",
+      "digest_hex": "e272048b518c4aee8f144e816f40eb965468a8a81099fd39a0eb45aabfa8e94b"
+    },
+    {
+      "name": "tabs",
+      "note": "Tabs are horizontal white space.",
+      "input": "Hello\tworld\t\t!",
+      "canonical": "Hello world !",
+      "digest": "kHPscET4QeIldDrOBTLstnImB0v8GxU7SuM0AaCDP6U",
+      "digest_hex": "9073ec7044f841e225743ace0532ecb67226074bfc1b153b4ae33401a0833fa5"
+    },
+    {
+      "name": "crlf",
+      "note": "CRLF is one line break.",
+      "input": "line one\r\nline two",
+      "canonical": "line one\nline two",
+      "digest": "iSTN4MkEk6xwGPvUJcdesSf7Y91wu3ybhXTsDMgtEQ8",
+      "digest_hex": "8924cde0c90493ac7018fbd425c75eb127fb63dd70bb7c9b8574ec0cc82d110f"
+    },
+    {
+      "name": "lone-cr",
+      "note": "A lone CR is a line break.",
+      "input": "line one\rline two",
+      "canonical": "line one\nline two",
+      "digest": "iSTN4MkEk6xwGPvUJcdesSf7Y91wu3ybhXTsDMgtEQ8",
+      "digest_hex": "8924cde0c90493ac7018fbd425c75eb127fb63dd70bb7c9b8574ec0cc82d110f"
+    },
+    {
+      "name": "blank-lines",
+      "note": "Empty lines are removed.",
+      "input": "para one\n\n\npara two",
+      "canonical": "para one\npara two",
+      "digest": "DLblpC0MrjSny8wxumGhp5bPMEidD5gEC6ptntb8ku0",
+      "digest_hex": "0cb6e5a42d0cae34a7cbcc31ba61a1a796cf30489d0f98040baa6d9ed6fc92ed"
+    },
+    {
+      "name": "crlf-paragraphs",
+      "note": "Paragraph spacing differs between platforms.",
+      "input": "First paragraph.\r\n\r\nSecond paragraph.",
+      "canonical": "First paragraph.\nSecond paragraph.",
+      "digest": "qUyH4yDYyW0CwIPzxgQGEeJAOS_0dkyCDeocdvRUFLw",
+      "digest_hex": "a94c87e320d8c96d02c083f3c6040611e240392ff4764c820dea1c76f45414bc"
+    },
+    {
+      "name": "whitespace-only-lines",
+      "note": "Lines of only white space are empty lines.",
+      "input": "para one\n \t \npara two\n",
+      "canonical": "para one\npara two",
+      "digest": "DLblpC0MrjSny8wxumGhp5bPMEidD5gEC6ptntb8ku0",
+      "digest_hex": "0cb6e5a42d0cae34a7cbcc31ba61a1a796cf30489d0f98040baa6d9ed6fc92ed"
+    },
+    {
+      "name": "leading-trailing-newlines",
+      "note": "No leading or trailing line break remains.",
+      "input": "\n\nstatement\n\n",
+      "canonical": "statement",
+      "digest": "tVFnqjydvhXZrBl-qAh04fLmdVl2DJA_ydELuxPCAhQ",
+      "digest_hex": "b55167aa3c9dbe15d9ac197ea80874e1f2e67559760c903fc9d10bbb13c20214"
+    },
+    {
+      "name": "mixed",
+      "note": "All white-space rules together.",
+      "input": " \t Hello,\u00a0 world \r\n\r\n  second\tline \n",
+      "canonical": "Hello, world\nsecond line",
+      "digest": "vmnxlEx-Y543r32QnxkJiHqFOmMrbohiqT1J2MqShUc",
+      "digest_hex": "be69f1944c7e639e37af7d909f1909887a853a632b6e8862a93d49d8ca928547"
+    },
+    {
+      "name": "nbsp",
+      "note": "NO-BREAK SPACE becomes SPACE.",
+      "input": "100\u00a0kr",
+      "canonical": "100 kr",
+      "digest": "dH8-ziBTJ_Q2JuJG29ZcaLuJXwgd_pLfyjVl5589r24",
+      "digest_hex": "747f3ece205327f43626e246dbd65c68bb895f081dfe92dfca3565e79f3daf6e"
+    },
+    {
+      "name": "nbsp-only-line",
+      "note": "A line of non-ASCII spaces is an empty line.",
+      "input": "a\n\u00a0\u3000\nb",
+      "canonical": "a\nb",
+      "digest": "XwFr4fo7KU_1X8eJNIbY25hLH4wg7KDF7PNC0z4ZFb4",
+      "digest_hex": "5f016be1fa3b294ff55fc7893486d8db984b1f8c20eca0c5ecf342d33e1915be"
+    },
+    {
+      "name": "unicode-spaces",
+      "note": "Every Unicode White_Space character that is not a line terminator.",
+      "input": "a\u1680b\u2000c\u2003d\u2009e\u200af\u202fg\u205fh\u3000i",
+      "canonical": "a b c d e f g h i",
+      "digest": "atIHXas2xY9xPgNCOgZtJJQGM7myecuFmzC61NIb2LQ",
+      "digest_hex": "6ad2075dab36c58f713e03423a066d24940633b9b279cb859b30bad4d21bd8b4"
+    },
+    {
+      "name": "unicode-line-terminators",
+      "note": "VT, FF, NEL, LS and PS are line breaks.",
+      "input": "a\u000bb\fc\u0085d\u2028e\u2029f",
+      "canonical": "a\nb\nc\nd\ne\nf",
+      "digest": "OlqpUmJFXYIIV3i0Jukm-MbaAX9SxYnWML8iS20cwHs",
+      "digest_hex": "3a5aa95262455d82085778b426e926f8c6da017f52c589d630bf224b6d1cc07b"
+    },
+    {
+      "name": "cjk-ideographic-space",
+      "note": "IDEOGRAPHIC SPACE becomes SPACE.",
+      "input": "\u65e5\u672c\u8a9e\u3000\u30c6\u30ad\u30b9\u30c8",
+      "canonical": "\u65e5\u672c\u8a9e \u30c6\u30ad\u30b9\u30c8",
+      "digest": "ynxkWWTk_u4WCqKrfqAFMSCUcQcF2MkByTNtFf8asa0",
+      "digest_hex": "ca7c645964e4feee160aa2ab7ea005312094710705d8c901c9336d15ff1ab1ad"
+    },
+    {
+      "name": "arabic",
+      "note": "Right-to-left text is handled in logical order.",
+      "input": "\u0645\u0631\u062d\u0628\u0627  \u0628\u0627\u0644\u0639\u0627\u0644\u0645",
+      "canonical": "\u0645\u0631\u062d\u0628\u0627 \u0628\u0627\u0644\u0639\u0627\u0644\u0645",
+      "digest": "bo6YIyAsU1yYK5Utj8qB1eA3VED9ux-tnDHvQcoCt00",
+      "digest_hex": "6e8e9823202c535c982b952d8fca81d5e0375440fdbb1fad9c31ef41ca02b74d"
+    },
+    {
+      "name": "nfc-danish",
+      "note": "a + COMBINING RING ABOVE composes to U+00E5.",
+      "input": "R\u00f8dgr\u00f8d med fl\u00f8de pa\u030a ra\u030adhuset",
+      "canonical": "R\u00f8dgr\u00f8d med fl\u00f8de p\u00e5 r\u00e5dhuset",
+      "digest": "TYxQJ6ccS7hC_BEmYvN08cFzwYIFtKYcr5uQ8eFL49E",
+      "digest_hex": "4d8c5027a71c4bb842fc112662f374f1c173c18205b4a61caf9b90f1e14be3d1"
+    },
+    {
+      "name": "nfc-already-composed",
+      "note": "Composed text is unchanged.",
+      "input": "p\u00e5 r\u00e5dhuset",
+      "canonical": "p\u00e5 r\u00e5dhuset",
+      "digest": "KbYL9NihWW0vPyiwBGSghxflk592stc3VPJX86svNZc",
+      "digest_hex": "29b60bf4d8a1596d2f3f28b00464a08717e5939f76b2d73754f257f3ab2f3597"
+    },
+    {
+      "name": "nfc-singletons",
+      "note": "ANGSTROM SIGN and OHM SIGN map to their canonical equivalents.",
+      "input": "\u212bngstr\u00f6m \u2126",
+      "canonical": "\u00c5ngstr\u00f6m \u03a9",
+      "digest": "LNVcbTltEnvqcZo2MOM99768sXI4NP3nJn40VBi5hvM",
+      "digest_hex": "2cd55c6d396d127bea719a3630e33df7bebcb1723834fde7267e345418b986f3"
+    },
+    {
+      "name": "nfc-reorder",
+      "note": "Combining marks are put in canonical order.",
+      "input": "q\u0307\u0323",
+      "canonical": "q\u0323\u0307",
+      "digest": "EG08bTC6DFlthky2bsRPITE1Km-SMFIzdbrEKAwun3k",
+      "digest_hex": "106d3c6d30ba0c596d864cb66ec44f2131352a6f9230523375bac4280c2e9f79"
+    },
+    {
+      "name": "nfc-vietnamese",
+      "note": "Reordering and composition together.",
+      "input": "Vie\u0302\u0323t",
+      "canonical": "Vi\u1ec7t",
+      "digest": "4tDmZv9A71HJvmMxNkhdStaTngR3TLICrOBjNyOR8Nk",
+      "digest_hex": "e2d0e666ff40ef51c9be633136485d4ad6939e04774cb202ace063372391f0d9"
+    },
+    {
+      "name": "nfc-hangul",
+      "note": "Hangul jamo compose to a syllable.",
+      "input": "\u1112\u1161\u11ab",
+      "canonical": "\ud55c",
+      "digest": "qdl8aE3a4vpBR7r1qGty6EJFvOpRXHVeLIVlM5-IRTk",
+      "digest_hex": "a9d97c684ddae2fa4147baf5a86b72e84245bcea515c755e2c8565339f884539"
+    },
+    {
+      "name": "no-compatibility-folding",
+      "note": "Ligatures, fullwidth forms and superscripts are not folded (NFC, not NFKC).",
+      "input": "\ufb01n \uff21 \u00b2 \u2460",
+      "canonical": "\ufb01n \uff21 \u00b2 \u2460",
+      "digest": "swSaO_mVEQkLmt2MMNQS4kpBBIJi2feAd6RgAJ1GU1o",
+      "digest_hex": "b3049a3bf99511090b9add8c30d412e24a41048262d9f78077a460009d46535a"
+    },
+    {
+      "name": "case-preserved",
+      "note": "Letter case is significant.",
+      "input": "Denmark DENMARK denmark",
+      "canonical": "Denmark DENMARK denmark",
+      "digest": "kYrAPHM46Xr6SniPz6UETpt4SZyY3w9cM9KvnVKsB_E",
+      "digest_hex": "918ac03c7338e97afa4a788fcfa5044e9b78499c98df0f5c33d2af9d52ac07f1"
+    },
+    {
+      "name": "punctuation-preserved",
+      "note": "Punctuation and typographic quotes are significant.",
+      "input": "Yes. Yes! Yes? \u2014 \u201cquoted\u201d \u2019",
+      "canonical": "Yes. Yes! Yes? \u2014 \u201cquoted\u201d \u2019",
+      "digest": "SFcLOzmSz3ovUlfuPySyvrs-7SAEqyget3qDyEoz_Tg",
+      "digest_hex": "48570b3b3992cf7a2f5257ee3f24b2bebb3eed2004ab281eb77a83c84a33fd38"
+    },
+    {
+      "name": "zero-width-space-kept",
+      "note": "ZERO WIDTH SPACE is not white space and is never removed.",
+      "input": "a\u200bb",
+      "canonical": "a\u200bb",
+      "digest": "BUjqC7PpeQ3aqUvHFR1xFqH_hNh3gzhxu8aBY7qOH-E",
+      "digest_hex": "0548ea0bb3e9790ddaa94bc7151d7116a1ff84d877833871bbc68163ba8e1fe1"
+    },
+    {
+      "name": "zwj-emoji-kept",
+      "note": "ZERO WIDTH JOINER inside an emoji sequence is kept.",
+      "input": "family \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 ok",
+      "canonical": "family \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 ok",
+      "digest": "_2rRYp-f4A-sQVfOuANKLUsReIMGIwSfXvoLvDVdwmI",
+      "digest_hex": "ff6ad1629f9fe00fac4157ceb8034a2d4b1178830623049f5efa0bbc355dc262"
+    },
+    {
+      "name": "variation-selector-kept",
+      "note": "Variation selectors are kept.",
+      "input": "\u2764\ufe0f",
+      "canonical": "\u2764\ufe0f",
+      "digest": "JgchBgPOrFN_DAlC0yzwh5G1oz7EZ9ZsyXdfVtVCyWo",
+      "digest_hex": "2607210603ceac537f0c0942d32cf08791b5a33ec467d66cc9775f56d542c96a"
+    },
+    {
+      "name": "flag-emoji",
+      "note": "Regional indicator pairs are kept.",
+      "input": "\ud83c\udde9\ud83c\uddf0 Danmark",
+      "canonical": "\ud83c\udde9\ud83c\uddf0 Danmark",
+      "digest": "X4jHdh50dikixFjhr6PakD4xf2u3Gr29mAARXWrOO_0",
+      "digest_hex": "5f88c7761e74762922c458e1afa3da903e317f6bb71abdbd9800115d6ace3bfd"
+    },
+    {
+      "name": "bidi-override-kept",
+      "note": "Bidirectional controls are significant; clients warn about them.",
+      "input": "abc\u202edef\u202c",
+      "canonical": "abc\u202edef\u202c",
+      "digest": "FBSvSWQjT50tfuguUceP3HTpLFG4huhW23aJduWEznw",
+      "digest_hex": "1414af4964234f9d2d7ee82e51c78fdc74e92c51b886e856db768976e584ce7c"
+    },
+    {
+      "name": "soft-hyphen-kept",
+      "note": "SOFT HYPHEN is significant.",
+      "input": "co\u00adoperate",
+      "canonical": "co\u00adoperate",
+      "digest": "garwk3rIE47UE7WblmTTxNi8RzyBe1jdSL50ZiUY82Q",
+      "digest_hex": "81aaf0937ac8138ed413b59b9664d3c4d8bc473c817b58dd48be74662518f364"
+    },
+    {
+      "name": "bom-and-word-joiner-kept",
+      "note": "U+FEFF and WORD JOINER are not white space.",
+      "input": "\ufeffa\u2060b",
+      "canonical": "\ufeffa\u2060b",
+      "digest": "N4s6OXXGRX8jJT7PkMW6Vm5bTNgNE8a3cEujvy1Fkms",
+      "digest_hex": "378b3a3975c6457f23253ecf90c5ba566e5b4cd80d13c6b7704ba3bf2d45926b"
+    },
+    {
+      "name": "mongolian-vowel-separator-kept",
+      "note": "U+180E is not White_Space since Unicode 6.3.",
+      "input": "a\u180eb",
+      "canonical": "a\u180eb",
+      "digest": "h8bW5b4KMXgdYE7PWnjAvfQbk95CL7DS3UXqLStWFGI",
+      "digest_hex": "87c6d6e5be0a31781d604ecf5a78c0bdf41b93de422fb0d2dd45ea2d2b561462"
+    },
+    {
+      "name": "information-separators-kept",
+      "note": "U+001C..U+001F are not White_Space, although some languages' split() treats them so.",
+      "input": "a\u001cb\u001fc",
+      "canonical": "a\u001cb\u001fc",
+      "digest": "3KeFOVniqcIgoTvSldvsuQ9q5XufvYeXqwl_L5jhuKk",
+      "digest_hex": "dca7853959e2a9c220a13bd295dbecb90f6ae57b9fbd8797ab097f2f98e1b8a9"
+    },
+    {
+      "name": "control-kept",
+      "note": "Other control characters are significant.",
+      "input": "a\u0001b",
+      "canonical": "a\u0001b",
+      "digest": "ukl-0aGiluDzqelREZFSIrRTBHGwyK6D0LgyE6Goi4w",
+      "digest_hex": "ba497ed1a1a296e0f3a9e95111915222b4530471b0c8ae83d0b83213a1a88b8c"
+    },
+    {
+      "name": "empty",
+      "note": "Empty text has an empty canonical form (and cannot be signed).",
+      "input": "",
+      "canonical": "",
+      "digest": "A5XMUQxlnGMCqvkToB-L8hAqaOGmD1uUXNbYNNcsd14",
+      "digest_hex": "0395cc510c659c6302aaf913a01f8bf2102a68e1a60f5b945cd6d834d72c775e"
+    },
+    {
+      "name": "whitespace-only",
+      "note": "White space alone canonicalizes to nothing.",
+      "input": " \t\r\n\u00a0\u2028 ",
+      "canonical": "",
+      "digest": "A5XMUQxlnGMCqvkToB-L8hAqaOGmD1uUXNbYNNcsd14",
+      "digest_hex": "0395cc510c659c6302aaf913a01f8bf2102a68e1a60f5b945cd6d834d72c775e"
+    }
+  ],
+  "distinct": [
+    {
+      "name": "word",
+      "a": "I agree",
+      "b": "I disagree"
+    },
+    {
+      "name": "case",
+      "a": "Denmark",
+      "b": "denmark"
+    },
+    {
+      "name": "digit",
+      "a": "pay 100 kr",
+      "b": "pay 1000 kr"
+    },
+    {
+      "name": "punctuation",
+      "a": "yes.",
+      "b": "yes!"
+    },
+    {
+      "name": "space-inside-word",
+      "a": "ab",
+      "b": "a b"
+    },
+    {
+      "name": "line-break-vs-space",
+      "a": "a b",
+      "b": "a\nb"
+    },
+    {
+      "name": "zero-width-space",
+      "a": "a\u200bb",
+      "b": "ab"
+    },
+    {
+      "name": "bidi-override",
+      "a": "a\u202eb",
+      "b": "ab"
+    },
+    {
+      "name": "fullwidth-letter",
+      "a": "x\uff21",
+      "b": "xA"
+    },
+    {
+      "name": "cyrillic-homoglyph",
+      "a": "\u0430",
+      "b": "a"
+    },
+    {
+      "name": "negation",
+      "a": "We should not sign",
+      "b": "We should sign"
+    }
+  ]
+}

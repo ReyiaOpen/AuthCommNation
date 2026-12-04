@@ -1,0 +1,52 @@
+{
+  "format": "civic-proof test vectors: sealed proofs",
+  "layout": "0x01 || nonce (24 bytes) || XChaCha20-Poly1305 ciphertext and tag; associated data is the 16-byte lookup identifier",
+  "cases": [
+    {
+      "name": "python-sealed",
+      "marker": "[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]",
+      "lookup_id": "j3EHm65beAVu8jcRViNLjQ",
+      "seal_key_hex": "4994cbce516ad298a07baaf576691334f29415ea2ba4bcad606875461ee1a3dd",
+      "nonce_hex": "404142434445464748494a4b4c4d4e4f5051525354555657",
+      "plaintext": "{\"example\":\"sealed payload, not a real proof\",\"note\":\"R\u00f8dgr\u00f8d med fl\u00f8de\"}",
+      "sealed": "AUBBQkNERUZHSElKS0xNTk9QUVJTVFVWV8i8kFZ2vhSoGzn03cWnT8ErDeuaT8ZMLKYk-JnFxRhEGyV5k4VTzRoH3c42anZAze7XK_te4QRgSPieQ32fMtPVQP62eq5Yb4NdO2R1HbktQLBJOA5_CbnEcOBT"
+    }
+  ],
+  "must_fail": [
+    {
+      "name": "other-marker",
+      "marker": "[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]",
+      "sealed": "AUBBQkNERUZHSElKS0xNTk9QUVJTVFVWV8i8kFZ2vhSoGzn03cWnT8ErDeuaT8ZMLKYk-JnFxRhEGyV5k4VTzRoH3c42anZAze7XK_te4QRgSPieQ32fMtPVQP62eq5Yb4NdO2R1HbktQLBJOA5_CbnEcOBT"
+    },
+    {
+      "name": "flipped-tag-bit",
+      "marker": "[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]",
+      "sealed": "AUBBQkNERUZHSElKS0xNTk9QUVJTVFVWV8i8kFZ2vhSoGzn03cWnT8ErDeuaT8ZMLKYk-JnFxRhEGyV5k4VTzRoH3c42anZAze7XK_te4QRgSPieQ32fMtPVQP62eq5Yb4NdO2R1HbktQLBJOA5_CbnEcOBS"
+    },
+    {
+      "name": "flipped-ciphertext-bit",
+      "marker": "[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]",
+      "sealed": "AUBBQkNERUZHSElKS0xNTk9QUVJTVFVWV8i8kFZ2PhSoGzn03cWnT8ErDeuaT8ZMLKYk-JnFxRhEGyV5k4VTzRoH3c42anZAze7XK_te4QRgSPieQ32fMtPVQP62eq5Yb4NdO2R1HbktQLBJOA5_CbnEcOBT"
+    },
+    {
+      "name": "unknown-version",
+      "marker": "[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]",
+      "sealed": "AkBBQkNERUZHSElKS0xNTk9QUVJTVFVWV8i8kFZ2vhSoGzn03cWnT8ErDeuaT8ZMLKYk-JnFxRhEGyV5k4VTzRoH3c42anZAze7XK_te4QRgSPieQ32fMtPVQP62eq5Yb4NdO2R1HbktQLBJOA5_CbnEcOBT"
+    },
+    {
+      "name": "truncated",
+      "marker": "[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]",
+      "sealed": "AUBBQkNERUZHSElKS0xNTk9QUVJTVFVWV8i8kFZ2vhSoGzn03cWnT8ErDeuaT8ZMLKYk-JnFxRhEGyV5k4VTzRoH3c42anZAze7XK_te4QRgSPieQ32fMtPVQP62eq5Yb4NdO2R1HbktQLBJOA5_CbnEcOA"
+    },
+    {
+      "name": "too-short",
+      "marker": "[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]",
+      "sealed": "AUBBQkNERUZHSElKS0xNTk9QUVJTVFVWV8i8kFZ2vhSoGzn03cWnTw"
+    },
+    {
+      "name": "empty",
+      "marker": "[cp1:DK:Zm9vYmFyYmF6cXV4MTIzNA]",
+      "sealed": ""
+    }
+  ]
+}

@@ -23,3 +23,5 @@ subtle = "2"
 
 [dev-dependencies]
 proptest = "1"
+# Keeps the generated test vector files in a readable field order.
+serde_json = { workspace = true, features = ["preserve_order"] }

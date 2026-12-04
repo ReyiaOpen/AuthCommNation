@@ -1,0 +1,827 @@
+{
+  "format": "civic-proof test vectors: proofs",
+  "how_to_read": [
+    "`policy` is the verifier's trust policy. Its issuer keys come from public seeds and are for testing only.",
+    "`resolver` maps a lookup identifier to a base64url sealed proof, standing in for a proof resolver.",
+    "For a case with source `resolver`, derive the lookup identifier from `marker`; an absent entry means the proof was not found. Sources `withdrawn` and `unreachable` are the resolver's other answers.",
+    "`expect` lists the fields a conforming verifier must report. When `integrity` is false no claim, issuer or date may be reported.",
+    "`documents` are whole texts: split them into signed segments and verify each against its marker, in order.",
+    "`exported` cases carry the proof object in the clear. `expect_error` marks proof objects that must be rejected as malformed."
+  ],
+  "policy": {
+    "version": 1,
+    "issuers": [
+      {
+        "id": "vectors-issuer.civic-proof.example",
+        "name": "Test Vector Issuer (not a real issuer)",
+        "jurisdiction": "DK",
+        "demo": true,
+        "claims": [
+          "DK_CPR_REGISTERED"
+        ],
+        "keys": [
+          {
+            "kid": "vectors-2026",
+            "alg": "BBS-BLS12-381-SHA-256",
+            "public_key": "pE9-6yzYXwRMuFJpzkIrre-ykiQRzILFoQ0Lu2JUGdVekKyNRSxw5fVkRgWGXm0PCwlfd8ER2LSIknpCX1C-2-s7yskrYYv8e9ZClgVDb_y8EwqS5HYDlnv6y_OAryKM",
+            "status": "active"
+          },
+          {
+            "kid": "vectors-2025",
+            "alg": "BBS-BLS12-381-SHA-256",
+            "public_key": "q0tHm8cbHoXpgTtC9oZkkYDye3TJfHCFpZ3sIBSzKy4ISq1ZwFH5Qnb7Al8Mqj_cA77sHGB_4DQiQ0B_XclfVaN7T12fxnGxSKokwwa2yoZeA84TUdgU3pjO7IQcVV_f",
+            "status": "revoked"
+          }
+        ]
+      }
+    ],
+    "resolvers": []
+  },
+  "resolver": {
+    "-5ngk1G2i5g2fvO5wd5HRQ": "AfFvtT1sYlUtN5CDajUDiI2YiQit2fKjRCatkiwJ-DT6lybZ8VJm0pjFJUehLZXF8D8B6tjkr2M25SGd60wfhUpChRUoXOge-ovlWMGZ_ls8KDo9bM5CoeY1b-dGTBLu8vMzIpFn9hJwS-Ss2C7OY90evDFUM81fA_JcnPSINg1umt3egQkcVtMb-9oCxFDnhf4Ob3EDHbzFGVNL2iAXI3_Q_CxBCIxQhmId8EOYg6FO8ZBKh2Ny7Mb2GMU6CbW4lt-nf8-rA3PTuhE8GAGnk6CyOSHkeJCgyf4tuAv2ZnBqIU7_w3qIqiprahBGjji02D2XHcTp4p-yGdNPLxMFnp0_FqgqP5P3T7ARpCclORFKrytUXhmIkEtU0ZlHUHCZYa-ZOjAwHnc8-La5cNI4CSOKPmPXtATeleOa3_ebDtauUG2V_PP_WFMc5lrKmIOnyDgZaKYT3-ZBKW9ls5JQvPg_p6jQ7WKcWHq3EL3AYn9E8yA2egypiARlhGR_4OmaNRz_ppq3ii5eRIwXu5AM6xFl07Ww4cM6Io_3Mf41c3bNc5KrV_RB0jBrd-HCXtxXkUTvl7vUflsMu9z0tFSt-p5JquFpPkC6xu6a5nmO_hJ4T3xrDiZ9hSebNy_H5s2xNfdhOcyN2My5b2ukDbUVNad0m1gntvMfGeo_7IUwbzL5M1RVDXQuI5jARPSfU5tantPhBcrow4Omu2snMM4TrN-yHT6g5ZxD9Pa4-X5_RIb9szye0W_NBTfO8Xa9pu8I3iZMxFWYVkf-FsEBJfhuvX4MNVPAnY2RNrzUaqeRPO-hduWwcdLGgji0PmGrwUD59qeQg7_WhPSUAs-S7O6VM9sYs2QIN3G-M_dNIKqlzcxva0BTTTOBTUeMyuvmn2qqK3Dq017kYup7LupYAsKXk1Efyuf6O7RkCaTpzCQ920aUKI_1zNEfg4_O-4DUFxcdPyY9Yd4by9qxZ8c0Llevq8VIWmbm8gPkb4LJx1u8XDikZ0S49YhoIco6jG8",
+    "-agJkZHV32Y_NSXXeCPEhA": "AWyCrpqbTY3qUMaa_yW2dysdM0Ng6MjQkG_MktrCZMOUIyIeBaP_hZekt_1CElNhbwhL8hxEye0ADx4o71pFRXSqWZkiFp9Jff2T-lplAqe81Kc1DcjkuiU1XtqA26pUFiNwE4vZMC7KS2JFUcp9qegxtvjaBYOd5lP0SaFyjWmYbORd4sBKteVEEwSiXPy6qU8osLz-QqsYHo9qukb8KAABf22RiiGYG6rK3E8Dxm5qm5NbeoEg6eM1g1UgCaCQF5nSyYmyhKpjbcFNtFC0Xdv6QJasw3c3eUG8ezWfiaE-WTdjLMavm4IDL8jlAE9ARmPlfs_wN29Mdy5N6glNpbxmISxPOWiWgOhnfGVi8PGZeaCDqhUIz1GRe_ZBZ7Egm8k6Vu2vMBD6cTQdwv9FGlNXBCXqr38hKTvgJ5phAyDElEKTAe2Png1qyUGX-r0sI1AsUyyhBPovmGJfGY4pm7zx9NSOpMQ2XPHLfuz9FKgUDztQ8t6YPl6T2-wVyPq701CP-16KbQD8dCbU6bczX-11GCuKcB53krBsDIpKo3326RDag0Oiv0A9P6TvSumE7I51jVcUTNqGmYPCqvQ1DdWbVVApwMZjOvJZLph7RyDh1-K959KPo7TzoGxjL1nVHyQTQaseJTKrw_CWh5E9UKTuTV7hSql4RZQmqXIl6YdokMbnkk9OuuqLPFA9FstdntEctFxwjqo0Gs3T76hjxKc4M3Kh_WvfcyFDBOffROcjzX2gpFtKM6-PWKsM-qfhhbX8ZRJYlVgrOyFEyMpJx8hve8Gp5cGiNkRLcW3yjcy4rRvzyrsazem_VyDwIyhMRMgm_CoQH62NKrjgOTF1-iOCzhugb1rGDGQXzRzDIDavn-u7IM30_FVq2vb8aLBBT_X_2p_0zvUSYKAE-Zrz0FKRC1jVSfwCZneSKgrKuGK08dEsFpq1GE7B9Yt1X50fMDBpxv23r0TDuXrY1eLg16M2gOtJpFwa5-8pjSQAyHkXSVOdzgdxwwMST2HsAGnszPIqryickbBRHaGowQzzIGkxMV6UzGn55QrrMyIOrju-QuA",
+    "2JV_rx6IrrpciZJCrscM1g": "AUlxU6z696Wbro5sUlmnZVr98INquo8s9-AhTTHICPEQSXoUurhew1r2mybAlQgCeU33-SodZfWjt49XWB5RDr_TreSa3TJ_Cr61Ie_FBmtD4-tPsbYnPzh4KrCR4LhCQucSR7TcoUejy6aEM5_lKfQXVEZH8aQ-Bwmx9EKBKISyBdLJc-KoB3OkQylzf92-7LaJUDdgfYtWEBELFdZc3W3UfedpaPmIDuVGJrmrncExZTbGwS57a7TPVnnVbOP8FhAb-jM1n4zRKzX0JhDxZOAX8uq4b0ZTJuniU5oBIYVFUGvujX6WNTfygkmLPNMpKJsZvsUYr0JE1GZD96MXxUZtgxxNaEEWPmHq0MlLrdpPvmVMFEoIZiLzXncpgd7zwnf9XhAsJ4Ow7UTEumuM_xtNqdVc67VRnFQ0hzvSHk0INfpNfPuf8VcWuS8QuZbSynz5dB90iAltqt9QQv6zboT5eTIaExcDVoio3yRTrGTaysSooxndYWch1eJWjSj8H5f64-2QSm1ZimHeXfs1lXX8NkcwccHk8k04EP7ESV9Fz3x_2xA2qWpYsXU0iW2ECEZoX5TrqyeII_XIld76695g0L6oR-6Y8HFD7JJq8K6fgyaCweTcSvDXgoCl7ROKPQe0uK8x7SiubcYCgR5Hac7C-WrrRz5dyR8cXEtZnelXpNLNc8czl84qJgfo3uvMwsKWuOOyiHQXAHeOIbEwoNdL-6wSWUBXvAja4ggRBo66MkFAWFhYauhHSzRZUSB4t3iOwiCrLUk7CSa5QeFhu_NkU30BMut5P03dhi_dvP2esoF3ikDPJOJaB6oKarFE7QK0AiaZvihYUhElID6nq7XwurON2XK_bR7bQxhqJB5yrjJz2d2U4raIQmJnnvcXNxWmzEdfULb3bCIcpZ3Wo18SaKDTWtSVeAENMjeEwtuT_R3wBcDkrPToElkhHPex3uZYfGXu9SplnPVOTUqzfOutS2NsYagPKwhAy-b4tVlMOWtEffLNbb6WaqFgSfKdXhDNcceaGdwjMrU7mN7kAwLIWLggwuS0IiRR7EunECfh",
+    "5i1C8kTaPfPhn_Wd7mIO-w": "AS4Sf3JTXDoByvmHR56QVIMZaY3TI8juwrCDrdBo3sK-CDF6KVvrZzX1E2t-GjnSYn2PENVhxE6rbya1byLiJvgqz39dRwU-t3krLfebaOIZDByUUKH2ZKuCLIqUhb-ZuiP2Ae4T6swe-BY203V4mLJyvm0-YR-mHGw2fQt-_D2hshf2xnBqBLjJmvIDKymXviy0fkR4sZoMGcbacC3MuZWynkr3Fu3DW1aOVNeovuYwZMj4kjVzSTDj58KR_Mcy2Abv3aXZPPQ-rJXiGD-ae4dv3RozsVpZrqIZqEmjaDAVbUVKxwaJatROVyg0mIOYFfwwvroy4rbD3s-GF-JHsEmObhlKw_2OxoquxzoYYL0iXAvaxudbRuOqyrB-arr41N8Y7qYqvSoQlqAB1YBhlBHHV_u6caICFUlcyJ5XsyWCk2kyJ5eS_OXjchehS-d3VE2IZARH-z2rPcOIi20P9G8Q21_rBd0a-pA0c2DHbghZqMX6yxewCPOA-TMoNqUh3bMrWKhk2wqf6QFTITCw7sfKpLxVofOqksJIBitnM4h46d4CSm2Wdm9kMU9Z02eRSp3IwWlWF8qhnlb3c7LVRVgi3tVLd2mLth4w1sCLqgCq8hJWwlqZ8QD8onuYW5_ZnHBErlqdV7OmbAXbYJWZsbrHEB74b7iv6qvn-3GFkyNVmsVVjK7Shp3zDCbZ2-IKA1RxhqmZSjwILAdZrlud2g53IbZ5vLM7ZlfElwLGMPeg5f6bX1HTAkgjLPX-IVxBcpbVzawRKhryVA80hXxnyDYIhWDBxzDZeYGOiUvH5-kNdbMK8AzGy0XaC4oGKsw4JTYhWgETzyHl6RApP2tORjfd0IaPXNw8Gd9MaE5V7jztNLkJtxIZ6Yp_hQzzSicREaggoDOkOSFbzFeehBaLZkT0eES9PiNj2iPQ7Fs7OloG1l0dDE51kOZ9LNsIjJXKL7qkEgOeMK52QgEE5MgRT3ldTgIpM8bXZrnXqJjn7TOfMw4wHbvfYNxwcVQ",
+    "7pKsbAjtdt9wGOBI0JioFg": "AWC4tTP7cpkHp6R20SogHgg3JygcNMnucSy0J3rqI-1_4z9lWBtD0uvYSyD-mj5XsS9sDAQE09oizS_irANc8IpbQ1yY80VrJhD0QXHgT55V1_ev7l372NZOpSkdcNCrjl5_t7YSTTavFM4pXBeyh7STMINSWSNk8Edz3uhS5nQaS0j0JaIKV_hdoyaxUmWpGV0tEaPMnWM7A3WV6RUoXhKIsMtQhYnb0BO4PSStqZ_9d1bkG3CShxyE_rFJLkU_-DYD4SZfd7rXQ6uKeMOxu6Cn4_88oWpxI1Hjks47hfBEhlW9U3GaxdLMK2_lYXxH39RjQXCTRr1iLaVAy-We7PXdem7UuV95-AZnanwEUAW0gGQeeYgMTwbrxtWG43x8l2XbP8jBx2nWKamJVmz1SMH98mJeWMpwb1sHW0D_AeR3CQZydBo2LLdZ9SCEY7ByDwFnNcYzyIdA0l3laCR4btjFA8qtWzx2_jvNBNaUQVecYblZ0exbdc9LT84xTIXutkw2b1ArX7WNkFGS6iu-gmEF2Jw3NiErXnSEzzeIrEwnUwTPEAdqyo685w8mxdh6WaKfqJQsU_gswFllCCPpOTfj43t0_5RPiVkcK-ClsdtYNqWTqbj2Xb-Dxy11FXtAu5uh-VpUv3xy35iDZeAqJXDOMTB6CGAxCT7JopeKx1eUvMSUQfV_wl5e_D0_nRpALeUc1lEpxQAI5HH8cf8NxLnqYfQnNJ5MPwesYWPOHjhLAzgH9APZ0FC3XbUqzIN9ikqe1AyNa4IsYjlu0GzIvHMFaqU78K4igISn_-sjsD83kLfK_zHdx7M1ZcGfH9t4snTkb0a8PdTzannapW9zIxOmXmhVi-l1pVwskJZPgI1JAfSDIi4gbZkKwxrgskq_Dpx2ck2VWTat0KZkRJyasJGoisnQoCrmIF1VmhiT1KdsyqgBCjTnIhhSg3E5NnwrtAlT7RELd0datB4EqrQ5QZp1CbJpYTCpuzwOiZfT-m_UnK9xID8cRAf7sNA",
+    "KlpLuCyFGk45rNiWB0Xotg": "AclPoBE6HPTtTN0sUV3fjJP1-kaPN5rxOTXeUubgIIH9nwqdll88BRAdbbdMC2vNq-mGwDut3p9VE9kQbPUH3cY732g4r1X9kZAFVlunqABWl8H3Zb6n9-x6PFmM6uQU9Tv9rR86D7chniIs0s627GeTu4VFke_z824z2IvZmJVMhjoqY4aRBVrCgCnpA88rTLTwc4LPoZUTA64Ez3CKDQa4Xhf6xNCTiQWARhoGKisVVtX6yWotcTLg1zYLm2MMhHH6ASqZ2IwDxhNNN9leSm5toiW40u-PyagW1wxDQdB7R9tKrCMCpBZ-fT2QQXPqcG5On18QhbgDFS4Mqa-zQjgjJxRGj4eg7-juuf19lwMhy708v7ZKSCFFulvG1QkY3OifufPtfrx68698E4lsMioe9kv5q-zhKARBgv7RM2SR2EROxecslHHuzmDljC4PXNT5rQp4aS4veo1lgYO4G-bBNEKrsq_brotyB83gDoTgI38_tjGUFgYG_KsIbhOE2kuc_nBgkpe_r7RXXnuiS7rSr001_52iVA4_E3ETBKpHMQ_-gPBkMlhDtrBOg5vyss0gyMF48e6aojhyernaLK02yEncpdXuonapXeaOfR5sjfPidFIG18dGenvfCIXzjIZ4ZkvnlqjeC16zAmnFr4lNENHQCoTc2A1mLj_9o-yXkleY8essIDeBGjBvKBkKZtoBn26jxpH9V9Hur1As9lFKtKPTH_2qA3zZRQUQH466GCZpgU34B7COIxLs-KFunkDo5CeUzF56vGq9d2B10a8FZlgqIjGoXzchsDaoFz9W_YC2TJREeQemQeUtXccpkrmgUidLTkRaUV7DSBHM5ADg6Gaez-0ogE1Z1HtwTN2F_1O984OhNlVB_tBL8kgGWC4Vd5ACv9lJai0jfawC7jdBcU41fqQAzMvy9brIqxZmaynTj7DwZHVpqaLx-eHtTF77VBAoBFNJvqoN7OF2vV5RAbZKzqU6qZPBcyjtGsmCZSLF9TV88duuY5s",
+    "LReW2aGPkaEfVOVXvuxLjw": "AUuo_w59znCLCCb7kxZjaj_mHbv609BAP-3rPFj_MVqdjnhED2dSHD6YfzPvUPh2r3ZfNWzlP7gsV1t128ln2_XdFw",
+    "N75fbmCjCvdIF6yVgGnPtw": "Aa2mMyoAZoQ5zCrFtxRpykzqz1RBSJ6xQJ5ji5bMwcioytN-FrEw9DUI5efV5SZoYSx-7tVwC7k_up77wH4J34tMV8DGKmDn7CSJKhOYD6UcME8ED5QajCJUn5kSx4Ipo9NZp7glukb1zq_UnZGtY_vn5HBUB26VmUXq03S536wUQ9sXGHnEsVa9gVBm1qo1lYG46LpLMj_bAgt4LC9eoW3W0UsjMv6norDVm-M4ATtEXjwBr7nAT75bC44yqNtnHj20dZiTbt6HGeEPnItekEuLxSbt8gWbcjKu3Y1c9jwbsWOXl7edI00LtIFNj5oFC7hWYd7t3eQtLh1NnnspmuQ2i_q3Z4k4vYt0qFjHzigjGgQFN1tT8_C8OrlFp4ai_kfC7M2vEF2LR_WoQCcmTJrlgJcEvORC3I0fnY4U0L6eDjwsCMjaAefCzsmJAI6D7-OfYrKh2cu882h0XKIdJLu1HAjwB9CzGIGD3iOtMhT2wL1HTZZEpz9v23D7_ZEm-WI1j7-yy_VSEze3xQ_GdZElrHjEVMACO-x4JigJZPPV7ur-QhMP6e3zcVgynFwAH74fpARFvnKFZj2t3Yf2AXZ1GpQ3rLJP92l7FtzpMU56OWidcbKoryKkExYB7qFBKmNMXq0OLfubA0qV5Ywju-gFcsazhWNhewmgQ6OvrzLf4FS0QjmdW65vGK4Ki80IeKsT-X28TVM2LfmDl1w6uh9-UGd2LJKz2RYvKGcsUvYB1MQLq_Y0OJaR6J16Qbt-fdQe_E41hCvr6Xbb2Xf0xVuibmzFy7C1OTDj6AWGLPi1LD_k5YZ3GfjMmDxAno8HjvIK7nVk63QX-MqrpUVN8bmJj6kwehqe6WTrxYtMIZf0bOOEDWG3sJ3979yGbn0uDjPOB24ZwUBAK-ynozhJPvNAHy1A3StP5wLXE485DsMmIiHLyy8FytO4lYtkXfIH3UYBakFC9g_3T1dJnSKPgQ33atntHAxkdDHKGYuKYqhtW4WFwsOZf3kTm6PhVHk",
+    "NnaRl6nBDOJSU9xWm8lBxA": "AaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWl",
+    "Rk9uBMa8qgFRU1Pc5OEDfA": "AZwP4bsrDzgjeln6REyVC4UX9PacrezMsYKMT7DRL4J8S2xcrlHn3bRAncSob13_MI36MShSDy9UsetrkGawaPer6lVfL_M_eXAIgrw2rdhgM1CRpOP3D9r8o-X_BoF6qr39A6aBR5b7vCrmLCxr87qsogPsp2SJeTrZ5Plcx4ccHHroFf4v6WxiIoeXHU6Vp_DNtEDfRbQ_-4UCuIbvcG2z3_XVja8o8V3D87ozPDfKPH1S-UJCdTlGVwokiwDjdMBEZbSZFY2gyyhBbKYESUk_Qi52qzi6quUhl_39ojZD-I37Ztc_SFcY81i1-VfCJQyqS8yFQMKmRgChsHjBc7RF97xysxsEMTCb-DAQ9XBKqZmrROgtbPFPznjOK4PCM45owXoYh1rth5QlN0EqciyVGvCWjuTj7rAkKbN9M0YDAhSiL7-IA36TOXQqGfNkpvQqSC8xE7sLfaBjNjDdx_Evx_PHUj-_SVqPaJpJtFpXlkrdPwYEDaWj3pL8R-z2odDAGlFeA-80CsUSw43NTp7aqAn30wVcbLVSpEXpBYeXu9V3-XJyn82U1Ax_nrtmbiIme3uBdV8IBkdyVhEtxs0mTxvte7R2FS3Nq65mUEaYUlQKxqsDouD9bphPXA4zvlostRdjC2mEEMzZkWebzLgzc_snRLGUdHx-RT28AsvDTI5GC9-EZjqRbPoRp3HoeAnspbyzxldOhCuHGlbZcQDvnXq6G4gpqHWxFexbwo3AxzxTSIsDynWGBO27YfdX4qyFVybzCeQPJ_dbcEAGWjzojFF8jjGUIi1id_jc-v760QsXFqiHgUGkVU-cjDte4QL-nfiw3rY_ID60amVbNPKmUT24L8BZDsHNPwwMI3-n15Vzn3p8jv0TpbZ5iC5X_DSE0DVHoSpYqipMX9CEVHIz5iHcDtprNmj6CWIBU8ale9yCF0KR41TVkIeBoMDYoDJPvGNT_0Sf3m4DnxGZDinXO2tcKVmuczteBCounP3qfhA",
+    "VREZgOcqQIUsD-WQXJXH7w": "AR7AcgiwIcERHU966uC7fw6Gs7L7KbHZSiRNUk14ZB296gcZWcoldqDyCricT9TBoLNLd33NEtnYaoiNWg3NEtxQ_ugbjKmcxaZBfvsId_yBb0_fisLfCs4kEtJYE_kqSqyBTCaZqyfg3HXj03zysYmIuVbcVsoXsxhXmj3OeB901ZST_z48AFeJsTy8kiRAb06GfcQZopqr64L5Yb4hhOvt9pr4nz_h5cZSy0fUQ4EGlh72jjMpmr4nJICJ_F0OEXIb8rxQ1zU57wX-H7NrKzY6KszYi9LmZIUlonwW8SuddxEiSfVwDgMx81GXFtvTP2EuJuZMX6rmyU2TuJOMuuDQoZUzdQLgexG5O4Jojx62xtUIiYfc0ZY9jChJvlWAkCYEqwLZGw3DLbE2BssBc3aEau4GqTGr168T_q_IMb9EiV-i4X_cBapvT5vUAlW3Nq0-gKvX-sgse3FJfatru7ws3dIhJe3BHFWU4O1Xk6TgdHiG4AEpMQiID3F1x6EqzD7Sj5SYgmfeaKSRwZWl4gjwN89cYe3nnlb6Pp-wU3FTvMm900UPdZaCtqfzL9OcWEROvhAhH79e80WGpsIWtCQK-GXdCUlWsP0dyqg39SjO5B9QRBEsOSVcODAZjiH0_1XWvtWO6s3ElTo5wJpqLp0uy8LskABMw3UwBaLSqIIHe1aRqHs0F1LYK21ygjlFAKKz45e-FrmUY4yKzLiHIt45pnc6JKOSpzRGxXIuAl3JM3jOY0_S7mtJ7DbsvN_ctST_afhHly8hmJWXYCovgJfZE4OFYIdlVvX0yfNvcIPIZTzGSy-PCHRbqZjCyzzZYna1_A39pnEhMfRlWW0K6otSOzYnaSWTaBtgvyq1JAXX9AJ8QobYv6YTmq_Xgy-xylCBVeznZ9jmG3sz9mKkV2nwvwEDdF5gDsXLLaFmRAqIY7d0lL0DJ0rV4wO7Kpy3HgyfLHAhyJMvPH1BYU0CYuIXoiBTllmEj6NQ6EKhRgcuOIOaADv4GtcF94c",
+    "YR2UhX5pmeM-PruuO02lSg": "AaZsR3WwpNA9-k39uvX9GTLebu9cU12GA-hmxQ5tpIIe_Z5A5xYtvq8xcth_dxJH_DMqNIGd6xWvz1n_E_70FHPpSAXLz9KUxgxrO6SxnWV5OO_bww7wpQXR5JrJIaA0SaLf_1q7Tnn4pHABZqG7i9ZTGNVEmjGs2ztvmxPdHilopyRPBLK18kDTq-DNqiOXFpQW1UhB0VaOpdHflO6Tg-Q3Nums5O7jr4ADHdaq34JSkvn58wDdtXFSdLjy3aFZVIuuJoHtdWSkp_7DPIo85zdq77DPDBrg2UwJK1URARW3WPDoCtx8ir8IjMzePhUWBEROzY2j6PiOYA2VagDXEkPmefVZesvJOrys-j8AQITnF3S7snjyJIRPzGnWdjCrO6w14BoE--bcrouH_A5oNJ3wcZAEijavXvNd0r4VEUz5jFGK_pn1ZnqRSf_khFGpFGVtfM2na0kOoGoKTtq4e98DP2fZ8vXTJTI-3HdSAOqDnEnmpWY00qF2aCGHAzu9b_CFR8nWaxxB4_HyQsJaolXdMzmUTPaVS6QnvGfgRakwOsHfrwnYpmv6A2tSwnV1hlVTAoMFbKAG95svIe70qI_2cKmCYYHf49nUrgvFfgQ7kHb0lhhKaRiOmFBSOLxSqsWif9njqitVsJeXenwETiVwuDTsZsiFfxNdQC_6uLvS3ka5RV6zszRYCdgeE6z1lBXZUGki2r491PUUUY2PGn_TgbSPAOt5CyDwFTaoL39Mvi4ZpjNe_f58TgFXHO5TrzTgtZCVVTSsWdAOCH2MLu7q9coPeWgoljdre2bVV8JqIq4S_hovVY1NIkijndqkjw0i7Xc2omOIYE-PtjmpFiOghxI5ezqSGs10Ao2DhLSRtW6PvxMEDtqFhZbv4yoEt_3OerOVDs2ohOG9q5t5ScxD63oplKwKeMS90WbmeMtO-j7reUz76b82GNmnPM7yqsxg2zauLsUbmRMtEnwKNWlw3YS1195FoTZwJxvlPBCB35gGZx-lcRcaUBo",
+    "cr1EnocMLcSfsqEaGUA61w": "AclPoBE6HPTtTN0sUV3fjJP1-kaPN5rxOTXeUubgIIH9nwqdll88BRAdbbdMC2vNq-mGwDut3p9VE9kQbPUH3cY732g4r1X9kZAFVlunqABWl8H3Zb6n9-x6PFmM6uQU9Tv9rR86D7chniIs0s627GeTu4VFke_z824z2IvZmJVMhjoqY4aRBVrCgCnpA88rTLTwc4LPoZUTA64Ez3CKDQa4Xhf6xNCTiQWARhoGKisVVtX6yWotcTLg1zYLm2MMhHH6ASqZ2IwDxhNNN9leSm5toiW40u-PyagW1wxDQdB7R9tKrCMCpBZ-fT2QQXPqcG5On18QhbgDFS4Mqa-zQjgjJxRGj4eg7-juuf19lwMhy708v7ZKSCFFulvG1QkY3OifufPtfrx68698E4lsMioe9kv5q-zhKARBgv7RM2SR2EROxecslHHuzmDljC4PXNT5rQp4aS4veo1lgYO4G-bBNEKrsq_brotyB83gDoTgI38_tjGUFgYG_KsIbhOE2kuc_nBgkpe_r7RXXnuiS7rSr001_52iVA4_E3ETBKpHMQ_-gPBkMlhDtrBOg5vyss0gyMF48e6aojhyernaLK02yEncpdXuonapXeaOfR5sjfPidFIG18dGenvfCIXzjIZ4ZkvnlqjeC16zAmnFr4lNENHQCoTc2A1mLj_9o-yXkleY8essIDeBGjBvKBkKZtoBn26jxpH9V9Hur1As9lFKtKPTH_2qA3zZRQUQH466GCZpgU34B7COIxLs-KFunkDo5CeUzF56vGq9d2B10a8FZlgqIjGoXzchsDaoFz9W_YC2TJREeQemQeUtXccpkrmgUidLTkRaUV7DSBHM5ADg6Gaez-0ogE1Z1HtwTN2F_1O984OhNlVB_tBL8kgGWC4Vd5ACv9lJai0jfawC7jdBcU41fqQAzMvy9brIqxZmaynTj7DwZHVpqaLx-eHtTF77VBAoBFNJvqoN7OF2vV5RAbZKzqU6qZPBcyjtGsmCZSLF9TV88duuY5s",
+    "nOlrPpy_QwC7gSb3H1rYRw": "ARYP9ub-zxWuzo177_YnnRG67Ujyg3WTgdy4zUlJuoxf7rlM4dRJwmzu7RuHbuoSNIulvex9ioY-BoUPkC2TtARnSuRy1NeGM_czU_4PmXHTRQfwp6V6tY4W6jHppsAC63iacXbnx7wM4CpPpJAZS7ehG2u31PeZxjvPq9hGxM8w4WZRlu-kfRwtpTy45LHl7ng9OHe91JkWWIiqmfE_SJNDsTMPeUBD-1xB6fh3jxpaR_t7iClSDE_P9vUIneJNbWHftgvH7LjVQFLEXZv9t4VNMK5xJvbosrnCtoprjO6T4W7a_o8qc7sk6ng9TzyfZzbFd1VJv1OegRJAxSZgf7-ziHsMJ7GebHZHQ02ItUCwo1wnK-2O-JU3xVTVP9h9kRkNRFMET_soH3fqwybXF4JIlJLPOsKD9ro7fZlrTOA5FM0-CdJLekfWfspe6u0xMdA-iFodubd5AigUsA58aydh5SlyOhYVaY2FWcuwN5AR9_YBZSbqD8VluWsrP-2Cu2I7QOSZ0x3IZyy_I3cFo0IW_cMySlOL96uBpxrtbqh5a4-vE5a7lyYvJh6SQ_NRLkb7wxp8ROtywJL2DhVWIR-U7CCoXyQgUmO961r3euk7Ahn3c4Nm36PgFYgzv62HnAEsqifLvorE68W3TlKDBPV_6E4FRIyZQniF-OMf6arFsP-UYfghwWBpXslv50VNKvXubCLXH2CTTTKzPqogWQFz6EKHxmL9mmXK1-WiCyw3FA9BwszvDzPlf_5y8MqSfQF4j20VnbOdPNd70mM3BbOg2Ge-WY1mE9KBgob7ninr9P8wKo9HGno09oS7wdtq3p0PuS66l-1wCqrQ02naCONDBlowhm7bep4sWSV797axmBAMAkKpT6TX7tNOac8HLC7CyRLLTIJEWbELDCsQzZyYh9eIu_2vurX5ov4qingDAWRnFnJYElxNMQvouHVL7hhdtVDT0MPNPlBUAFkxtRxTqEQJBxX5BlPep7Fk-5btc6HhGafvYfyTMAI",
+    "nRBvR0emPu5kqqwY_xKNQg": "AagCLKSNi2bHx9hDu4VkRmsLPm6ovCqbhGG45Vp31MQlH9oymI9UDicM8E3FE1ehP-WYHrPkp-PQBCl7Pplr7cboQ49kNgvTnM2vlvdGaeTDAB90JO-oc43iWgi0cpI0s9S86lP_nB89VYF9b2UdJichHmWnYn4BS1GSXpvMs3Y2-f_OLumFkswcZodplsw-9v2cTzONfJCDW4BaSyholwoEaBwtnLqdyzofukqysyNTF-d6Iioh_3UYQe-S0TTZk6h-Z3rFfAzbnMtIF5sjoGY8mTATYBcWPQAMr9ep7zBRkqKbutxOoVgqlL909h0jWyXUl08QhouCAf38eZD8Gr1F_zdA_0kMmBYf1KrnBPdksjMjNEGiQbMr-SvzLMZDDqC5hO9NLs0QxCqJIUQNGU6Z3MyInFk3lh2Nfzm9tiR6MlK5JLotxkvbLheF3Nyf5g1_wxR6IhbRUanR1rkj5O3MkyaXjpTYdWxID4XfPnXwmjqSn3lZnBRrdJIUiwQn2DKTOjDhTxhsdOuPG4NW2Fb2qUPkUe5ExrQwZxgZ5RsJUf6hNCi99B4VPkp4pr7_JNDYiYYY_Bu6qp98Ljx9P_PhTqdV8k4W62Ne5Iwku07UQRH3yxB5Qtco7NavDtVMeW412Gkv5CrenryU46R5suX7HrtG6tJdPJUvRqrerTpoKy69tYVi1-O111jCscvAfVyQwbPzaO_Z_G2OEWvkn1FFxGoQrETtASOpkDVQcY-YrFMfAzIqa2ZRcZWjxvaqjs4F7vJRDiNkS97NKT61Ah7My1NgesTDAG-fV_8vVrFlxbRc2tpkVM3C_NO32kmDV92XjuW4DZ_9PMyXiHJOJbv18Pus_il1R6VdIpAESaq5-VX_qMClAhLoHX-BFfQw5pu6L6te2MgtlNkKDr5YAkOdfHbCbHgnEARDjggoIgFmPR3v1Bj8nR08kQBatPdaUBzi_PIs4F3fBxat4I9CWT0ONhRf_yyBleT6zeD5I1-pu6fsy0oYPMu_Evcjcxbr8GML1i48K8NkgqM6x6M5HC-8x69WjZ4wqQiAAMtqb6cLL80",
+    "x-BPPfJGlTwy1Vj7DRbIHA": "AfrorAHDA87DTcpxm5jys82V8ryE5sctu5l9p4aPekoXraXE468ZhNkQqp0fnxtM38rVoDrOt1kk02pGVBwPFfZb0nupXggvvcC7qmFZ3Rz6q_A2gO4ZUOWDJaVg-Gmks3_HesVLk0jtv6jE4TAo3e78Qpd__ZuvLvgJcNqtNykGaVWjN6gJoAN2SiRWnHCHtdZDL3k9pVOZdfzXbjuzOQPIipUDhKUQsFA8uvXsUy13cqf5gChgeLRwlETCkKlhesjgjO_MzwpBSHYk2J5l1uAz37Av6orB6mggRGw8aNz2vz3KDkMu2l-JvoJ1OCggURwp4E9d-wbeeb76DZm_sZLHQpxZRHQBfYvOnH9AvxLxSxMdn7HJQjo2Uayb1e6YHtOR7bCVSUoo_-2lSeuSd5GIkS3Olm36W7vGia0oWu666enp0d7DyjuYxWGq1IVElQ4L5LgjLruFncDqLQ4E8cwLAS3hFY4SeLPUU_BPBEUNNMcwhiZmW9aZc4S-3JBliUczTwmS5DK20zcCA93U8t6Nsr8lntZQc_k0Layr4VMGDNxdUkVwCwfTVw-YeufFN3JNDuLd4yY07L6iBgejAAa2B4_DSvQjW6LZTXYOsiV6me7Ht0UTVqMkNSgeVn-0ZDIsWmfY_I-SM-YIvrzAKzl4NBO6YnZxTmt5h4JtciW7hRXxBNF72-DUw4g17_tc7BNNyvLEXl6Vf4RsFuWt5rAcnUQJAkgtowL84RGHYJlaJ0Em9iwK_oTsvhac5Xt-yiSO2xdBoWZ-mcHi6SGp4Zd0OOmUqW8f4q9tMm3rrCCHjqVoCvx48zeU0cx3pkid5IOOe-VzdEeKefGP0Q0QlMT49ukkNZRAAdje9XNOyz8LFTMZoBPZYNJ3dANiFFu4grshcU-5KhkkawycOuZpYimwUlxQMd1y2ROsXzq-RD374EHMkM66zo6JY7pPyc47TFQd03kngCRQId0VfvjjxQOVLetK8gwLUND_dGKueMJRgRcdLSYD6Y-Mw9k",
+    "xUCf0iTbZtfZv-9lNtngPA": "AXcBSKFccBF11qRAa_TrmNHa8F6yUNw2muwdwGqHpF5Fx-Mob7wxB6XURLAyccf4k0DBzOeiq72iGkhwQq078HO9FKIu9sgKFHqCexJe0v99OjTh7j0tqvhOWWLyo_B4vstHgCuD03KN1PsHC3cXG0ORLxDc1xh8V-kZuNAutSCDegCXowIh5MWXIu5cn-IKX8QwHPeSGSC0AhINiChTWQ6MwVCxVIHV-bykoAKdpp9k03mEbRVphza4Qb0coItCDEyd6KjgirwDoWcZHseOmu0yzoAzfkF2U-244uZIkBOeBmc02sUIXycXpm30TARXVBzOS1TTtHD_k5lDTo19GghVF6VWFOhf4OFcCzMrMeA_nniX9GeGXkfYvBQXXRVxRN08Vul5gfsYSeVRdYKC9fVW3lFGegW8dl-RwrwMhIxRjWOxlfdWNwRtamuAxQq6EqngM7mj-zWdlvtvOJfdBNFz_k7JH__lIKvf9xUKetSmfyVfGV7lnQzrztpHyUZtkVdjMR1Gy0UjwNQYcKscgFAkXtxyXRduyCY41VkMLi_kKrwNQA168x7gvc1ESYdQU8MOR9QGGNKVvBumbmo3ZHN_W47VdQ08rXTk4UROIlFvtKPkhgE5e6-tiLJG3P8WhA5x3i9NCxkhPxUWqMDeKvarFWAglq_Aid6vF5b2C7HY0jykKfhiWEPbbUxDpQ-lM3GJeVQqNqcnZRrDR8fPtw_efzCHM1qL2vnQ5mvCJ9MwscCDAf_aq8coHfrO7QNtdcYWT555iryl7ZIlfUtQ-CrRAN0Ek4aq9vIxfhwq9HKkDbVpmMJqqY1-d2Uwpl9OnAt292v_tfazWPOtUtCy7iYvezfyfBUQ9w19cxtyeI36FjGpKr4HUtxS_qLgbIXwx2aY2H-S1IS2dCxI3bFFPef2y-IY-8pIveUbmyLoWceyZR2emYnsQxVwdpdae6-JwwFupefkA0C05e7APtODZSb0e7zLG-0C28WCwefleLGuY2PiQUgXt8L6FCI"
+  },
+  "cases": [
+    {
+      "name": "verified",
+      "note": "The exact signed text.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "verified-reformatted",
+      "note": "White space and line endings changed by a platform.",
+      "content": "\r\n  I think Denmark  needs a broader discussion about digital sovereignty. \r\n\r\n",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "verified-paragraphs",
+      "note": "Two paragraphs, as signed.",
+      "content": "Rødgrød med fløde.\n\nAnden del: på rådhuset.",
+      "marker": "[cp1:DK:DEQ5ngZUcfRblOcAmu9mdw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "verified-paragraphs-reformatted",
+      "note": "CRLF, a tab, a trailing LINE SEPARATOR and decomposed letters.",
+      "content": "Rødgrød med fløde.\r\n \r\nAnden del:\tpå rådhuset. ",
+      "marker": "[cp1:DK:DEQ5ngZUcfRblOcAmu9mdw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "paragraphs-joined",
+      "note": "A line break replaced by a space is a change of content.",
+      "content": "Rødgrød med fløde. Anden del: på rådhuset.",
+      "marker": "[cp1:DK:DEQ5ngZUcfRblOcAmu9mdw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "invalid",
+        "reason": "content_mismatch",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "altered-word",
+      "note": "One word changed.",
+      "content": "I think Denmark needs a narrower discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "invalid",
+        "reason": "content_mismatch",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "altered-case",
+      "note": "Letter case changed.",
+      "content": "i think denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "invalid",
+        "reason": "content_mismatch",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "empty-content",
+      "note": "The marker alone.",
+      "content": "",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "invalid",
+        "reason": "content_mismatch",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "marker-without-hint",
+      "note": "The hint is optional.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "marker-hint-mismatch",
+      "note": "The hint is not trusted; a wrong hint only warns.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:SE:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 1
+      }
+    },
+    {
+      "name": "signed-in-the-future",
+      "note": "The verifier's clock is behind the stated signing date.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2026-12-03",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 1
+      }
+    },
+    {
+      "name": "last-day-of-validity",
+      "note": "Still current on the last day.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2027-01-31",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "expired",
+      "note": "After the credential's validity, with no record of when the proof was stored.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2027-02-01",
+      "expect": {
+        "status": "expired",
+        "reason": "credential_expired",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "expired-but-stored-in-time",
+      "note": "A resolver recorded the proof while the credential was valid.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2027-02-01",
+      "stored_on": "2026-12-04",
+      "expect": {
+        "status": "verified",
+        "reason": "ok_historical",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "expired-and-stored-late",
+      "note": "The proof first appeared after the credential expired.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2027-03-01",
+      "stored_on": "2027-02-10",
+      "expect": {
+        "status": "expired",
+        "reason": "credential_expired",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "revoked-key",
+      "note": "Genuine proof under an issuer key the policy lists as revoked.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:vOX9hLWSYRSLCsKA1EzF9w]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "revoked",
+        "reason": "key_revoked",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "unknown-issuer",
+      "note": "Genuine proof from an issuer that is not in the policy.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:7Aqr8nFz2AYRtqEKdFEC4Q]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "unknown_issuer",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "proof-not-found",
+      "note": "No proof is stored for this marker.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:LakSi3VDX3uGK4Ru7H7hsw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "proof_not_found",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "proof-withdrawn",
+      "note": "The resolver reports the proof as withdrawn.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "withdrawn",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "proof_withdrawn",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "resolver-unreachable",
+      "note": "No resolver answered.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "unreachable",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "resolver_unreachable",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "resolver-returns-other-proof",
+      "note": "A resolver answers with a proof sealed under a different marker.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:LUtXs31fAKN3rWRemDUwtw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "proof_unreadable",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "resolver-returns-garbage",
+      "note": "Stored bytes that do not open.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:BWa7EBpBOYJsr6FpPpFJLA]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "proof_unreadable",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "sealed-non-json",
+      "note": "Opens, but is not a proof object.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:IiIvCdSkldqwjn9U0TLyHQ]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "proof_unreadable",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "sealed-unknown-field",
+      "note": "A proof object with a field outside the specification is rejected.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:5rS9qjY9mSFosLwckzazPQ]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "proof_unreadable",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "unsupported-version",
+      "note": "Protocol version 2.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:0y8w4qG0AAHBhTyvHrmOWg]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "unsupported",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "unsupported-canonicalization",
+      "note": "An unknown canonicalization.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:z6yhfyV5KLxYOsjeZDkxaA]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "unavailable",
+        "reason": "unsupported",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "tampered-signing-date",
+      "note": "signed_on changed after signing.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:8j3W1r8WIWMIUbuBngIUmw]",
+      "source": "resolver",
+      "today": "2026-12-21",
+      "expect": {
+        "status": "invalid",
+        "reason": "bad_proof",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "tampered-validity",
+      "note": "valid_until extended after signing.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:z3wZvzX8hISU7mIBc64tMQ]",
+      "source": "resolver",
+      "today": "2028-01-01",
+      "expect": {
+        "status": "invalid",
+        "reason": "bad_proof",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "tampered-digest",
+      "note": "The digest replaced with the digest of other text: a proof cannot be re-pointed.",
+      "content": "I think Denmark needs no discussion about digital sovereignty.",
+      "marker": "[cp1:DK:CwDwg3N1Kk8vlUVfEDvBPg]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "invalid",
+        "reason": "bad_proof",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "tampered-claim",
+      "note": "The claim replaced with one the issuer is not accredited for.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:huO8vbthvZxKjCJAiM2kRQ]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "invalid",
+        "reason": "claim_not_accredited",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "tampered-context",
+      "note": "A context added after signing.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:sR1TeNnnP9hr8AYn1WHm6w]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expected_context": "reyia:incident:2026-000123",
+      "expect": {
+        "status": "invalid",
+        "reason": "bad_proof",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "context-bound",
+      "note": "A report bound to an incident, checked for that incident.",
+      "content": "Smoke from the third floor at Havnegade 12. Two people at the window.",
+      "marker": "[cp1:DK:Gvh4qRSw1VRMvRnoCnZbsQ]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expected_context": "reyia:incident:2026-000123",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "context-bound-shown-in-public",
+      "note": "The same report presented as an ordinary public message.",
+      "content": "Smoke from the third floor at Havnegade 12. Two people at the window.",
+      "marker": "[cp1:DK:Gvh4qRSw1VRMvRnoCnZbsQ]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "invalid",
+        "reason": "context_mismatch",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "context-bound-other-incident",
+      "note": "The same report replayed into a different incident.",
+      "content": "Smoke from the third floor at Havnegade 12. Two people at the window.",
+      "marker": "[cp1:DK:Gvh4qRSw1VRMvRnoCnZbsQ]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expected_context": "reyia:incident:2026-000999",
+      "expect": {
+        "status": "invalid",
+        "reason": "context_mismatch",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "public-message-in-context",
+      "note": "An ordinary public message offered where a context-bound proof is required.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "marker": "[cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "source": "resolver",
+      "today": "2026-12-05",
+      "expected_context": "reyia:incident:2026-000123",
+      "expect": {
+        "status": "invalid",
+        "reason": "context_mismatch",
+        "integrity": false,
+        "warning_count": 0
+      }
+    }
+  ],
+  "documents": [
+    {
+      "name": "no-marker",
+      "note": "Text without a marker is unverified, not invalid.",
+      "text": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "today": "2026-12-05",
+      "expect": [],
+      "unsigned_tail": "I think Denmark needs a broader discussion about digital sovereignty."
+    },
+    {
+      "name": "statement-reply-and-postscript",
+      "note": "Two signed statements by different holders, then unsigned text.",
+      "text": "I think Denmark needs a broader discussion about digital sovereignty. [cp1:DK:lCk0IkrYakZgiDYBfbIFMw]\n\nI agree, and it should start with open standards.\n[cp1:DK:lWYLMVhi5aYacgdbHipOEg]\nUnsigned postscript.",
+      "today": "2026-12-05",
+      "expect": [
+        {
+          "status": "verified",
+          "reason": "ok",
+          "integrity": true,
+          "claim": "DK_CPR_REGISTERED",
+          "jurisdiction": "DK",
+          "issuer": "vectors-issuer.civic-proof.example",
+          "demo_issuer": true,
+          "signed_on": "2026-12-04",
+          "valid_until": "2027-01-31",
+          "warning_count": 0
+        },
+        {
+          "status": "verified",
+          "reason": "ok",
+          "integrity": true,
+          "claim": "DK_CPR_REGISTERED",
+          "jurisdiction": "DK",
+          "issuer": "vectors-issuer.civic-proof.example",
+          "demo_issuer": true,
+          "signed_on": "2026-12-04",
+          "valid_until": "2027-01-31",
+          "warning_count": 0
+        }
+      ],
+      "unsigned_tail": "\nUnsigned postscript."
+    },
+    {
+      "name": "preface-added",
+      "note": "Text placed before a signed statement becomes part of what the marker covers.",
+      "text": "BREAKING: I think Denmark needs a broader discussion about digital sovereignty. [cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "today": "2026-12-05",
+      "expect": [
+        {
+          "status": "invalid",
+          "reason": "content_mismatch",
+          "integrity": false,
+          "warning_count": 0
+        }
+      ],
+      "unsigned_tail": ""
+    },
+    {
+      "name": "quote-edited-reply-intact",
+      "note": "An altered quotation fails without affecting the reply below it.",
+      "text": "I think Denmark needs a narrower discussion about digital sovereignty. [cp1:DK:lCk0IkrYakZgiDYBfbIFMw]\n\nI agree, and it should start with open standards. [cp1:DK:lWYLMVhi5aYacgdbHipOEg]",
+      "today": "2026-12-05",
+      "expect": [
+        {
+          "status": "invalid",
+          "reason": "content_mismatch",
+          "integrity": false,
+          "warning_count": 0
+        },
+        {
+          "status": "verified",
+          "reason": "ok",
+          "integrity": true,
+          "claim": "DK_CPR_REGISTERED",
+          "jurisdiction": "DK",
+          "issuer": "vectors-issuer.civic-proof.example",
+          "demo_issuer": true,
+          "signed_on": "2026-12-04",
+          "valid_until": "2027-01-31",
+          "warning_count": 0
+        }
+      ],
+      "unsigned_tail": ""
+    },
+    {
+      "name": "marker-moved-to-other-text",
+      "note": "A marker copied under a statement it was not issued for.",
+      "text": "Denmark should leave every international standards body. [cp1:DK:lCk0IkrYakZgiDYBfbIFMw]",
+      "today": "2026-12-05",
+      "expect": [
+        {
+          "status": "invalid",
+          "reason": "content_mismatch",
+          "integrity": false,
+          "warning_count": 0
+        }
+      ],
+      "unsigned_tail": ""
+    }
+  ],
+  "exported": [
+    {
+      "name": "exported-proof",
+      "note": "A proof object carried with the message, verified without a resolver.",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "proof": {
+        "v": 1,
+        "canon": "text-v1",
+        "claim": "DK_CPR_REGISTERED",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "kid": "vectors-2026",
+        "valid_from": "2026-12-01",
+        "valid_until": "2027-01-31",
+        "digest": "jFlTgy0AMRP03l4BnsTs0bcp54r4rcIx0kt-e19sD-Y",
+        "signed_on": "2026-12-04",
+        "proof": "AAAAAAAAAVCJM20aEFcZWFim_vCIYuog-CainLyPq4nhpUgbdzw6SgX6KYDPkuPCMeRarceQRZSOOWNIAvZo5beEoT3I98gqx4PI-ZjSIGORPF-fvZQJJNrXilIv4wnaHfRkNP4D66GDFUN_PA6SzRhMum6-wYlrlE2V3hOpoQlWWLrvMMmlSjQ-FihEZnVCqJOoB-EfaYU2MfyF6Sd10EvCeg4N14ekLrMmmH_A-8_wMJqQ36x99iAIQwTfyIoeoZyCY-AK_5QXZ_DcOzBrgkxYJaAWoqicBawfxf5pCYy4pm3-c_ABnMbQYuyu72elfOLdwZbetIIJigw3ZyXTuo1woLgWMXnIUzd1ICrBKgNr2xKE7JaorSaeZ0lVmy7rmDAzj98NO_bJvcROkaiuk57K2_ym4rNaLp-nI2zaE-WBM19laeRDXmTp2UQd5BXgCD7qIGDwfao"
+      },
+      "presentation_header": "civic-proof/v1/presentation\n{\"canon\":\"text-v1\",\"claim\":\"DK_CPR_REGISTERED\",\"digest\":\"jFlTgy0AMRP03l4BnsTs0bcp54r4rcIx0kt-e19sD-Y\",\"issuer\":\"vectors-issuer.civic-proof.example\",\"kid\":\"vectors-2026\",\"signed_on\":\"2026-12-04\",\"v\":1,\"valid_from\":\"2026-12-01\",\"valid_until\":\"2027-01-31\"}",
+      "today": "2026-12-05",
+      "expect": {
+        "status": "verified",
+        "reason": "ok",
+        "integrity": true,
+        "claim": "DK_CPR_REGISTERED",
+        "jurisdiction": "DK",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "demo_issuer": true,
+        "signed_on": "2026-12-04",
+        "valid_until": "2027-01-31",
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "exported-proof-altered-text",
+      "content": "I think Denmark needs a narrower discussion about digital sovereignty.",
+      "proof": {
+        "v": 1,
+        "canon": "text-v1",
+        "claim": "DK_CPR_REGISTERED",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "kid": "vectors-2026",
+        "valid_from": "2026-12-01",
+        "valid_until": "2027-01-31",
+        "digest": "jFlTgy0AMRP03l4BnsTs0bcp54r4rcIx0kt-e19sD-Y",
+        "signed_on": "2026-12-04",
+        "proof": "AAAAAAAAAVCJM20aEFcZWFim_vCIYuog-CainLyPq4nhpUgbdzw6SgX6KYDPkuPCMeRarceQRZSOOWNIAvZo5beEoT3I98gqx4PI-ZjSIGORPF-fvZQJJNrXilIv4wnaHfRkNP4D66GDFUN_PA6SzRhMum6-wYlrlE2V3hOpoQlWWLrvMMmlSjQ-FihEZnVCqJOoB-EfaYU2MfyF6Sd10EvCeg4N14ekLrMmmH_A-8_wMJqQ36x99iAIQwTfyIoeoZyCY-AK_5QXZ_DcOzBrgkxYJaAWoqicBawfxf5pCYy4pm3-c_ABnMbQYuyu72elfOLdwZbetIIJigw3ZyXTuo1woLgWMXnIUzd1ICrBKgNr2xKE7JaorSaeZ0lVmy7rmDAzj98NO_bJvcROkaiuk57K2_ym4rNaLp-nI2zaE-WBM19laeRDXmTp2UQd5BXgCD7qIGDwfao"
+      },
+      "today": "2026-12-05",
+      "expect": {
+        "status": "invalid",
+        "reason": "content_mismatch",
+        "integrity": false,
+        "warning_count": 0
+      }
+    },
+    {
+      "name": "exported-proof-unknown-field",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "proof": {
+        "v": 1,
+        "canon": "text-v1",
+        "claim": "DK_CPR_REGISTERED",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "kid": "vectors-2026",
+        "valid_from": "2026-12-01",
+        "valid_until": "2027-01-31",
+        "digest": "jFlTgy0AMRP03l4BnsTs0bcp54r4rcIx0kt-e19sD-Y",
+        "signed_on": "2026-12-04",
+        "proof": "AAAAAAAAAVCJM20aEFcZWFim_vCIYuog-CainLyPq4nhpUgbdzw6SgX6KYDPkuPCMeRarceQRZSOOWNIAvZo5beEoT3I98gqx4PI-ZjSIGORPF-fvZQJJNrXilIv4wnaHfRkNP4D66GDFUN_PA6SzRhMum6-wYlrlE2V3hOpoQlWWLrvMMmlSjQ-FihEZnVCqJOoB-EfaYU2MfyF6Sd10EvCeg4N14ekLrMmmH_A-8_wMJqQ36x99iAIQwTfyIoeoZyCY-AK_5QXZ_DcOzBrgkxYJaAWoqicBawfxf5pCYy4pm3-c_ABnMbQYuyu72elfOLdwZbetIIJigw3ZyXTuo1woLgWMXnIUzd1ICrBKgNr2xKE7JaorSaeZ0lVmy7rmDAzj98NO_bJvcROkaiuk57K2_ym4rNaLp-nI2zaE-WBM19laeRDXmTp2UQd5BXgCD7qIGDwfao",
+        "note": "unauthenticated extra field"
+      },
+      "today": "2026-12-05",
+      "expect_error": true
+    },
+    {
+      "name": "exported-proof-missing-field",
+      "content": "I think Denmark needs a broader discussion about digital sovereignty.",
+      "proof": {
+        "v": 1,
+        "canon": "text-v1",
+        "claim": "DK_CPR_REGISTERED",
+        "issuer": "vectors-issuer.civic-proof.example",
+        "kid": "vectors-2026",
+        "valid_from": "2026-12-01",
+        "valid_until": "2027-01-31",
+        "proof": "AAAAAAAAAVCJM20aEFcZWFim_vCIYuog-CainLyPq4nhpUgbdzw6SgX6KYDPkuPCMeRarceQRZSOOWNIAvZo5beEoT3I98gqx4PI-ZjSIGORPF-fvZQJJNrXilIv4wnaHfRkNP4D66GDFUN_PA6SzRhMum6-wYlrlE2V3hOpoQlWWLrvMMmlSjQ-FihEZnVCqJOoB-EfaYU2MfyF6Sd10EvCeg4N14ekLrMmmH_A-8_wMJqQ36x99iAIQwTfyIoeoZyCY-AK_5QXZ_DcOzBrgkxYJaAWoqicBawfxf5pCYy4pm3-c_ABnMbQYuyu72elfOLdwZbetIIJigw3ZyXTuo1woLgWMXnIUzd1ICrBKgNr2xKE7JaorSaeZ0lVmy7rmDAzj98NO_bJvcROkaiuk57K2_ym4rNaLp-nI2zaE-WBM19laeRDXmTp2UQd5BXgCD7qIGDwfao",
+        "signed_on": "2026-12-04"
+      },
+      "today": "2026-12-05",
+      "expect_error": true
+    }
+  ]
+}

@@ -88,33 +88,43 @@ impl ProofObject {
     /// The bytes bound into the BBS proof as presentation header: a domain prefix
     /// followed by the RFC 8785 serialization of every field except `proof`.
     pub fn presentation_header(&self) -> Vec<u8> {
+        enum Field<'a> {
+            Text(&'a str),
+            Number(u32),
+        }
         let (valid_from, valid_until, signed_on) = (self.valid_from.to_string(), self.valid_until.to_string(), self.signed_on.to_string());
-        // Keys in RFC 8785 order (all ASCII, so UTF-16 order equals byte order).
-        let mut fields: Vec<(&str, &str)> = vec![
-            ("canon", &self.canon),
-            ("claim", &self.claim),
-            ("digest", &self.digest),
-            ("issuer", &self.issuer),
-            ("kid", &self.kid),
-            ("signed_on", &signed_on),
-            ("valid_from", &valid_from),
-            ("valid_until", &valid_until),
+        let mut fields = vec![
+            ("canon", Field::Text(&self.canon)),
+            ("claim", Field::Text(&self.claim)),
+            ("digest", Field::Text(&self.digest)),
+            ("issuer", Field::Text(&self.issuer)),
+            ("kid", Field::Text(&self.kid)),
+            ("signed_on", Field::Text(&signed_on)),
+            ("v", Field::Number(self.v)),
+            ("valid_from", Field::Text(&valid_from)),
+            ("valid_until", Field::Text(&valid_until)),
         ];
         if let Some(context) = &self.context {
-            fields.push(("context", context));
+            fields.push(("context", Field::Text(context)));
         }
+        // RFC 8785 orders members by key. The keys are ASCII, so UTF-16 code unit
+        // order is byte order.
         fields.sort_by(|a, b| a.0.cmp(b.0));
 
         let mut out = PRESENTATION_DOMAIN.to_vec();
         out.push(b'{');
-        for (key, value) in &fields {
+        for (index, (key, value)) in fields.iter().enumerate() {
+            if index > 0 {
+                out.push(b',');
+            }
             jcs_string(&mut out, key);
             out.push(b':');
-            jcs_string(&mut out, value);
-            out.push(b',');
+            match value {
+                Field::Text(text) => jcs_string(&mut out, text),
+                Field::Number(number) => out.extend_from_slice(number.to_string().as_bytes()),
+            }
         }
-        // "v" sorts after every other key and is the only number.
-        out.extend_from_slice(format!("\"v\":{}}}", self.v).as_bytes());
+        out.push(b'}');
         out
     }
 
@@ -260,4 +270,53 @@ pub fn authorize_text(text: &str, credential: &Credential, policy: &TrustPolicy,
         proof,
         canonical_text: canon::canonicalize(text),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn object(context: Option<&str>) -> ProofObject {
+        ProofObject {
+            v: 1,
+            canon: "text-v1".into(),
+            claim: "DK_CPR_REGISTERED".into(),
+            issuer: "issuer.example".into(),
+            kid: "k\"1\\".into(),
+            valid_from: Date::parse("2026-12-01").unwrap(),
+            valid_until: Date::parse("2027-01-31").unwrap(),
+            digest: "ZGlnZXN0".into(),
+            signed_on: Date::parse("2026-12-04").unwrap(),
+            context: context.map(str::to_owned),
+            proof: "ignored".into(),
+        }
+    }
+
+    #[test]
+    fn presentation_header_is_rfc8785_of_all_fields_but_proof() {
+        // Members in key order: note "v" between "signed_on" and "valid_from".
+        let expected = concat!(
+            "civic-proof/v1/presentation\n",
+            r#"{"canon":"text-v1","claim":"DK_CPR_REGISTERED","digest":"ZGlnZXN0","issuer":"issuer.example","kid":"k\"1\\","#,
+            r#""signed_on":"2026-12-04","v":1,"valid_from":"2026-12-01","valid_until":"2027-01-31"}"#
+        );
+        assert_eq!(String::from_utf8(object(None).presentation_header()).unwrap(), expected);
+
+        let with_context = String::from_utf8(object(Some("incident \u{1}\u{e5}\n")).presentation_header()).unwrap();
+        assert!(
+            with_context.contains(r#""claim":"DK_CPR_REGISTERED","context":"incident \u0001å\n","digest""#),
+            "{with_context}"
+        );
+        // The proof value itself is not part of what it binds.
+        assert!(!with_context.contains("ignored"));
+    }
+
+    #[test]
+    fn context_is_bounded_and_printable() {
+        assert!(check_context(None).is_ok());
+        assert!(check_context(Some("reyia:incident:2026-000123")).is_ok());
+        assert!(check_context(Some("")).is_err());
+        assert!(check_context(Some("line\nbreak")).is_err());
+        assert!(check_context(Some(&"x".repeat(MAX_CONTEXT_BYTES + 1))).is_err());
+    }
 }

@@ -326,11 +326,12 @@ fn proofs_disclose_nothing_identifying_and_are_unlinkable() {
         let value = wallet[secret].as_str().unwrap();
         assert!(!json.contains(value), "{secret} leaked");
     }
-    let keys: Vec<String> = serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(&json)
+    let mut keys: Vec<String> = serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(&json)
         .unwrap()
         .keys()
         .cloned()
         .collect();
+    keys.sort();
     assert_eq!(
         keys,
         [
