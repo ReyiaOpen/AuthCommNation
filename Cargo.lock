@@ -405,6 +405,7 @@ dependencies = [
  "sha2",
  "subtle",
  "tokio",
+ "tower",
  "tower-http",
 ]
 

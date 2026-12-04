@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Runs every test suite: Rust (unit, protocol, vectors, properties), the Python
+# reference check of the vectors, the WebAssembly vector test, and the browser
+# end-to-end test.
+#
+#   scripts/test.sh            everything
+#   scripts/test.sh --no-e2e   skip the browser test (needs Playwright and Chromium)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+echo "== Rust =="
+cargo test --workspace
+
+echo "== Test vectors, independent Python reference =="
+python3 test-vectors/reference.py check
+
+echo "== WebAssembly build against the vectors =="
+scripts/build-wasm.sh >/dev/null
+(cd extension && { [ -d node_modules ] || npm ci; } && npm run --silent typecheck && npm test --silent)
+
+if [ "${1:-}" != "--no-e2e" ]; then
+  echo "== Browser end-to-end =="
+  cargo build
+  (cd extension && node build.mjs)
+  (cd e2e && node --test --test-timeout=120000 demo.test.mjs)
+fi

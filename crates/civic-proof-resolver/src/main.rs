@@ -281,3 +281,161 @@ async fn withdraw(State(store): State<Shared>, Path(id): Path<String>, headers: 
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::{to_bytes, Body};
+    use axum::http::Request;
+    use tower::ServiceExt;
+
+    const ID: &str = "j3EHm65beAVu8jcRViNLjQ";
+    const OTHER_ID: &str = "AAAAAAAAAAAAAAAAAAAAAA";
+
+    fn store(max_entries: usize, file: Option<std::fs::File>) -> Shared {
+        Arc::new(Mutex::new(Store {
+            entries: HashMap::new(),
+            file,
+            max_entries,
+        }))
+    }
+
+    fn token_hash(token: &str) -> String {
+        b64::encode(Sha256::digest(token.as_bytes()))
+    }
+
+    async fn call(store: &Shared, method: Method, id: &str, headers: &[(&HeaderName, &str)], body: &[u8]) -> (StatusCode, HeaderMap, Vec<u8>) {
+        let mut request = Request::builder().method(method).uri(format!("/v1/proofs/{id}"));
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        let response = app(store.clone()).oneshot(request.body(Body::from(body.to_vec())).unwrap()).await.unwrap();
+        let (parts, body) = response.into_parts();
+        (parts.status, parts.headers, to_bytes(body, usize::MAX).await.unwrap().to_vec())
+    }
+
+    #[tokio::test]
+    async fn stores_once_and_returns_the_same_bytes() {
+        let store = store(10, None);
+        assert_eq!(call(&store, Method::GET, ID, &[], b"").await.0, StatusCode::NOT_FOUND);
+
+        assert_eq!(call(&store, Method::PUT, ID, &[], b"sealed bytes").await.0, StatusCode::CREATED);
+        let (status, headers, body) = call(&store, Method::GET, ID, &[], b"").await;
+        assert_eq!((status, body.as_slice()), (StatusCode::OK, b"sealed bytes".as_slice()));
+        // The storage day, and nothing finer.
+        assert_eq!(headers[&STORED_ON].to_str().unwrap(), Date::today_utc().to_string());
+
+        // Write-once: a second upload cannot replace the proof.
+        assert_eq!(call(&store, Method::PUT, ID, &[], b"something else").await.0, StatusCode::CONFLICT);
+        assert_eq!(call(&store, Method::GET, ID, &[], b"").await.2, b"sealed bytes");
+    }
+
+    #[tokio::test]
+    async fn rejects_malformed_uploads() {
+        let store = store(10, None);
+        for bad_id in ["short", "j3EHm65beAVu8jcRViNLjQA", "j3EHm65beAVu8jcRViNLjR", "j3EHm65beAVu8jcRViNLj="] {
+            assert_eq!(call(&store, Method::PUT, bad_id, &[], b"x").await.0, StatusCode::BAD_REQUEST, "{bad_id}");
+        }
+        assert_eq!(call(&store, Method::PUT, ID, &[], b"").await.0, StatusCode::BAD_REQUEST);
+        assert_eq!(
+            call(&store, Method::PUT, ID, &[(&DELETE_TOKEN_HASH, "not a hash")], b"x").await.0,
+            StatusCode::BAD_REQUEST
+        );
+        let too_large = vec![0u8; MAX_SEALED_BYTES + 1];
+        assert_eq!(call(&store, Method::PUT, ID, &[], &too_large).await.0, StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(call(&store, Method::PUT, ID, &[], &too_large[..MAX_SEALED_BYTES]).await.0, StatusCode::CREATED);
+    }
+
+    #[tokio::test]
+    async fn only_the_token_holder_can_withdraw_and_the_slot_stays_reserved() {
+        let store = store(10, None);
+        let hash = token_hash("the signer's token");
+        assert_eq!(
+            call(&store, Method::PUT, ID, &[(&DELETE_TOKEN_HASH, &hash)], b"sealed").await.0,
+            StatusCode::CREATED
+        );
+        // An entry uploaded without a token hash can never be deleted.
+        assert_eq!(call(&store, Method::PUT, OTHER_ID, &[], b"permanent").await.0, StatusCode::CREATED);
+
+        assert_eq!(call(&store, Method::DELETE, ID, &[], b"").await.0, StatusCode::FORBIDDEN);
+        assert_eq!(
+            call(&store, Method::DELETE, ID, &[(&DELETE_TOKEN, "a guess")], b"").await.0,
+            StatusCode::FORBIDDEN
+        );
+        // Knowing the stored hash is not knowing the token.
+        assert_eq!(call(&store, Method::DELETE, ID, &[(&DELETE_TOKEN, &hash)], b"").await.0, StatusCode::FORBIDDEN);
+        assert_eq!(
+            call(&store, Method::DELETE, OTHER_ID, &[(&DELETE_TOKEN, "anything")], b"").await.0,
+            StatusCode::FORBIDDEN
+        );
+        assert_eq!(call(&store, Method::GET, ID, &[], b"").await.0, StatusCode::OK);
+
+        assert_eq!(
+            call(&store, Method::DELETE, ID, &[(&DELETE_TOKEN, "the signer's token")], b"").await.0,
+            StatusCode::NO_CONTENT
+        );
+        let (status, _, body) = call(&store, Method::GET, ID, &[], b"").await;
+        assert_eq!(status, StatusCode::GONE);
+        assert!(!String::from_utf8_lossy(&body).contains("sealed"));
+        // Nothing else can ever be attached to the old marker.
+        assert_eq!(call(&store, Method::PUT, ID, &[], b"replacement").await.0, StatusCode::CONFLICT);
+        assert_eq!(call(&store, Method::GET, OTHER_ID, &[], b"").await.2, b"permanent");
+        assert_eq!(
+            call(&store, Method::DELETE, "unknownunknownunknownAA", &[(&DELETE_TOKEN, "x")], b"").await.0,
+            StatusCode::NOT_FOUND
+        );
+    }
+
+    #[tokio::test]
+    async fn refuses_uploads_when_full() {
+        let store = store(1, None);
+        assert_eq!(call(&store, Method::PUT, ID, &[], b"one").await.0, StatusCode::CREATED);
+        assert_eq!(call(&store, Method::PUT, OTHER_ID, &[], b"two").await.0, StatusCode::INSUFFICIENT_STORAGE);
+    }
+
+    #[tokio::test]
+    async fn data_file_restores_proofs_and_withdrawals_and_holds_no_client_data() {
+        let path = std::env::temp_dir().join(format!("civic-proof-resolver-test-{}.jsonl", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let cli = Cli {
+            listen: "127.0.0.1:0".parse().unwrap(),
+            data_file: Some(path.clone()),
+            max_entries: 10,
+        };
+        let hash = token_hash("token");
+        {
+            let store: Shared = Arc::new(Mutex::new(open_store(&cli).unwrap()));
+            assert_eq!(
+                call(&store, Method::PUT, ID, &[(&DELETE_TOKEN_HASH, &hash)], b"kept").await.0,
+                StatusCode::CREATED
+            );
+            assert_eq!(
+                call(&store, Method::PUT, OTHER_ID, &[(&DELETE_TOKEN_HASH, &hash)], b"withdrawn later").await.0,
+                StatusCode::CREATED
+            );
+            assert_eq!(
+                call(&store, Method::DELETE, OTHER_ID, &[(&DELETE_TOKEN, "token")], b"").await.0,
+                StatusCode::NO_CONTENT
+            );
+        }
+
+        // Every record is an identifier, ciphertext, a day and a token hash: no
+        // address, user agent or time of day.
+        let written = std::fs::read_to_string(&path).unwrap();
+        for line in written.lines() {
+            let record: serde_json::Value = serde_json::from_str(line).unwrap();
+            let mut keys: Vec<&str> = record.as_object().unwrap().keys().map(String::as_str).collect();
+            keys.sort_unstable();
+            assert!(keys == ["delete_hash", "id", "op", "sealed", "stored_on"] || keys == ["id", "op"], "{keys:?}");
+        }
+
+        let store: Shared = Arc::new(Mutex::new(open_store(&cli).unwrap()));
+        assert_eq!(call(&store, Method::GET, ID, &[], b"").await.2, b"kept");
+        assert_eq!(call(&store, Method::GET, OTHER_ID, &[], b"").await.0, StatusCode::GONE);
+        assert_eq!(
+            call(&store, Method::DELETE, ID, &[(&DELETE_TOKEN, "token")], b"").await.0,
+            StatusCode::NO_CONTENT
+        );
+        std::fs::remove_file(&path).unwrap();
+    }
+}
