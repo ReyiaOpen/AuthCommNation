@@ -413,10 +413,9 @@ async fn credential(State(state): State<Arc<AppState>>, Json(body): Json<Credent
         );
     }
 
-    // All credentials of a period share the same validity dates, so the dates
-    // disclosed in proofs do not single anyone out.
-    let today = Date::today_utc();
-    let (valid_from, valid_until) = (today.first_of_month(), today.end_of_next_month());
+    // All credentials of a calendar year share the same validity dates, so the dates
+    // disclosed in proofs do not single anyone out. One sign-in a year renews it.
+    let (valid_from, valid_until) = Date::today_utc().yearly_period();
 
     let subject_hash: [u8; 32] = Sha256::new()
         .chain_update(state.subject_salt)

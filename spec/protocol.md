@@ -202,12 +202,18 @@ trust policy before using it.
 **Anonymity set.** Messages 0 to 3 are the only credential data a proof discloses,
 so they must be identical for as many holders as possible. An issuer must use a
 fixed schedule of validity periods rather than per-person dates. The reference
-issuer issues credentials valid from the first day of the current month to the
-last day of the next month, so everyone who enrolls in the same month is
-indistinguishable.
+issuer uses one period per calendar year: a credential is valid from 1 January of
+the year it is issued in to 31 March of the following year, so everyone who
+enrolls in the same year is indistinguishable. During the first quarter two
+periods are current at once.
 
-**Lifetime.** A credential is short-lived and renewed by enrolling again. There is
-no per-credential revocation in version 1 (section 11).
+**Lifetime.** A credential is renewed by enrolling again, once a year: any time in
+the first quarter, before the previous one lapses. Someone who first enrolls late
+in a year renews in the following first quarter and yearly after that. The period
+is the issuer's policy and may differ by claim; a year suits an attribute that
+almost never changes, such as civil registration, and would be far too long for a
+role. There is no per-credential revocation in version 1, so a credential that is
+copied or shared stays usable until it expires, up to fifteen months (section 11).
 
 ## 6. Proof object
 
@@ -444,8 +450,9 @@ These are known gaps, not oversights to be discovered later.
 * **Review.** The construction, its composition with sealing, and the library
   underneath have not been reviewed. The BBS documents are drafts.
 * **Credential revocation.** Version 1 can revoke an issuer key but not one
-  person's credential. Short validity bounds the damage; a privacy-preserving
-  status mechanism is future work.
+  person's credential. With yearly validity a copied credential stays usable for
+  up to fifteen months. Hardware-bound storage or a privacy-preserving status
+  mechanism is needed before that is acceptable in production.
 * **Trusted time.** A resolver's storage day is the only time evidence, and a
   verifier has to trust the resolver for it.
 * **Identity farming.** One person can hold several credentials, limited only by

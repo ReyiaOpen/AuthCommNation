@@ -219,15 +219,13 @@ mod playground {
     }
 
     /// Issues a demo credential over the holder's blind commitment, valid for the
-    /// period that contains `today`. Eligibility is the caller's business, as it is
+    /// yearly period that contains `today`. Eligibility is the caller's business, as it is
     /// the identity broker's in the real flow.
     #[wasm_bindgen]
     pub fn playground_issue(request_json: &str, today: &str) -> Result<String, JsError> {
         let request: IssuanceRequest = serde_json::from_str(request_json).map_err(err)?;
-        let today = parse_date(today)?;
-        let response = key()?
-            .issue(&request, claims::DK_CPR_REGISTERED, today.first_of_month(), today.end_of_next_month())
-            .map_err(err)?;
+        let (valid_from, valid_until) = parse_date(today)?.yearly_period();
+        let response = key()?.issue(&request, claims::DK_CPR_REGISTERED, valid_from, valid_until).map_err(err)?;
         serde_json::to_string(&response).map_err(err)
     }
 }

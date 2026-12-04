@@ -267,7 +267,7 @@ footer { font-size: 0.875rem; color: var(--muted); }
         <div class="results" id="results" aria-live="polite"></div>
         <div class="conditions">
           <label><input type="checkbox" id="online" checked> Proof store reachable</label>
-          <label for="when">Check on <select id="when"><option value="0">today</option><option value="92">a day three months from now</option></select></label>
+          <label for="when">Check on <select id="when"><option value="0">today</option><option value="480">a day sixteen months from now</option></select></label>
           <button class="btn" type="button" id="withdraw">Withdraw the proof (as signer)</button>
         </div>
       </div>
@@ -282,7 +282,7 @@ footer { font-size: 0.875rem; color: var(--muted); }
     <div class="holds">
       <div class="card">
         <h3>The proof</h3>
-        <p class="small">Readable by anyone who has the marker. Everyone who enrolled this month shows the same values, except <code>digest</code> and <code>proof</code>.</p>
+        <p class="small">Readable by anyone who has the marker. Everyone who enrolled this year shows the same values, except <code>digest</code> and <code>proof</code>.</p>
         <pre class="data" id="hold-proof">Nothing signed yet.</pre>
       </div>
       <div class="card">
@@ -400,7 +400,7 @@ function enroll(who) {
   $('wallet').hidden = false;
   $('wallet').replaceChildren(
     el('strong', {}, 'Credential in your wallet: '), 'Danish civil registration verified ', el('span', { class: 'chip' }, 'DEMO'),
-    el('br'), `Valid ${credentialInfo.valid_from} to ${credentialInfo.valid_until}, the same dates as everyone who enrolls this month.`,
+    el('br'), `Valid ${credentialInfo.valid_from} to ${credentialInfo.valid_until}, the same dates as everyone who enrolls this year.`,
   );
   renderPeople();
   renderHolds();
