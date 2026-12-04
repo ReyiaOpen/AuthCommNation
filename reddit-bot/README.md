@@ -79,7 +79,9 @@ scripts/build-wasm.sh        # from the repository root
    ```
 
    If the account uses two-factor authentication, set `REDDIT_REFRESH_TOKEN`
-   instead of the username and password.
+   instead of the username and password. To use a token you obtained yourself,
+   set `REDDIT_ACCESS_TOKEN` alone; the bot then never signs in, and stops
+   working when the token expires.
 5. Look before it acts. A dry run logs what it would do and changes nothing:
 
    ```sh
@@ -155,6 +157,10 @@ a reader's browser extension would, and not the Markdown source.
 
 * Never run against reddit.com. Endpoints, permissions and rate limits behave as
   documented in the stand-in only.
+* Reddit refuses some networks outright. From the cloud environment this was
+  developed in, every request was answered with Reddit's "blocked due to a network
+  policy" page, with or without a token. Run the bot from an ordinary host; it
+  reports this case in plain words.
 * It polls, so a reply can lag by `pollSeconds`. Edits are noticed through the
   moderators' edited-content list, which needs moderator access.
 * The proof store sees the bot's lookups, not individual readers'. That is better
@@ -173,6 +179,6 @@ a reader's browser extension would, and not the Markdown source.
 npm test        # needs `cargo build` and scripts/build-wasm.sh
 ```
 
-Thirty tests: how rendered HTML becomes text, every decision and its wording, and
+Thirty-one tests: how rendered HTML becomes text, every decision and its wording, and
 the whole loop with real signatures and a real proof store against a local
 stand-in for Reddit's API.

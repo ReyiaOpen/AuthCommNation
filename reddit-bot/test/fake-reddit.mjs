@@ -20,7 +20,7 @@ export const richTextMarkdown = (text) => text.replace(/([\\`*_{}[\]()#+\-.!~>])
 export async function startFakeReddit() {
   const things = new Map();
   const fake = {
-    posts: [], comments: [], edited: [], calls: [], tokenRequests: 0, editedForbidden: false, url: '',
+    posts: [], comments: [], edited: [], calls: [], tokenRequests: 0, editedForbidden: false, blocked: false, url: '',
     /** Calls of one kind, e.g. `changes('comment')`. */
     changes: (kind) => fake.calls.filter((call) => call.kind === kind),
     addPost({ name, text = '', flair = null, author = 'poster' }) {
@@ -55,6 +55,11 @@ export async function startFakeReddit() {
       response.end(JSON.stringify(body));
     };
     if (!request.headers['user-agent']) return send(429, { message: 'Too Many Requests' });
+    if (fake.blocked) {
+      // What reddit.com returned from a cloud network during development: its own block page.
+      response.writeHead(403, 'Blocked', { 'content-type': 'text/html' });
+      return response.end('<!doctype html><html><head><title>Blocked</title></head><body>Your request has been blocked due to a network policy.</body></html>');
+    }
     if (url.pathname === '/api/v1/access_token') {
       fake.tokenRequests++;
       if (!/^Basic /.test(request.headers.authorization ?? '') || !form.grant_type) return send(401, { error: 'invalid_grant' });

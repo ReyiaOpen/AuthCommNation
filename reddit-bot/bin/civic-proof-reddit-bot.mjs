@@ -6,6 +6,8 @@
 // Credentials come from the environment, never from the configuration file:
 //   REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, and either
 //   REDDIT_USERNAME with REDDIT_PASSWORD, or REDDIT_REFRESH_TOKEN.
+// Or, instead of all of those, REDDIT_ACCESS_TOKEN: a token obtained elsewhere,
+// which the bot uses until it expires.
 
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -38,9 +40,11 @@ try {
 const fromConfig = (path) => resolve(dirname(configPath), path);
 
 const env = process.env;
-const missing = ['REDDIT_CLIENT_ID', 'REDDIT_CLIENT_SECRET'].filter((name) => !env[name]);
-if (!env.REDDIT_REFRESH_TOKEN && !(env.REDDIT_USERNAME && env.REDDIT_PASSWORD)) missing.push('REDDIT_USERNAME and REDDIT_PASSWORD (or REDDIT_REFRESH_TOKEN)');
-if (missing.length) fail(`Missing credentials in the environment: ${missing.join(', ')}`);
+if (!env.REDDIT_ACCESS_TOKEN) {
+  const missing = ['REDDIT_CLIENT_ID', 'REDDIT_CLIENT_SECRET'].filter((name) => !env[name]);
+  if (!env.REDDIT_REFRESH_TOKEN && !(env.REDDIT_USERNAME && env.REDDIT_PASSWORD)) missing.push('REDDIT_USERNAME and REDDIT_PASSWORD (or REDDIT_REFRESH_TOKEN)');
+  if (missing.length) fail(`Missing credentials in the environment: ${missing.join(', ')} (or REDDIT_ACCESS_TOKEN alone)`);
+}
 
 let policy;
 try {
@@ -56,6 +60,7 @@ const reddit = createReddit({
   username: env.REDDIT_USERNAME,
   password: env.REDDIT_PASSWORD,
   refreshToken: env.REDDIT_REFRESH_TOKEN,
+  accessToken: env.REDDIT_ACCESS_TOKEN,
   userAgent: config.userAgent ?? `node:civic-proof-reddit-bot:0.1.0 (by /u/${username ?? 'unknown'})`,
 });
 const checker = createChecker({ core: await loadCore(), policy, resolvers: config.resolvers });

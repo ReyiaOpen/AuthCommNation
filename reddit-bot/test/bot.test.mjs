@@ -295,3 +295,13 @@ test('without moderator access the bot still checks new content', async () => {
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /moderator access/);
 });
+
+test('a ready-made access token is used as it is, and a network block is reported plainly', async () => {
+  const withToken = (accessToken) => createReddit({ accessToken, userAgent: 'test', apiBase: fake.url, tokenUrl: `${fake.url}/api/v1/access_token` });
+  assert.equal((await withToken('token-1').newPosts(['test'])).length, 1);
+  assert.equal(fake.tokenRequests, 0, 'no sign-in when a token is supplied');
+  await assert.rejects(withToken('expired').newPosts(['test']), /rejected the access token/);
+
+  fake.blocked = true;
+  await assert.rejects(withToken('token-1').newPosts(['test']), /Reddit blocked the request before looking at it.*another network/);
+});

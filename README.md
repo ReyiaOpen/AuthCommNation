@@ -126,7 +126,7 @@ scripts/test.sh --no-e2e   # without the browser test
 | `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 133 vectors |
 | `npm test` in `extension/` | The WebAssembly build agrees on the same vectors |
 | `e2e/demo.test.mjs` | 16 scenarios in Chromium with the real extension, issuer and resolver |
-| `npm test` in `reddit-bot/` | 30 tests of the Reddit bot, against a local stand-in for Reddit's API |
+| `npm test` in `reddit-bot/` | 31 tests of the Reddit bot, against a local stand-in for Reddit's API |
 
 The browser test needs Playwright (`npm install` in `e2e/`, then
 `npx playwright install chromium`).

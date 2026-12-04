@@ -39,15 +39,16 @@ function toItem({ kind, data }) {
  * @param {string} [options.username]     With `password`, for the password grant.
  * @param {string} [options.password]
  * @param {string} [options.refreshToken] Alternative to username and password.
+ * @param {string} [options.accessToken]  A token obtained elsewhere. The client then never signs in itself.
  * @param {string} options.userAgent      Reddit requires a descriptive, unique one.
  */
 export function createReddit({
-  clientId, clientSecret, username, password, refreshToken, userAgent,
+  clientId, clientSecret, username, password, refreshToken, accessToken, userAgent,
   apiBase = 'https://oauth.reddit.com', tokenUrl = 'https://www.reddit.com/api/v1/access_token',
   fetchImpl = fetch, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 }) {
-  let token = null;
-  let tokenExpires = 0;
+  let token = accessToken ?? null;
+  let tokenExpires = accessToken ? Infinity : 0;
   let waitUntil = 0;
 
   /** A network failure, said plainly. */
@@ -93,6 +94,7 @@ export function createReddit({
       if (response.headers.has('x-ratelimit-remaining') && Number(response.headers.get('x-ratelimit-remaining')) < 2 && reset > 0) {
         waitUntil = Date.now() + reset * 1000;
       }
+      if (response.status === 401 && accessToken) throw new RedditError('Reddit rejected the access token. It may have expired: get a new one.', 401);
       if (response.status === 401 && attempt === 0) {
         token = null;
         continue;
@@ -100,6 +102,10 @@ export function createReddit({
       if (response.status === 429 && attempt < 2) {
         waitUntil = Date.now() + (Number(response.headers.get('retry-after')) || reset || 60) * 1000;
         continue;
+      }
+      if (response.status === 403 && /text\/html/.test(response.headers.get('content-type') ?? '')) {
+        // Reddit's own "blocked due to a network policy" page, not an API answer.
+        throw new RedditError('Reddit blocked the request before looking at it. It does this to networks it does not accept (many cloud hosts), and to requests without a valid token or a descriptive User-Agent. Try from another network.', 403);
       }
       if (!response.ok) throw new RedditError(`${method} ${path} failed with status ${response.status}`, response.status);
       const data = await response.json();
