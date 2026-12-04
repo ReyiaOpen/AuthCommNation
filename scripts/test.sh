@@ -18,6 +18,10 @@ echo "== WebAssembly build against the vectors =="
 scripts/build-wasm.sh >/dev/null
 (cd extension && { [ -d node_modules ] || npm ci; } && npm run --silent typecheck && npm test --silent)
 
+echo "== Reddit bot, against a stand-in for Reddit's API =="
+cargo build
+(cd reddit-bot && npm test --silent)
+
 if [ "${1:-}" != "--no-e2e" ]; then
   echo "== Browser end-to-end =="
   cargo build

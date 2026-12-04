@@ -1,0 +1,14 @@
+{
+  "name": "civic-proof-reddit-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Moderator bot that checks Civic Proof markers in a subreddit's posts and comments (prototype)",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "civic-proof-reddit-bot": "bin/civic-proof-reddit-bot.mjs" },
+  "scripts": {
+    "start": "node bin/civic-proof-reddit-bot.mjs config.json",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { classify, decide, replyText, requiredNotice, withDefaults } from '../src/decide.mjs';
+
+const verified = { status: 'verified', reason: 'ok', integrity: true, claim_label: 'Danish civil registration verified', demo_issuer: true };
+const segment = (result, extra = {}) => ({ marker: '[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]', words: 9, result, displayDiffers: false, ...extra });
+const mismatch = { status: 'invalid', reason: 'content_mismatch', integrity: false, demo_issuer: false };
+const unreachable = { status: 'unavailable', reason: 'resolver_unreachable', integrity: false, demo_issuer: false };
+const notFound = { status: 'unavailable', reason: 'proof_not_found', integrity: false, demo_issuer: false };
+const settings = withDefaults({ subreddits: ['test'] });
+const run = (segments, options = {}) => decide({ check: { segments, unsignedWords: options.unsignedWords ?? 0 }, settings: options.settings ?? settings, required: options.required ?? false, previous: options.previous });
+
+test('results are sorted into what they mean for moderation', () => {
+  assert.equal(classify(segment(verified)), 'verified');
+  assert.equal(classify(segment(mismatch)), 'mismatch');
+  assert.equal(classify(segment({ status: 'invalid', reason: 'bad_proof' })), 'mismatch');
+  assert.equal(classify(segment({ status: 'expired', reason: 'credential_expired' })), 'lapsed');
+  assert.equal(classify(segment({ status: 'revoked', reason: 'key_revoked' })), 'lapsed');
+  assert.equal(classify(segment(unreachable)), 'retry');
+  assert.equal(classify(segment(notFound)), 'unavailable');
+  assert.equal(classify(segment({ status: 'unavailable', reason: 'unknown_issuer' })), 'unavailable');
+});
+
+test('a verified marker gets a reply and nothing else', () => {
+  const d = run([segment(verified)]);
+  assert.match(d.replyText, /\*\*Verified:\*\* Danish civil registration verified \(demo issuer\)\. The 9 words before the marker/);
+  assert.match(d.replyText, /does not show who posted the text, or that it is true/);
+  assert.match(d.replyText, /Demo credentials prove nothing about a real person/);
+  assert.deepEqual([d.report, d.remove, d.retry], [null, false, false]);
+});
+
+test('a marker that does not match is reported, not removed, and explained without blame', () => {
+  const d = run([segment(mismatch)]);
+  assert.match(d.replyText, /\*\*Does not match\.\*\*/);
+  assert.match(d.replyText, /cannot tell which, or by whom/);
+  assert.doesNotMatch(d.replyText, /fake|forg|fraud|lie|liar|scam/i);
+  assert.match(d.report, /does not match/);
+  assert.ok(d.report.length <= 100);
+  assert.equal(d.remove, false);
+  assert.equal(run([segment(mismatch)], { settings: withDefaults({ subreddits: ['t'], remove: { mismatch: true } }) }).remove, true);
+});
+
+test('text that matches as typed but not as displayed is explained as such', () => {
+  const d = run([segment(mismatch, { displayDiffers: true })]);
+  assert.match(d.replyText, /Does not match as displayed/);
+  assert.match(d.replyText, /Signing plain paragraphs/);
+});
+
+test('unavailable proofs lead to no public statement and no report', () => {
+  for (const result of [unreachable, notFound, { status: 'unavailable', reason: 'proof_withdrawn' }, { status: 'unavailable', reason: 'unknown_issuer' }]) {
+    const d = run([segment(result)]);
+    assert.deepEqual([d.replyText, d.report, d.remove], [null, null, false], result.reason);
+  }
+  assert.equal(run([segment(unreachable)]).retry, true);
+  assert.equal(run([segment(notFound)]).retry, false);
+});
+
+test('an existing reply is kept truthful when the outcome changes', () => {
+  const previous = { replyName: 't1_bot1', replyText: 'old' };
+  assert.match(run([segment({ status: 'unavailable', reason: 'proof_withdrawn' })], { previous }).replyText, /\*\*Withdrawn\.\*\*.*says nothing against the text/);
+  assert.match(run([segment(unreachable)], { previous }).replyText, /Could not be checked/);
+  // No markers left: nothing to say, so the old reply goes.
+  assert.equal(run([], { previous }).replyText, null);
+});
+
+test('several markers are listed in order, with the uncovered remainder', () => {
+  const text = replyText({ segments: [segment(verified, { words: 1 }), segment(mismatch)], unsignedWords: 4 }, settings);
+  assert.match(text, /2 markers checked/);
+  assert.match(text, /1\. \*\*Verified:\*\*.*The 1 word before the first marker/);
+  assert.match(text, /2\. \*\*Does not match\.\*\* The text before the second marker/);
+  assert.match(text, /The 4 words after the last marker are not covered by any proof/);
+});
+
+test('replies never repeat anything a user wrote', () => {
+  // Everything the bot knows about the text is a word count, so there is nothing
+  // of the user's to leak into a moderator-distinguished comment.
+  const hostile = { ...verified, claim_label: 'Danish civil registration verified' };
+  const text = replyText({ segments: [segment(hostile, { marker: '[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]' })], unsignedWords: 2 }, withDefaults({ subreddits: ['t'], infoUrl: 'https://example.org/how' }));
+  assert.doesNotMatch(text, /cp1:/);
+  assert.match(text, /\[How this works\]\(https:\/\/example\.org\/how\)$/);
+  assert.equal((text.match(/\]\(/g) ?? []).length, 1);
+});
+
+test('signed-only threads: what counts, what is set aside, and what waits', () => {
+  const require = { postFlair: 'Verified only' };
+  const strict = withDefaults({ subreddits: ['t'], require });
+  const at = (segments, unsignedWords = 0) => run(segments, { settings: strict, required: true, unsignedWords });
+
+  assert.deepEqual([at([segment(verified)]).remove, at([segment(verified)]).report], [false, null]);
+  for (const [name, d] of Object.entries({
+    unsigned: at([]),
+    'unsigned remainder': at([segment(verified)], 3),
+    mismatch: at([segment(mismatch)]),
+    'no proof': at([segment(notFound)]),
+    expired: at([segment({ status: 'expired', reason: 'credential_expired', integrity: true })]),
+  })) {
+    assert.equal(d.remove, true, name);
+    assert.equal(d.replyText, requiredNotice(strict), name);
+  }
+  // An outage is not the commenter's fault: leave the comment and look again later.
+  const waiting = at([segment(unreachable)]);
+  assert.deepEqual([waiting.remove, waiting.report, waiting.replyText, waiting.retry], [false, null, null, true]);
+
+  const lenient = withDefaults({ subreddits: ['t'], require: { ...require, action: 'report', reply: false } });
+  const reported = run([], { settings: lenient, required: true });
+  assert.deepEqual([reported.remove, reported.replyText], [false, null]);
+  assert.match(reported.report, /signed-only thread/);
+  assert.doesNotMatch(requiredNotice(strict), /fake|suspicious|untrusted/i);
+});
+
+test('the outcome signature changes when the outcome does', () => {
+  assert.equal(run([segment(verified)]).signature, run([segment(verified)]).signature);
+  assert.notEqual(run([segment(verified)]).signature, run([segment(mismatch)]).signature);
+  assert.notEqual(run([segment(verified)]).signature, run([segment(verified)], { unsignedWords: 1 }).signature);
+});

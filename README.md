@@ -41,6 +41,7 @@ reference implementation and a working demo.
 | `crates/civic-proof-demo` | Two fictional platforms to post on: a microblog and a forum |
 | `extension/` | Browser extension: wallet, signing and in-page verification |
 | `playground/` | A single page that runs the whole flow in the browser, with an in-page mock issuer |
+| [`reddit-bot/`](reddit-bot/) | Moderator bot that checks markers in a subreddit and replies with the result |
 | `e2e/` | End-to-end test in a real browser |
 
 ## How it works, in one paragraph
@@ -121,10 +122,11 @@ scripts/test.sh --no-e2e   # without the browser test
 
 | Suite | What it shows |
 |---|---|
-| `cargo test --workspace` | 49 tests: protocol behaviour, the published vectors, property tests, resolver rules |
+| `cargo test --workspace` | 50 tests: protocol behaviour, the published vectors, property tests, resolver rules |
 | `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 133 vectors |
 | `npm test` in `extension/` | The WebAssembly build agrees on the same vectors |
 | `e2e/demo.test.mjs` | 16 scenarios in Chromium with the real extension, issuer and resolver |
+| `npm test` in `reddit-bot/` | 30 tests of the Reddit bot, against a local stand-in for Reddit's API |
 
 The browser test needs Playwright (`npm install` in `e2e/`, then
 `npx playwright install chromium`).

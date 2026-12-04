@@ -1,0 +1,15 @@
+{
+  "subreddits": ["YourSubreddit"],
+  "policy": "../config/demo-trust-policy.json",
+  "stateFile": "state.json",
+  "pollSeconds": 30,
+  "reply": { "verified": true, "mismatch": true },
+  "report": { "mismatch": true },
+  "remove": { "mismatch": false },
+  "require": null,
+  "exempt": ["AutoModerator"],
+  "distinguish": true,
+  "backfill": false,
+  "infoUrl": null,
+  "dryRun": true
+}
