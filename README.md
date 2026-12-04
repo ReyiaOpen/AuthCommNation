@@ -39,6 +39,7 @@ reference implementation and a working demo.
 | `crates/civic-proof-resolver` | Stores sealed proofs so markers can stay short |
 | `crates/civic-proof-demo` | Two fictional platforms to post on: a microblog and a forum |
 | `extension/` | Browser extension: wallet, signing and in-page verification |
+| `playground/` | A single page that runs the whole flow in the browser, with an in-page mock issuer |
 | `e2e/` | End-to-end test in a real browser |
 
 ## How it works, in one paragraph
@@ -101,6 +102,14 @@ $ sed 's/public/private/' post.txt | civic-proof verify
 
 `civic-proof` is at `target/debug/civic-proof` after a build. Exit status is 0
 for verified, 1 for invalid, expired or revoked, 2 for unavailable or unsigned.
+
+## Playground
+
+`scripts/build-playground.sh` builds a self-contained page into `playground/dist/`
+that runs the whole flow in one browser tab: enrollment, signing, checking, and
+what each party ends up holding. The cryptography is the same core compiled to
+WebAssembly; the issuer and the proof store are simulated in the page. Serve the
+three files from any static web server.
 
 ## Tests
 

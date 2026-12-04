@@ -10,6 +10,11 @@ rust-version.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+# Adds an in-page mock issuer with a PUBLIC key, for the self-contained playground
+# page (see playground/). Never enable it in a build that real clients use.
+playground = []
+
 [dependencies]
 civic-proof-core.workspace = true
 serde.workspace = true
