@@ -104,7 +104,9 @@ fn altered_text_is_invalid() {
     ] {
         let v = verify_marked(altered, &auth.marker, ProofSource::Sealed(&auth.sealed), &policy, &ctx("2026-12-04"));
         assert_eq!((v.status, v.reason), (Status::Invalid, Reason::ContentMismatch), "{altered:?}");
-        assert!(!v.integrity);
+        // A failed check reports nothing about the genuine proof it was copied from.
+        assert!(!v.integrity && !v.demo_issuer);
+        assert!(v.claim.is_none() && v.issuer.is_none() && v.issuer_name.is_none() && v.signed_on.is_none());
     }
 }
 

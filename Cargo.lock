@@ -368,6 +368,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "civic-proof-demo"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "clap",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "civic-proof-issuer"
 version = "0.1.0"
 dependencies = [

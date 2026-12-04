@@ -6,6 +6,7 @@ members = [
     "crates/civic-proof-cli",
     "crates/civic-proof-issuer",
     "crates/civic-proof-resolver",
+    "crates/civic-proof-demo",
 ]
 
 [workspace.package]

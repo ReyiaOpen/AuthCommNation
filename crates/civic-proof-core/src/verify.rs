@@ -82,7 +82,7 @@ pub struct Verification {
     pub reason: Reason,
     /// True if the content matches the proof's digest and the proof is cryptographically valid.
     pub integrity: bool,
-    /// The attested claim, when the proof could be read and its issuer is trusted.
+    /// The attested claim. Like every attribute below, present only when `integrity` is true.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub claim: Option<String>,
     /// Badge label of the claim.
@@ -103,7 +103,8 @@ pub struct Verification {
     /// Issuer display name from the trust policy.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub issuer_name: Option<String>,
-    /// True if the issuer is a mock/test issuer. Clients must label the result as demo.
+    /// True if the proof covers this content and comes from a mock/test issuer.
+    /// Clients must label such results as demo.
     pub demo_issuer: bool,
     /// Signing date asserted by the signer (not a trusted timestamp).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -179,11 +180,6 @@ pub fn verify_proof(content: &str, proof: &ProofObject, policy: &TrustPolicy, ct
     };
 
     let mut v = Verification::bare(Status::Invalid, Reason::BadProof);
-    v.issuer = Some(issuer.id.clone());
-    v.issuer_name = Some(issuer.name.clone());
-    v.demo_issuer = issuer.demo;
-
-    // Nothing from the proof is reported as an attribute until it has been verified.
     if !issuer.claims.iter().any(|c| c == &proof.claim) || issuer.jurisdiction != claim.jurisdiction {
         v.reason = Reason::ClaimNotAccredited;
         return v;
@@ -194,17 +190,7 @@ pub fn verify_proof(content: &str, proof: &ProofObject, policy: &TrustPolicy, ct
     if !proof.verify_bbs(&pk) {
         return v;
     }
-
-    // The proof is genuine: its fields are now authenticated statements by a holder.
-    v.claim = Some(claim.id.to_owned());
-    v.claim_label = Some(claim.label.to_owned());
-    v.claim_meaning = Some(claim.meaning.to_owned());
-    v.claim_not_implied = Some(claim.not_implied.to_owned());
-    v.jurisdiction = Some(claim.jurisdiction.to_owned());
-    v.signed_on = Some(proof.signed_on);
-    v.valid_until = Some(proof.valid_until);
-    v.stored_on = ctx.stored_on;
-
+    // The proof is genuine, but it only says something about the content it covers.
     let digest = b64::encode(canon::digest(content));
     if !bool::from(digest.as_bytes().ct_eq(proof.digest.as_bytes())) {
         v.reason = Reason::ContentMismatch;
@@ -218,6 +204,21 @@ pub fn verify_proof(content: &str, proof: &ProofObject, policy: &TrustPolicy, ct
         v.reason = Reason::SignedOutsideValidity;
         return v;
     }
+
+    // Attributes are reported only now: for a genuine proof that covers this exact
+    // content. A failed check must not lend an issuer's name or a date to text that
+    // nobody signed.
+    v.issuer = Some(issuer.id.clone());
+    v.issuer_name = Some(issuer.name.clone());
+    v.demo_issuer = issuer.demo;
+    v.claim = Some(claim.id.to_owned());
+    v.claim_label = Some(claim.label.to_owned());
+    v.claim_meaning = Some(claim.meaning.to_owned());
+    v.claim_not_implied = Some(claim.not_implied.to_owned());
+    v.jurisdiction = Some(claim.jurisdiction.to_owned());
+    v.signed_on = Some(proof.signed_on);
+    v.valid_until = Some(proof.valid_until);
+    v.stored_on = ctx.stored_on;
     v.integrity = true;
 
     if key.status == KeyStatus::Revoked {

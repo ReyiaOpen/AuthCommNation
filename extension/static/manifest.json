@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Civic Proof (prototype)",
+  "short_name": "Civic Proof",
+  "version": "0.1.0",
+  "description": "Sign and verify individual messages with a privacy-preserving credential, without revealing who you are. Research prototype using demo credentials.",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Civic Proof" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": ["http://localhost:8787/*", "http://localhost:8788/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["http://localhost:8801/*", "http://localhost:8802/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [{ "resources": ["enroll.html"], "matches": ["http://localhost:8787/*"] }],
+  "commands": {
+    "sign-focused": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Sign the text in the focused field"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  }
+}
