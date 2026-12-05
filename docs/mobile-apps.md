@@ -156,7 +156,7 @@ Step 1 runs here and is tested. Steps 2 and 3 have not been run.
 | The core's interface for phones (`crates/civic-proof-mobile`) | Built. Tests enroll, sign, check and prepare a renewal through it, on a computer |
 | The vector method in the shared core | Built. Gives the same values as the JavaScript version |
 | Generated Kotlin sources | Compiled, and run against the core on a computer's JVM. Four tests. Never run on Android |
-| Generated Swift sources | Written by the same script. Not compiled, because no Swift compiler was available |
+| Generated Swift sources | Written by the same script. Not compiled yet |
 | The core compiled for iPhone or Android | Not done |
 | The iOS app and the Android app | Not built |
 | Sign-in with MitID from a phone | Not built. The same open question about MitID's terms applies ([MitID assessment](mitid-integration.md)) |

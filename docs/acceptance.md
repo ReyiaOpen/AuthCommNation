@@ -80,9 +80,8 @@ the records are anonymous in the legal sense.
 | Swift sources are generated with the same functions | The same script checks that they are written and name the functions |
 
 What this evidence does not show: no app exists. The Kotlin tests run on a
-computer, not on Android. The Swift sources have not been compiled at all,
-because no Swift compiler was available. The core has not been compiled for a
-phone. Nothing about storing the credential in a phone's secure hardware, the
+computer, not on Android. The Swift sources have not been compiled at all. The
+core has not been compiled for a phone. Nothing about storing the credential in a phone's secure hardware, the
 sign-in on a phone, the share button or a keyboard has been built or tried.
 
 ## What the evidence does not show
