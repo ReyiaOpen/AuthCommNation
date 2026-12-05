@@ -52,6 +52,24 @@ What this evidence does not show:
 * The issuer's ledger lives in memory. Restarting the demo issuer forgets every
   enrollment, and wallets then start a new pseudonym at their next sign-in.
 
+## Added since: similar comments and records for research
+
+| Property | Evidence |
+|---|---|
+| The same text gives the same vector and fingerprint everywhere | `analysis` test *the same text gives the same vector and fingerprint everywhere*, with pinned values |
+| Reworded copies are grouped, other subjects are not, in English and Danish | `analysis` tests *reworded copies are alike…* and *similar comments are grouped…* |
+| The people behind a group are counted, and a copied signed post counts once | `analysis` test *similar comments are grouped, and the signed people behind each group are counted* |
+| Grouping works as comments arrive, counts a comment once, and forgets after the window | `analysis` tests in `live.test.mjs` |
+| What is kept for grouping holds no text and no author | `analysis` test *what is remembered holds no text and no author*; Reddit bot test *what the bot keeps for this holds no text and no author* |
+| A research record holds no text, name, account, marker or tag, and relates nothing across days or databases | `analysis` tests in `research.test.mjs` |
+| The bot tells moderators about many similar comments, says nothing in public, and names nobody | Reddit bot tests in `similar.test.mjs` |
+
+What this evidence does not show: every comment in these tests is made up. The
+method has not been tried on real debate, where people write more variously
+than a test does. The built-in vector compares words, and a test states that it
+misses a true paraphrase. No database exists, and no one has assessed whether
+the records are anonymous in the legal sense.
+
 ## What the evidence does not show
 
 **Criterion 1.** The credential holder is a fictional person at a mock identity

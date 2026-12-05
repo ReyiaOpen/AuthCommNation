@@ -126,7 +126,28 @@ tag, so it also has two deliberate exceptions, P2 and P10.
 | E3 | "Verified" is read as "true", "Danish" or "a real person typed this" | Reduced | Labels are fixed by the claim registry, each with a statement of what it does not establish, shown in the details panel. The misunderstanding is still likely. |
 | E4 | People without a CPR number or eID are excluded | Out of scope for the protocol | Signing is voluntary and the protocol adds nothing to unsigned speech. Whether that holds in practice is a policy question. |
 
-## 7. Not done, and needed before any real deployment
+## 7. Analysis and research data
+
+Comparing comments for similarity, and collecting records of them for research,
+happens beside the protocol ([protocol, section 12](protocol.md),
+[database design](../docs/research-database.md)). It adds threats of its own.
+
+| # | Threat | Status | Control and remainder |
+|---|---|---|---|
+| R1 | A signer supplies a false vector to escape comparison | Addressed | The vector is not part of a proof. Whoever compares computes it from the text. |
+| R2 | One person's comments are linked across days by how they write | Open | The day tag stops linking by proof. It cannot stop linking by style, and the texts are public. The built-in vector follows subject matter, and the tools here offer no comparison of authors. A language model can do it, with or without this project. |
+| R3 | The text is recovered from a stored vector | Reduced | Tools and records keep vectors without text. A vector of a short text can confirm a guess at what it said. Vectors are to be treated like the comments they come from. |
+| R4 | A research record is matched to a public proof, or to another database | Addressed | Tags and markers enter a record only as keyed hashes under the database's secret. A test checks that two databases produce unrelated values. |
+| R5 | A lasting tag lets a database follow a person for months | Addressed | The tag is hashed together with the day, so a record relates nothing across days, whichever kind of tag it came from. |
+| R6 | A small group in a published total points to a known person | Open | Leaving out groups below a fixed size is part of the design and is not built. |
+| R7 | The database is used to find and watch dissent | Open | It holds no text, no identity and nothing past a day, which limits what can be done with it. Who operates it and who may query it is a political decision that no design settles. |
+| R8 | "Similar" is read as "coordinated", and honest people are treated as a campaign | Reduced | The bot's alert names a pattern and nobody, goes to moderators only, and removes nothing. Its wording is tested. People agree with each other, and a tool cannot tell agreement from organisation among real people. |
+| R9 | An attacker floods a community with unsigned comments to bury or fake a group | Reduced | Signed and unsigned comments are always counted apart, and people are counted only among signed ones. Any total that mixes them can be distorted. |
+| R10 | The moderator alert becomes a way to act against a view | Open | It is off by default and reports only. What moderators do with a report is theirs to decide. |
+| R11 | The platform that supplies records links them to accounts | Out of scope | A platform already knows which account posted what. The records add nothing to that, and the database receives no accounts. |
+| R12 | Records without names are still personal data | Open | Comments on politics reveal opinions, and European law protects those specially for as long as a record can be linked to a person. No assessment has been made. |
+
+## 8. Not done, and needed before any real deployment
 
 * An independent review of the protocol, the cryptographic profile and the code.
 * Integration with an authorized eID broker under its terms, replacing the mock.
@@ -136,6 +157,7 @@ tag, so it also has two deliberate exceptions, P2 and P10.
 * Independent evidence of time for receipts, such as a transparency log, and a plan for keeping old proofs sound as algorithms age.
 * A rule for naming contexts, so that a lasting identity belongs to one platform.
 * Durable, protected storage for the issuer's ledger, which this prototype keeps in memory.
+* For any shared research database: an independent operator, published access rules, a rule for leaving out small groups, and a data-protection assessment.
 * A data-protection impact assessment and a rights-impact assessment.
 * Accessibility review of the signing and verification interfaces.
 * Signed, reproducible extension releases.

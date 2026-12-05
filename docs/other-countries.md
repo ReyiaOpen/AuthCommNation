@@ -28,6 +28,7 @@ named, and none is legal advice.
 | The wording of the label a reader sees | The browser extension, the checker, the moderator bot |
 | The issuer, its oversight, and the law it works under | One pseudonym at a time, tags, receipts, checking after ten years |
 | How often people sign in, and how many pseudonyms a year | The rule that a proof never contains an identity |
+| Who runs a shared record of public debate, and under which law | The method for comparing comments, so that records from different countries can be compared |
 
 The national part is small in code and large in everything else. The same was
 found for Denmark: replacing the stand-in with MitID is days of programming and

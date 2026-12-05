@@ -20,6 +20,7 @@ repository. For what Civic Proof is and why, start with the
 | [`spec/emergency-integration.md`](../spec/emergency-integration.md) | The path from this demonstrator to emergency communications (Reyia) |
 | [`docs/acceptance.md`](acceptance.md) | The paper's prototype acceptance criteria and the evidence for each |
 | [`docs/society.md`](society.md) | What it could and could not do for public debate, and the risks it brings |
+| [`docs/research-database.md`](research-database.md) | A shared, anonymous record of public debate for government and researchers: the design and its limits |
 | [`docs/other-countries.md`](other-countries.md) | What another country would bring, what it could reuse, and where to hesitate |
 | [`docs/mitid-integration.md`](mitid-integration.md) | What connecting to MitID would take, what sign-ins cost, and why one sign-in a year is enough |
 | [`test-vectors/`](../test-vectors/) | Vectors and an independent Python reference implementation |
@@ -32,7 +33,7 @@ repository. For what Civic Proof is and why, start with the
 | `extension/` | Browser extension: wallet, signing and in-page verification |
 | `playground/` | A single page that runs the whole flow in the browser, with an in-page mock issuer |
 | [`reddit-bot/`](../reddit-bot/) | Moderator bot that checks markers in a subreddit and replies with the result |
-| [`analysis/`](../analysis/) | Groups similar comments and counts the signed people behind each group |
+| [`analysis/`](../analysis/) | Groups similar comments, counts the signed people behind each group, and makes anonymous records for research |
 | [`reddit-devvit/`](../reddit-devvit/) | The same bot as an app for Devvit, Reddit's own app platform |
 | `e2e/` | End-to-end test in a real browser |
 
@@ -174,8 +175,8 @@ scripts/test.sh --no-e2e   # without the browser test
 | `npm test` in `extension/` | The WebAssembly build agrees on the same vectors |
 | `e2e/demo.test.mjs` | 18 scenarios in Chromium with the real extension, issuer and resolver |
 | `e2e/playground.test.mjs` | 9 scenarios driving the playground page |
-| `npm test` in `reddit-bot/` | 43 tests of the Reddit bot, against a local stand-in for Reddit's API |
-| `npm test` in `analysis/` | 13 tests of the similar-comment analysis |
+| `npm test` in `reddit-bot/` | 48 tests of the Reddit bot, against a local stand-in for Reddit's API |
+| `npm test` in `analysis/` | 21 tests of the similar-comment analysis and the research records |
 | `npm test` in `reddit-devvit/` | 11 tests of the Devvit app, against stand-ins for Devvit's clients |
 
 The browser tests need Playwright (`npm install` in `e2e/`, then

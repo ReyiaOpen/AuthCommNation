@@ -84,6 +84,29 @@ where `vectors.jsonl` has one line per comment, `{ "id": "c1", "vector": [ … ]
 No model is included or recommended here. Which one to trust with people's
 comments, and where it runs, is a decision for whoever operates it.
 
+## As comments arrive
+
+The same grouping can run on the side, one comment at a time
+(`src/live.mjs`). Each new comment joins the group it most resembles or starts a
+new one, and the caller is told at once how many comments like it there are, how
+many are signed, and by how many people. A comment looked at twice counts once,
+an edited comment moves, and a group is forgotten when nothing has joined it
+within the window.
+
+It keeps a vector per group and, per comment, whether it was signed and under
+which tag. It keeps no text and no author. The Reddit bot uses it for an
+optional alert to moderators ([bot](../reddit-bot/README.md)).
+
+## Records for research
+
+`src/research.mjs` makes the records for a shared database that government and
+researchers could use without learning who anyone is: the day, the place,
+whether the comment was signed, the fingerprint and the vector. Tags and codes
+enter only as keyed hashes under a secret the database holds, the tag hashed
+together with the day, so that a record matches nothing outside the database and
+relates nothing across days. The design, its safeguards and where they could
+fail are in [docs/research-database.md](../docs/research-database.md).
+
 ## For another program to read
 
 ```console
@@ -148,4 +171,4 @@ the text by whoever wants to compare.
 npm test
 ```
 
-13 tests, with no dependencies beyond Node.js 22.
+21 tests, with no dependencies beyond Node.js 22.

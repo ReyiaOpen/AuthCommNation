@@ -231,6 +231,33 @@ million people.
 These figures come from public price lists found by search. They have not been
 confirmed with MitID. See [the MitID assessment](docs/mitid-integration.md).
 
+## What government and researchers could learn, without knowing who anyone is
+
+![A shared record of public debate that never holds who said what](docs/images/research-database.svg)
+
+As people post, each public comment can be turned into a small record on the
+side: the day, the community, whether it was signed, and a set of numbers that
+describe its wording. Nobody posting has to do anything.
+
+Collected in one place, such records answer questions nobody can answer today:
+
+* **How many people hold this view?** Not how many times it was posted.
+* **Is this wave many people, or a few accounts?**
+* **How much of the debate is signed,** and is that growing?
+
+An authority could use it for a public consultation. Researchers could measure
+influence campaigns without collecting personal data. The public could be shown
+the totals.
+
+People stay anonymous. A record holds no text, no name, no account and no time
+of day, and nothing in it follows a person for more than one day. Whether that
+meets the law's meaning of anonymous has not been assessed.
+
+Such a database is only worth having if it is run by a body independent of the
+platforms and of the government of the day. The record format and the tools that
+make it exist here. The database itself does not. More in
+[A shared record of public debate](docs/research-database.md).
+
 ## Other countries
 
 ![Each country brings its own login and its own fact. Everything else is shared](docs/images/other-countries.svg)
@@ -267,8 +294,8 @@ Only the Danish version exists, as a prototype. More in
 
 **Built and tested as a prototype:** the rules, a browser extension, a
 command-line tool, an issuer with a stand-in for MitID, a proof store, a
-moderator bot for Reddit, a tool that groups similar comments, and a page for
-trying it out.
+moderator bot for Reddit, a tool that groups similar comments and makes
+anonymous records of them, and a page for trying it out.
 
 **Open before any real use:**
 
@@ -326,6 +353,7 @@ away the fake crowd that makes a false claim look widely believed.
 | The idea, in full | [Concept paper](docs/concept-paper.md) |
 | What it could do for public debate, and the risks | [Public debate](docs/society.md) |
 | Building it for another country | [Other countries](docs/other-countries.md) |
+| A database for government and researchers | [A shared record of public debate](docs/research-database.md) |
 | What connecting to MitID would take | [MitID assessment](docs/mitid-integration.md) |
 | What can go wrong | [Threat model](spec/threat-model.md) |
 | The evidence behind each claim | [Acceptance evidence](docs/acceptance.md) |

@@ -243,6 +243,36 @@ Tallene stammer fra offentlige prislister, der er fundet ved søgning. De er ikk
 bekræftet hos MitID. Se [vurderingen af MitID](docs/mitid-integration.md) (på
 engelsk).
 
+## Hvad myndigheder og forskere kan lære, uden at vide hvem nogen er
+
+![Et fælles register over den offentlige debat, der aldrig rummer, hvem der sagde hvad](docs/images/research-database.da.svg)
+
+Mens folk skriver, kan hver offentlig kommentar blive til en lille post ved
+siden af: dagen, fællesskabet, om den var underskrevet, og en række tal, der
+beskriver ordlyden. De, der skriver, skal ikke gøre noget.
+
+Samlet ét sted kan sådanne poster besvare spørgsmål, som ingen kan besvare i
+dag:
+
+* **Hvor mange mennesker har dette synspunkt?** Ikke hvor mange gange det er
+  skrevet.
+* **Er denne bølge mange mennesker eller få konti?**
+* **Hvor meget af debatten er underskrevet,** og vokser den andel?
+
+En myndighed kunne bruge det til en offentlig høring. Forskere kunne måle
+påvirkningskampagner uden at indsamle personoplysninger. Offentligheden kunne
+få tallene at se.
+
+Folk forbliver anonyme. En post rummer ingen tekst, intet navn, ingen konto og
+intet tidspunkt på dagen, og intet i den følger en person i mere end én dag. Om
+det lever op til lovens forståelse af anonym, er ikke vurderet.
+
+En sådan database er kun værd at have, hvis den drives af en instans, der er
+uafhængig af platformene og af den siddende regering. Postformatet og
+værktøjerne, der laver det, findes her. Selve databasen gør ikke. Læs mere i
+[Et fælles register over den offentlige debat](docs/research-database.md) (på
+engelsk).
+
 ## Andre lande
 
 ![Hvert land kommer med sit eget login og sin egen oplysning. Alt andet er fælles](docs/images/other-countries.da.svg)
@@ -281,7 +311,7 @@ Kun den danske version findes, som prototype. Læs mere i
 **Bygget og afprøvet som prototype:** reglerne, en browserudvidelse, et
 kommandolinjeværktøj, en udsteder med en erstatning for MitID, et bevislager, en
 moderatorrobot til Reddit, et værktøj, der samler kommentarer, som ligner
-hinanden, og en side, hvor man kan prøve det.
+hinanden, og laver anonyme poster om dem, og en side, hvor man kan prøve det.
 
 **Åbent før enhver rigtig brug:**
 
@@ -343,6 +373,7 @@ De øvrige dokumenter er på engelsk.
 | Idéen i sin helhed | [Konceptpapir](docs/concept-paper.md) |
 | Hvad det kan gøre for den offentlige debat, og risiciene | [Den offentlige debat](docs/society.md) |
 | At bygge det til et andet land | [Andre lande](docs/other-countries.md) |
+| En database til myndigheder og forskere | [Et fælles register over debatten](docs/research-database.md) |
 | Hvad en kobling til MitID kræver | [Vurdering af MitID](docs/mitid-integration.md) |
 | Hvad der kan gå galt | [Trusselsmodel](spec/threat-model.md) |
 | Dokumentationen bag hver påstand | [Dokumentation for acceptkriterierne](docs/acceptance.md) |

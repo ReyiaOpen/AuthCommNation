@@ -22,6 +22,8 @@ any figure before quoting it. Sources are listed at the end.
   democracy in the western world.
 * It matters to the platforms too. A social network whose users stop believing
   that the others are real has little left to offer.
+* Records made on the side, as people post, could give government and
+  researchers a shared picture of public debate without knowing who anyone is.
 * It brings risks of its own. The largest is that speech without a signature
   starts to look suspect.
 
@@ -363,6 +365,33 @@ volume, never a warning label. An unsigned post is never shown as fake. And
 credentials have to exist for people outside the main register. Without the
 last one, a limit on unsigned posts is a limit on those people.
 
+## A shared record for government and researchers
+
+Today nobody can say how many people are behind a debate. A platform sees
+accounts. A ministry sees a pile of consultation responses. A researcher sees
+whatever a platform chooses to share.
+
+Signed messages change what can be counted, and the counting can happen on the
+side, as people post. Each public comment becomes a small record: the day, the
+community, whether it was signed, and a vector of its wording. Collected in one
+place, the records answer questions that are out of reach today:
+
+* how many different people hold a view, not how many times it was posted;
+* whether a wave of comments is many people or a few accounts;
+* how much of a debate is carried by people who sign, and whether that grows.
+
+A record holds no text, no name, no account and no time of day. The tag on a
+signed comment is scrambled with a secret and with the day, so that nothing in
+the database follows a person for more than one day or can be matched to
+anything outside it.
+
+That makes it useful to an authority running a consultation, to researchers
+measuring influence campaigns without collecting personal data, and to the
+public, who could be shown the totals. It also makes it dangerous in the wrong
+hands, which is why who runs it matters more than how it is built. The full
+design, its safeguards and where they could fail are in
+[A shared record of public debate](research-database.md).
+
 ## What it does not do
 
 * **It does not judge truth.** A registered person can be wrong, and can lie.
@@ -426,6 +455,11 @@ These matter as much as the benefits, and several cannot be designed away.
 * **"Registered here" used against outsiders.** A label that says "Danish civil
   registration" invites the reading "a real Dane". The label is worded to resist
   that. People may read it that way regardless.
+* **Counting becomes watching.** Tools that group similar comments, and a
+  database of records about them, can show how debate works. The same tools
+  could be turned on a view someone wants to suppress. The records hold no text
+  and no identity, and nothing past a day. Who runs them is not a technical
+  question.
 * **Platforms asking for more than they need.** A site can demand the lasting
   tag where a daily one would do, and so recognise a person for longer than its
   purpose requires.
