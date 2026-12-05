@@ -38,7 +38,7 @@ person, or how many people are really speaking.
 | **Altered quotes.** Words are changed and passed on. | Change one word and the check fails. | Pictures, sound and video. |
 | **Fake reviews.** Banned in the EU and the US, and still common. | A site can hold everyone to one review per product. | A real person can still write a dishonest review. |
 | **People leaving the debate.** Danish studies find that many hold back because of the tone, young people and women most. | Those who run a debate can limit how much one person posts, and a ban holds. | It makes nobody kinder. |
-| **Flooded consultations.** Public hearings and inboxes filled with messages from no one. | An authority can count people instead of messages, without collecting names. | It shows a CPR number, not citizenship or an address. |
+| **Flooded consultations.** Public hearings and inboxes filled with messages from no one. | An authority can count people instead of messages, without collecting names. | It shows only that the person has a CPR number. Never the number itself, and not citizenship or an address. |
 
 It never decides what is true. A registered person can be wrong, can lie, and
 can sign text that a machine wrote. What changes is that a real person stands

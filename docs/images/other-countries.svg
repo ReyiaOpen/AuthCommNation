@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 408" role="img" aria-labelledby="t d">
   <title id="t">Each country brings its own login and its own fact. Everything else is shared</title>
-  <desc id="d">Four examples of what is national: Denmark with MitID and the CPR number, Sweden with BankID and the personal number, an EU country with the EU identity wallet, and any country with a trusted eID and a register. All plug into a shared core: the code and how it is checked, the tools, and the privacy rules. Each checker keeps its own list of the countries it accepts. Only the Danish version exists, as a prototype.</desc>
+  <desc id="d">Four examples of what is national: Denmark with MitID and the fact of having a CPR number, Sweden with BankID and the fact of being registered, an EU country with the EU identity wallet, and any country with a trusted eID and a register. All plug into a shared core: the code and how it is checked, the tools, and the privacy rules. Each checker keeps its own list of the countries it accepts. Only the Danish version exists, as a prototype.</desc>
   <style>
     text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
     .name { font-size: 16px; font-weight: 700; }
@@ -19,14 +19,14 @@
   <rect class="card" x="24" y="24" width="170" height="112" rx="12"/>
   <text class="name" x="38" y="50">Denmark</text>
   <text class="line" x="38" y="74">Login: MitID</text>
-  <text class="line" x="38" y="93">Fact: CPR number</text>
+  <text class="line" x="38" y="93">Fact: has a CPR number</text>
   <rect x="38" y="104" width="142" height="22" rx="11" fill="#d9efe4"/>
   <text class="state" x="109" y="119" text-anchor="middle" style="fill:#0b6b47">prototype</text>
 
   <rect class="card" x="218" y="24" width="170" height="112" rx="12"/>
   <text class="name" x="232" y="50">Sweden</text>
   <text class="line" x="232" y="74">Login: BankID</text>
-  <text class="line" x="232" y="93">Fact: personal number</text>
+  <text class="line" x="232" y="93">Fact: is registered</text>
   <rect x="232" y="104" width="142" height="22" rx="11" fill="#eceff0"/>
   <text class="state" x="303" y="119" text-anchor="middle" style="fill:#55655f">not built</text>
 
