@@ -44,6 +44,13 @@ It never decides what is true. A registered person can be wrong, can lie, and
 can sign text that a machine wrote. What changes is that a real person stands
 behind the words, and that each person counts once.
 
+That still helps with truth. Much of what people have wrongly come to believe
+reached them through fake accounts. A false claim looks credible when a crowd
+appears to repeat it, and research on the 2016 US election found fake accounts
+doing exactly that work: pushing false stories in their first moments, until
+real people picked them up and passed them on. Without the fake crowd, a false
+claim has to stand on the word of the real people willing to sign it.
+
 It also carries risks. The largest is that messages without a signature begin to
 look suspect, and that people who cannot sign are pushed out. More in
 [What it could do for public debate](docs/society.md).
@@ -289,7 +296,8 @@ other countries, could be added in the same way.
 
 **Does "verified" mean the message is true?**
 
-No. It means a registered person stands behind exactly that text.
+No. It means a registered person stands behind exactly that text. It does take
+away the fake crowd that makes a false claim look widely believed.
 
 ## Read more
 
