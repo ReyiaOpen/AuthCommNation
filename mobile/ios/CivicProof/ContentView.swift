@@ -3,9 +3,9 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(WalletModel.self) private var model
-    @State private var tab = Tab.write
+    @State private var screen = Screen.write
 
-    enum Tab: Hashable {
+    enum Screen: Hashable {
         case write, check, wallet
     }
 
@@ -30,16 +30,16 @@ struct ContentView: View {
             if model.unreadable {
                 Unreadable()
             } else {
-                TabView(selection: $tab) {
-                    WriteView(openWallet: { tab = .wallet })
+                TabView(selection: $screen) {
+                    WriteView(openWallet: { screen = .wallet })
                         .tabItem { Label("Write", systemImage: "square.and.pencil") }
-                        .tag(Tab.write)
+                        .tag(Screen.write)
                     CheckView()
                         .tabItem { Label("Check", systemImage: "checkmark.seal") }
-                        .tag(Tab.check)
+                        .tag(Screen.check)
                     WalletView()
                         .tabItem { Label("Wallet", systemImage: "person.crop.circle.badge.checkmark") }
-                        .tag(Tab.wallet)
+                        .tag(Screen.wallet)
                 }
             }
         }

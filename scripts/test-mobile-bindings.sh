@@ -22,7 +22,8 @@ cargo build -q -p civic-proof-issuer -p civic-proof-resolver
 
 servers=()
 stop_servers() {
-  for pid in "${servers[@]}"; do kill "$pid" 2>/dev/null || true; done
+  # Written this way for the old bash on a Mac, which rejects an empty list.
+  for pid in ${servers[@]+"${servers[@]}"}; do kill "$pid" 2>/dev/null || true; done
   servers=()
 }
 trap stop_servers EXIT
