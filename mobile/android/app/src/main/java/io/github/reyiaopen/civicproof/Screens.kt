@@ -52,7 +52,7 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import uniffi.civic_proof_mobile.Checked
-import uniffi.civic_proof_mobile.Preview
+import uniffi.civic_proof_mobile.SignPreview
 import uniffi.civic_proof_mobile.WalletStatus
 
 private val Green = Color(0xFF0B6B47)
@@ -199,7 +199,7 @@ private fun NeedsCredential(status: WalletStatus?, model: WalletModel, busy: Boo
 
 /** Asks for approval of the exact text. Nothing is signed before this is confirmed. */
 @Composable
-private fun ApproveDialog(preview: Preview, onApprove: () -> Unit, onCancel: () -> Unit) {
+private fun ApproveDialog(preview: SignPreview, onApprove: () -> Unit, onCancel: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text("Sign exactly this text?") },
@@ -221,7 +221,7 @@ private fun ApproveDialog(preview: Preview, onApprove: () -> Unit, onCancel: () 
 private fun WriteScreen(state: UiState, model: WalletModel, draft: String, onDraft: (String) -> Unit, onWallet: () -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    var approving by remember { mutableStateOf<Preview?>(null) }
+    var approving by remember { mutableStateOf<SignPreview?>(null) }
 
     NeedsCredential(state.status, model, state.busy)
     OutlinedTextField(

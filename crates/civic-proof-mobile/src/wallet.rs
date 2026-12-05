@@ -86,7 +86,7 @@ pub struct WalletStatus {
 
 /// What a signature would cover, to show before asking for approval.
 #[derive(uniffi::Record, Debug, Clone, PartialEq, Eq)]
-pub struct Preview {
+pub struct SignPreview {
     /// The exact text that will be signed.
     pub canonical_text: String,
     /// Warnings about characters that could make the text look different from what is signed.
@@ -749,9 +749,9 @@ impl Wallet {
 
     /// The exact text a signature would cover, and warnings about it. The app shows
     /// this and asks for approval before it calls [`Wallet::sign`].
-    pub fn preview(&self, text: String) -> Preview {
+    pub fn preview(&self, text: String) -> SignPreview {
         let to_sign = unsigned_tail(&text);
-        Preview {
+        SignPreview {
             canonical_text: canon::canonicalize(to_sign),
             warnings: lint::lint_text(to_sign)
                 .into_iter()

@@ -1,0 +1,5 @@
+# Made by XcodeGen from project.yml.
+*.xcodeproj/
+CivicProof/Info.plist
+build/
+DerivedData/

@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import uniffi.civic_proof_mobile.Checked
-import uniffi.civic_proof_mobile.Preview
+import uniffi.civic_proof_mobile.SignPreview
 import uniffi.civic_proof_mobile.SecretStore
 import uniffi.civic_proof_mobile.SignedEntry
 import uniffi.civic_proof_mobile.SignedMessage
@@ -82,7 +82,7 @@ class WalletModel(
     suspend fun enrollDemo() = run { it.enrollDemo(today()) }
 
     /** The exact text a signature would cover. The screen shows it before asking for approval. */
-    fun preview(text: String): Preview? = wallet?.preview(text)
+    fun preview(text: String): SignPreview? = wallet?.preview(text)
 
     suspend fun sign(text: String) = run { opened ->
         _state.update { it.copy(signed = null) }

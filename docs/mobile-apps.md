@@ -1,111 +1,120 @@
 # Phone apps: signing and vectors on the device
 
-**Plan, December 2026.** What exists is the shared core's interface for phones,
-and the Swift and Kotlin sources generated from it. The Kotlin sources have been
-compiled and run against the core on a computer. The Swift sources have not been
-compiled. The apps themselves do not exist, and nothing here has been compiled
-for a phone or run on one: that needs a Mac with Xcode for iOS and the Android
-SDK for Android, and neither was available where this was written.
+**State, December 2026.** There is an Android app and an iPhone app. Both are
+screens on top of one shared wallet, which is tested. The Android app has been
+built into an installable file. Neither app has been run on a phone or an
+emulator, and nobody has reviewed them. They are part of a research prototype,
+and nothing in them is connected to MitID.
 
 ## In short
 
-* An iOS app and an Android app, for people who do not use the browser
+* An app for Android and one for iPhone, for people who do not use the browser
   extension. Both **sign messages and compute comment vectors on the phone
   itself**. The text does not have to leave the device for either.
-* **One shared core does the cryptography for both.** The apps are thin: Swift
-  on iOS, Kotlin on Android, each calling the same core that the browser
-  extension already uses.
-* The apps work with any other app, without that app's help, through the share
-  button, a keyboard, or their own writing screen.
+* **One shared wallet does the work for both.** Getting a credential, renewing
+  it, signing, storing the proof and checking a message are written once, in
+  the same core the browser extension uses. The apps add screens and safe
+  storage, in Kotlin on Android and in Swift on iPhone.
+* The apps work with any other app, without that app's help.
+* **They can be tried without any server.** A built-in demo hands out demo
+  credentials inside the app. What it signs can then be checked on that phone
+  only.
 
-## Why one shared core
+## What the apps do
 
-The signing is cryptography that nobody has reviewed yet. Writing it a second
-and third time, in Swift and in Kotlin, would mean three unreviewed versions
-that have to agree bit for bit. So it is written once, in Rust, and compiled
-for each platform:
+| | Android | iPhone |
+|---|---|---|
+| Write a message, see the exact text, approve, get it back with its code | Yes | Yes |
+| Copy or share the signed message into any app | Yes | Yes |
+| Check a pasted message | Yes | Yes |
+| Check a post shared from another app | Yes | Not yet |
+| "Sign with Civic Proof" in the menu on selected text in other apps | Yes | Not possible in the same way. See below |
+| See the credential, the signed messages, and withdraw a proof | Yes | Yes |
+| Built-in demo, with no server | Yes | Yes |
+| Connect to an issuer and a proof store, and sign in there | Yes | Yes |
+| Show the vector the phone made for the text | Yes | Yes |
+| Keep the wallet encrypted on this device only, out of backups | Android Keystore | Keychain |
+| Ask for a fingerprint or face before each signature | Not yet | Not yet |
+| Renew the credential while the app is closed | Not yet. It renews when the app is opened | Not yet. The same |
+| A keyboard with a Sign button | Not built | Not built |
+| Contribute a record to a research database | Not built | Not built |
+
+## Why one shared wallet
+
+The signing is cryptography that nobody has reviewed yet. Writing it and the
+rules around it a second and third time, in Kotlin and in Swift, would mean
+three unreviewed versions that have to agree bit for bit. So it is written once,
+in Rust, and compiled for each platform:
 
 | Where | How the core gets there |
 |---|---|
 | Browser extension | Compiled to WebAssembly |
 | Command-line tool, issuer, proof store | Used directly |
-| iOS app | Compiled to a static library, called from generated Swift |
-| Android app | Compiled to a shared library, called from generated Kotlin |
+| Android app | Compiled to a library for each kind of phone processor, called from generated Kotlin |
+| iPhone app | Compiled to a framework, called from generated Swift |
 
-The vector method lives in the same core, so a phone, a browser and a server
-get the same numbers from the same text. Tests pin the same values in the Rust
-version, in the JavaScript version, and in Kotlin through the generated
-bindings.
+The Kotlin and Swift that call the core are written by a tool
+([UniFFI](https://mozilla.github.io/uniffi-rs/)), not by hand. The vector method
+lives in the same core, so a phone, a browser and a server get the same numbers
+from the same text.
 
-If a team would rather write more of the Android app in Swift as well, the
-shared core does not stand in the way. The Android features this app needs,
-such as the keyboard service and the system key store, are reached through
-Kotlin or Java either way.
+What is written by hand in each app is small: the screens, the storage of the
+wallet, and a thin model between them. On Android the app's own code is Kotlin.
 
-## What happens on the phone
+## Two ways a wallet works
 
-| Step | How |
-|---|---|
-| Sign in with MitID, once a year | In the system's sign-in sheet, handing over to the MitID app. The app never sees the MitID password |
-| Keep the credential | Encrypted under a key held by the phone's secure hardware, on this device only, left out of backups |
-| Renew each month | A background task in the last week of the month. No sign-in |
-| Sign a message | The core makes the proof on the phone. The app shows the exact text first and asks for Face ID or a fingerprint |
-| Store the sealed proof | One upload to the proof store. This is the only network call at signing |
-| Check a message | Share any post to the app, or paste it. The app fetches the proof and checks it on the phone |
-| Make the vector | Computed on the phone from the same text. It stays there unless the person chooses to contribute it |
+**The built-in demo** is what a new installation starts in. A stand-in issuer
+inside the app hands out demo credentials, and the sealed proofs stay on the
+phone. Nothing leaves the device. The stand-in issuer's key is published in the
+source code, so anyone can make its credentials: every result is marked DEMO,
+and nobody else's software accepts them.
+
+**Connected** to an issuer and a proof store somewhere, the wallet talks to them
+exactly as the browser extension and the command-line tool do. What it signs can
+then be checked by anyone, with any of the clients. A person signs in on the
+issuer's page in the phone's browser and is sent back to the app.
+
+Today a connected wallet trusts the demo issuer and proof store of this project,
+whose keys are also public. A real deployment would ship the app with the real
+issuer's keys.
 
 ## Getting the code into another app
 
-Three ways, in the order they should be built:
-
 1. **The app's own writing screen.** Write, sign, copy or share the signed text
-   into any app. It always works, because it depends on nothing else.
-2. **The share button.** Select text in any app, share it to Civic Proof,
-   approve, and the signed text comes back on the clipboard. The same route
-   checks a post someone else wrote.
-3. **A keyboard with a Sign button.** The most convenient, and the most
-   limited. On iOS a keyboard cannot reliably read the whole draft, needs the
+   into any app. It always works, because it depends on nothing else. Built on
+   both.
+2. **The menu on selected text (Android).** Select text in any app, choose
+   "Sign with Civic Proof", approve, and the selection is replaced by the signed
+   text. Where the other app does not allow that, the signed text is copied.
+   "Check with Civic Proof" is in the same menu. Built.
+3. **The share button.** Share a post from another app to Civic Proof to check
+   it. Built on Android. On iPhone this needs a share extension, which is not
+   written yet.
+4. **A keyboard with a Sign button.** The most convenient, and the most
+   limited. On iPhone a keyboard cannot reliably read the whole draft, needs the
    person to grant it network access, and is switched off by the system in
    password fields and by some apps. It should come last, and never be the only
-   way.
+   way. Not built.
 
 None of these needs anything from the app the text ends up in.
 
-## What the core offers an app
-
-The Swift names are shown. Kotlin has the same functions.
-
-| Function | What it does |
-|---|---|
-| `canonicalize(text:)` | The exact text a signature will cover, to show before approval |
-| `lintText(text:)` | Warnings about invisible or misleading characters |
-| `beginEnrollment()`, `finishEnrollment(…)` | The two steps around the issuer's answer when getting a credential |
-| `beginMonthlyRenewal(…)`, `renewalProof(…)` | The same for the monthly renewal, keeping the pseudonym |
-| `sign(text:…context:lasting:)` | Signs on the device. Returns the code and the sealed proof to upload |
-| `signedSegments(text:)` | Finds the codes in a text and what each covers |
-| `verify(…)`, `receiptDay(…)` | Checks a text against its proof, including years later |
-| `commentVector(text:)`, `commentFingerprint(text:)` | The vector and fingerprint of a comment, made on the device |
-| `vectorSimilarity(a:b:)` | How alike two vectors are |
-
-No function touches the network. Talking to the issuer and the proof store is
-the app's part, as it is the browser extension's.
-
 ## Vectors on the device
 
-Computing the vector on the phone means a person can contribute a record to a
+Computing the vector on the phone means a person could contribute a record to a
 [shared research database](research-database.md) without their text passing
-through anyone else.
+through anyone else. Today the apps only compute the vector and show that they
+did. They send it nowhere.
 
 Two rules come first ([protocol, section 12](../spec/protocol.md)):
 
 * **Only what the person signs.** The app computes a vector for a message its
-  owner chose to sign and post, and for nothing else. Not drafts, not private
-  messages, not what is typed on a keyboard. An app that examined everything a
-  person writes would be a scanner, whatever it was built for.
+  owner chose to sign and post, and for nothing else. Not private messages, and
+  not what is typed on a keyboard. An app that examined everything a person
+  writes would be a scanner, whatever it was built for.
 * **Nothing leaves without a choice.** The vector stays on the phone unless the
   person has switched contribution on, and it never goes to the proof store.
 
-Three things limit what it is worth:
+Three things limit what contributing would be worth:
 
 * **Only people who sign have the app.** Unsigned accounts, where floods come
   from, are not covered. That side still needs a platform, a bot or an outside
@@ -119,54 +128,73 @@ Three things limit what it is worth:
   network address at about the time of posting. Contributing has to be a
   choice, off by default, and sent with a delay and through a relay.
 
-## What phone hardware can and cannot protect
+## What a phone protects, and what it does not
 
-The credential is a secret of a kind that phone secure hardware cannot hold
-directly, because that hardware supports only a few standard key types. So the
-credential is encrypted under a hardware-held key, and unlocked with Face ID or
-a fingerprint for each signature. That is much better than the browser
-extension's storage, and it is still weaker than a key that never leaves the
-hardware: malware running as the app while it is unlocked could copy the
-credential. A copied credential stops working at the end of its month
-([threat model, A1](../spec/threat-model.md)).
+* **The wallet is encrypted on the device.** On Android under a key that the
+  Keystore holds and does not hand out. On iPhone in the Keychain, readable only
+  while the phone is unlocked. It is left out of backups, so a new phone means a
+  new sign-in.
+* **Any code running as the app can use it.** Neither app asks for a
+  fingerprint, a face or the passcode before signing yet. The approval screen is
+  the only step between a tap and a signature.
+* **A copied credential stops working at the end of its month**
+  ([threat model, A1](../spec/threat-model.md)).
+* **The return from a sign-in can be claimed by another app.** A phone lets any
+  app register the address the issuer sends the person back to. The code that
+  comes back is useless without a secret that only the wallet that started the
+  sign-in holds.
+* **A connected wallet's secure connections do not use the phone's own list of
+  trusted authorities.** The core carries its own list. A company or school
+  that inspects traffic on its phones would break the connection, not read it.
+* **The list of signed messages is kept in the wallet,** with the first words of
+  each. Someone who opens the unlocked app can read it.
 
-## Building it
+## Building the apps
 
-Step 1 runs here and is tested. Steps 2 and 3 have not been run.
+| Step | Command | Needs |
+|---|---|---|
+| Write the Kotlin and Swift that call the core | `scripts/build-mobile-bindings.sh` | Rust |
+| Test the wallet from Kotlin and Swift, against a real issuer and proof store | `scripts/test-mobile-bindings.sh` | Gradle, and a Swift toolchain for the Swift part |
+| Build the Android app | `scripts/build-android.sh` | The Android SDK and NDK, Rust's Android targets, `cargo-ndk` |
+| Build the iPhone app for the simulator | `scripts/build-ios.sh` | A Mac with Xcode, Rust's iPhone targets, XcodeGen |
 
-1. `scripts/build-mobile-bindings.sh` writes the Swift and Kotlin sources into
-   `mobile/generated/`. It runs on any machine with Rust.
-   `scripts/test-mobile-bindings.sh` then compiles the Kotlin sources and runs
-   four tests through them on the computer's JVM (`mobile/kotlin`, needs
-   Gradle): a credential is fetched from a stand-in issuer, a message is signed
-   and checked, a mistake arrives as an exception, and the vector has the pinned
-   values.
-2. **iOS**, on a Mac: add the Rust targets for iPhone and the simulator, build
-   `civic-proof-mobile` for each, bundle the results as one framework, and add
-   it to the app with the generated Swift file.
-3. **Android**: with the Android NDK, build `civic-proof-mobile` for the phone
-   architectures into the app's native-library folder, and add the generated
-   Kotlin file. The generated code calls the core through the JNA library,
-   which the app adds in its Android packaging.
+The Android app comes out as
+`mobile/android/app/build/outputs/apk/debug/app-debug.apk`, which can be
+installed on a phone that allows it. The iPhone script writes an Xcode project,
+`mobile/ios/CivicProof.xcodeproj`, to open and run on a phone.
 
-## What exists and what does not
+Two GitHub workflows do the same on GitHub's machines. **Phone apps** runs the
+tests and builds both apps whenever their code changes, and needs no secret.
+**iPhone app to TestFlight** signs the iPhone app and uploads it. It is started
+by hand, needs an Apple developer account's keys as repository secrets, and has
+never been run.
+
+## What has been checked, and how
 
 | | State |
 |---|---|
-| The core's interface for phones (`crates/civic-proof-mobile`) | Built. Tests enroll, sign, check and prepare a renewal through it, on a computer |
-| The vector method in the shared core | Built. Gives the same values as the JavaScript version |
-| Generated Kotlin sources | Compiled, and run against the core on a computer's JVM. Four tests. Never run on Android |
-| Generated Swift sources | Written by the same script. Not compiled yet |
-| The core compiled for iPhone or Android | Not done |
-| The iOS app and the Android app | Not built |
-| Sign-in with MitID from a phone | Not built. The same open question about MitID's terms applies ([MitID assessment](mitid-integration.md)) |
-| Keyboards | Not built |
-| Contributing a record from the phone | Not built |
+| The shared wallet | Tested in Rust: the built-in demo, a month change, a restart, withdrawal, and a run against the real issuer and proof store in which the command-line tool checks the phone's message and the phone checks the tool's |
+| The same wallet from Kotlin | Tested on a computer's JVM, with the storage written in Kotlin |
+| The same wallet from Swift | Tested on Linux, with the storage written in Swift |
+| The Android app's model | Tested on a computer. This is the app without its screens |
+| The iPhone app's model | Tested on Linux. The same |
+| The shared core compiled for Android phones | Done, for three kinds of processor |
+| The Android app | Built into an installable file, and checked by Android's lint. **Never started** |
+| The shared core compiled for iPhone | Not done here. It needs a Mac |
+| The iPhone app's screens and Keychain storage | Written. **Never compiled**, because that needs a Mac |
+| Either app on a phone or an emulator | Not done |
+| The sign-in from a phone, in a real browser | Not done. The same steps are tested without a browser |
+| The TestFlight workflow | Never run |
 
-## Order of work
+## Not built
 
-1. iOS app: wallet, writing screen, share button, checking.
-2. The same on Android.
-3. Monthly renewal in the background, on both.
-4. Keyboards.
-5. Opt-in contribution of records.
+* A fingerprint, face or passcode check before signing.
+* Renewal while the app is closed.
+* A share extension on iPhone, so that a post can be shared to the app.
+* Messages bound to one platform, and lasting tags, in the screens. The wallet
+  underneath supports both.
+* Keyboards.
+* Contributing a record to a research database.
+* Languages other than English.
+* Anything about MitID. The open question about its terms is the same as for
+  the browser extension ([MitID assessment](mitid-integration.md)).

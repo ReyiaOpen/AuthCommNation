@@ -29,8 +29,15 @@ echo "== Similar-comment analysis =="
 echo "== Devvit app: type-check against the SDK, build, tests with stand-ins =="
 (cd reddit-devvit && { [ -d node_modules ] || npm ci; } && npm run --silent build && npm run --silent typecheck && npm test --silent)
 
-echo "== Bindings for phone apps: written for Swift and Kotlin, Kotlin run on the JVM =="
+echo "== Phone apps: the shared wallet driven from Kotlin and Swift =="
 scripts/test-mobile-bindings.sh
+
+echo "== Phone apps: the Android app =="
+if [ -n "${ANDROID_HOME:-}" ] && command -v cargo-ndk >/dev/null; then
+  scripts/build-android.sh
+else
+  echo "NOT built: this needs the Android SDK (ANDROID_HOME) and cargo-ndk. The iPhone app needs a Mac: scripts/build-ios.sh"
+fi
 
 if [ "${1:-}" != "--no-e2e" ]; then
   echo "== Browser end-to-end =="

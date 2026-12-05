@@ -68,7 +68,7 @@ fi
 
 if command -v swift >/dev/null; then
   start_servers
-  (cd mobile/swift && LD_LIBRARY_PATH="$CIVIC_PROOF_LIB_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" DYLD_LIBRARY_PATH="$CIVIC_PROOF_LIB_DIR" swift test 2>&1 | grep -E "Executed [0-9]+ tests|error:" | tail -n 1)
+  (cd mobile/swift && swift test 2>&1 | grep -E "Executed [0-9]+ tests|error:" | tail -n 1)
   echo "Swift: bindings compiled and run against the core, the issuer and the proof store"
 else
   echo "Swift: bindings written, NOT compiled or run (no swift on the PATH)" >&2

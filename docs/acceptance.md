@@ -70,19 +70,28 @@ than a test does. The built-in vector compares words, and a test states that it
 misses a true paraphrase. No database exists, and no one has assessed whether
 the records are anonymous in the legal sense.
 
-## Added since: the shared core for phone apps
+## Added since: the phone apps
 
 | Property | Evidence |
 |---|---|
 | The vector method in the shared core gives the same values as the JavaScript one | Core tests in `similar.rs`, with the same pinned values as the `analysis` tests |
-| An app can enroll, sign, check and prepare a renewal through the phone interface alone | `civic-proof-mobile` test `a_phone_can_enroll_sign_and_check_through_this_interface_alone` |
-| The generated Kotlin really calls the core: a message is signed and checked, a mistake arrives as an exception, and the vector has the pinned values | Four Kotlin tests in `mobile/kotlin`, run on a computer's JVM by `scripts/test-mobile-bindings.sh` |
-| Swift sources are generated with the same functions | The same script checks that they are written and name the functions |
+| A wallet works with nothing but the phone: a demo credential, a signature, a check, and a refusal of an altered text | Wallet test `the_built_in_demo_signs_and_checks_with_nothing_but_the_phone` |
+| It survives a restart, renews by itself in a new month, and what it signed last month still verifies | Wallet test `a_demo_wallet_survives_a_restart_and_renews_by_itself` |
+| A damaged wallet is never silently replaced by an empty one | Wallet test `withdrawing_starting_over_and_a_damaged_wallet`; the same in the tests of both apps' models |
+| A connected wallet signs in through the issuer's page and back to the app's address, stores its proof, and is checked by the command-line client, and the other way round | Wallet test `a_connected_wallet_works_with_the_real_issuer_proof_store_and_other_clients`, against the running issuer and proof store |
+| A code never exists without its stored proof | The same test: with the proof store gone, signing fails and nothing is recorded |
+| The issuer sends a phone back only to the app's own address | Issuer test `redirect_uri_allowlist` |
+| The same wallet works when driven from Kotlin and from Swift, with the storage written in that language | 6 Kotlin tests in `mobile/kotlin` and 6 Swift tests in `mobile/swift`, run by `scripts/test-mobile-bindings.sh` against a running issuer and proof store |
+| Each app's model, which is the app without its screens, signs, checks, reopens and recovers | 4 tests in `mobile/android`, 4 in `mobile/swift` (`CivicProofKitTests`) |
+| The Android app builds, with the core for three kinds of phone processor inside | `scripts/build-android.sh`: lint without findings and an installable file |
 
-What this evidence does not show: no app exists. The Kotlin tests run on a
-computer, not on Android. The Swift sources have not been compiled at all. The
-core has not been compiled for a phone. Nothing about storing the credential in a phone's secure hardware, the
-sign-in on a phone, the share button or a keyboard has been built or tried.
+What this evidence does not show: **neither app has been started**, on a phone
+or on an emulator. The tests of the apps' models run on a computer, and no test
+touches a screen. The iPhone app's screens and its Keychain storage have never
+been compiled, because that needs a Mac. The Android Keystore storage has been
+compiled and never run. The sign-in has been tested without a browser. Nothing
+asks for a fingerprint or a face before signing. The TestFlight workflow has
+never been run.
 
 ## What the evidence does not show
 

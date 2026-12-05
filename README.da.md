@@ -130,7 +130,7 @@ Der er fire måder at bruge det på:
 |---|---|---|
 | **Browserudvidelse** | Giver hjemmesidens tekstfelter en knap til at underskrive og viser en markering ved underskrevne indlæg. Du slår den selv til på de hjemmesider, du vælger. | Bygget. Afprøvet på to demonstrationssider, endnu ikke på rigtige |
 | **Kopiér og tjek** | Kopiér et hvilket som helst indlæg med dets kode ind i kontrollen. Det virker for alle apps, fordi det kun kræver teksten. | Bygget |
-| **Mobilapp** | En app til iPhone og Android, der underskriver og kontrollerer på selve telefonen. Den når andre apps gennem del-knappen og senere gennem et tastatur med en knap til at underskrive. | Ikke bygget endnu. Den del, som begge apps skal dele, er bygget ([plan](docs/mobile-apps.md), på engelsk) |
+| **Mobilapp** | En app til Android og en til iPhone, der underskriver og kontrollerer på selve telefonen. På Android findes "Sign with Civic Proof" også i menuen på markeret tekst i andre apps. | Android: bygget, aldrig kørt på en telefon. iPhone: skrevet, endnu ikke bygget ([detaljer](docs/mobile-apps.md), på engelsk) |
 | **Moderatorrobot** | Kontrollerer indlæggene i et fællesskab og fortæller, hvad den fandt, så læserne ikke skal installere noget. | Bygget til Reddit. Har aldrig kørt på Reddit |
 
 En platform kan også vælge at bygge kontrollen ind. Det gør det nemmere. Det er
@@ -331,9 +331,10 @@ hinanden, og laver anonyme poster om dem, og en side, hvor man kan prøve det.
   bekræfter den endnu.
 * **Rigtige hjemmesider.** Det er afprøvet på to demonstrationssider, ikke på
   eksisterende tjenester. Reddit-robotten har aldrig kørt på Reddit.
-* **Telefoner.** Der er endnu ingen apps til telefoner. Den del, som en app til
-  iPhone og en app til Android skal dele, er bygget, og den er kun kørt på en
-  computer.
+* **Telefoner.** Der er en app til Android og en til iPhone. Begge bygger på
+  den samme fælles kerne, som er afprøvet. Ingen af dem er kørt på en telefon
+  endnu, og ingen af dem beder om fingeraftryk eller ansigt, før de
+  underskriver.
 * **Kun tekst.** Billeder, video og links er ikke omfattet.
 
 Den fulde liste står i [trusselsmodellen](spec/threat-model.md) (på engelsk).

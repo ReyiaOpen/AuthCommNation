@@ -123,7 +123,7 @@ There are four ways to use it:
 |---|---|---|
 | **Browser extension** | Adds a Sign button to the text fields of a website, and shows a badge beside signed posts. You switch it on for the websites you choose. | Built. Tested on two demo websites, not yet on real ones |
 | **Copy and check** | Copy any post, with its code, into the checker. This works for every app, because it needs only the text. | Built |
-| **Phone app** | An app for iPhone and Android that signs and checks on the phone itself. It reaches other apps through the share button, and later through a keyboard with a Sign button. | Not built yet. The part both apps will share is built ([plan](docs/mobile-apps.md)) |
+| **Phone app** | An app for Android and one for iPhone that sign and check on the phone itself. On Android, "Sign with Civic Proof" also appears in the menu on selected text in other apps. | Android: built, never run on a phone. iPhone: written, not built yet ([details](docs/mobile-apps.md)) |
 | **Moderator bot** | Checks the posts in a community and says what it found, so readers do not have to install anything. | Built for Reddit. Never run on Reddit |
 
 A platform can also choose to build the check in. That makes it more
@@ -315,8 +315,9 @@ anonymous records of them, and a page for trying it out.
   independent confirms it yet.
 * **Real websites.** It has been tested on two demo websites, not on existing
   services. The Reddit bot has never run on Reddit.
-* **Phones.** There are no phone apps yet. The part that an iPhone app and an
-  Android app will share is built, and has only been run on a computer.
+* **Phones.** There is an Android app and an iPhone app, on top of one shared
+  wallet that is tested. Neither has been run on a phone yet, and neither asks
+  for a fingerprint or a face before signing.
 * **Text only.** Pictures, video and links are not covered.
 
 The full list is in the [threat model](spec/threat-model.md).

@@ -15,12 +15,12 @@ case "$(uname -s)" in
   *) lib=target/debug/libcivic_proof_mobile.so ;;
 esac
 
+# The generator reads crates/civic-proof-mobile/uniffi.toml by itself.
 rm -rf mobile/generated
 mkdir -p mobile/generated/swift mobile/generated/kotlin
 for language in swift kotlin; do
   cargo run -q -p civic-proof-mobile --features bindgen --bin uniffi-bindgen -- \
-    generate --library "$lib" --config crates/civic-proof-mobile/uniffi.toml --language "$language" --no-format \
-    --out-dir "mobile/generated/$language"
+    generate --library "$lib" --language "$language" --no-format --out-dir "mobile/generated/$language"
 done
 
 # The Swift package (mobile/swift) is built from these sources. Its own folder has

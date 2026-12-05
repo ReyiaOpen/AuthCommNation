@@ -21,14 +21,17 @@ repository. For what Civic Proof is and why, start with the
 | [`docs/acceptance.md`](acceptance.md) | The paper's prototype acceptance criteria and the evidence for each |
 | [`docs/society.md`](society.md) | What it could and could not do for public debate, and the risks it brings |
 | [`docs/research-database.md`](research-database.md) | A shared, anonymous record of public debate for government and researchers: the design and its limits |
-| [`docs/mobile-apps.md`](mobile-apps.md) | The plan for iPhone and Android apps that sign and make vectors on the device, and what exists of it |
+| [`docs/mobile-apps.md`](mobile-apps.md) | The Android and iPhone apps: what they do, how they are built, and what has and has not been checked |
 | [`docs/other-countries.md`](other-countries.md) | What another country would bring, what it could reuse, and where to hesitate |
 | [`docs/mitid-integration.md`](mitid-integration.md) | What connecting to MitID would take, what sign-ins cost, and why one sign-in a year is enough |
 | [`test-vectors/`](../test-vectors/) | Vectors and an independent Python reference implementation |
 | `crates/civic-proof-core` | The protocol in Rust; no network I/O |
 | `crates/civic-proof-wasm` | The same code as WebAssembly |
-| `crates/civic-proof-mobile` | The same code for iOS and Android apps, with Swift and Kotlin bindings generated from it. No app exists yet ([plan](mobile-apps.md)) |
-| `mobile/kotlin` | A Gradle project that compiles the generated Kotlin and runs it against the core on the JVM |
+| `crates/civic-proof-mobile` | The same code for the phone apps, and the whole wallet they drive. Swift and Kotlin that call it are generated from it |
+| `mobile/android` | The Android app, in Kotlin: screens and storage on top of the shared wallet ([phone apps](mobile-apps.md)) |
+| `mobile/ios` | The iPhone app, in Swift: screens and storage. Its Xcode project is made from `project.yml` |
+| `mobile/swift` | A Swift package: the generated Swift, the iPhone app's model, and their tests |
+| `mobile/kotlin` | A Gradle project that runs the generated Kotlin against the core on the JVM |
 | `crates/civic-proof-cli` | `civic-proof`: sign, verify, renew, keep a proof, withdraw, from a terminal |
 | `crates/civic-proof-issuer` | Credential issuer with a **mock** identity broker; renews credentials monthly |
 | `crates/civic-proof-resolver` | Stores sealed proofs so markers can stay short, and signs a receipt for the day |
@@ -173,7 +176,7 @@ scripts/test.sh --no-e2e   # without the browser test
 
 | Suite | What it shows |
 |---|---|
-| `cargo test --workspace` | 76 tests: protocol behaviour, the published vectors, property tests, the issuer's rules on pseudonyms and renewal, resolver rules, the vector method, the interface for phone apps |
+| `cargo test --workspace` | 80 tests: protocol behaviour, the published vectors, property tests, the issuer's rules on pseudonyms and renewal, resolver rules, the vector method, and the wallet the phone apps drive, one of them against a running issuer and proof store |
 | `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 170 vectors |
 | `npm test` in `extension/` | The WebAssembly build agrees on the same vectors |
 | `e2e/demo.test.mjs` | 18 scenarios in Chromium with the real extension, issuer and resolver |
@@ -181,7 +184,9 @@ scripts/test.sh --no-e2e   # without the browser test
 | `npm test` in `reddit-bot/` | 48 tests of the Reddit bot, against a local stand-in for Reddit's API |
 | `npm test` in `analysis/` | 21 tests of the similar-comment analysis and the research records |
 | `npm test` in `reddit-devvit/` | 11 tests of the Devvit app, against stand-ins for Devvit's clients |
-| `scripts/test-mobile-bindings.sh` | Writes the Swift and Kotlin bindings, then 4 Kotlin tests that sign, check and make vectors through them on the JVM. Needs Gradle. The Swift bindings are not compiled |
+| `scripts/test-mobile-bindings.sh` | Drives the shared wallet from Kotlin (6 tests, on the JVM) and from Swift (10 tests, 4 of them of the iPhone app's model), against a stand-in issuer and against a running issuer and proof store. Needs Gradle, and a Swift toolchain for the Swift part |
+| `scripts/build-android.sh` | 4 tests of the Android app's model, Android's lint, and the app built into an installable file. Needs the Android SDK and NDK |
+| `scripts/build-ios.sh` | Builds the iPhone app for the simulator. Needs a Mac |
 
 The browser tests need Playwright (`npm install` in `e2e/`, then
 `npx playwright install chromium`).
@@ -216,5 +221,6 @@ matter most:
   Platforms that rewrite text, for example by shortening links, will break
   verification by design.
 * Only text is covered: no images, attachments or link targets.
-* No phone apps yet. The shared core has an interface for them, which has been
-  called from Kotlin on a computer and never compiled for a phone.
+* The phone apps have never been run on a phone. The Android app is built; the
+  iPhone app's screens have never been compiled. Neither asks for a fingerprint
+  or a face before signing.
