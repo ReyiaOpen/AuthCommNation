@@ -360,7 +360,7 @@ test('a pseudonym\'s signed messages are counted per day, and a daily limit is e
   assert.equal(fake.changes('editusertext').length, 0, 'still the 1st');
 
   // Another credential is another pseudonym, with its own count. One person can hold five.
-  await cli(['enroll', '--issuer', ISSUER, '--identity', 'anna'], '', 'second-wallet.json');
+  await cli(['enroll', '--issuer', ISSUER, '--identity', 'dana'], '', 'second-wallet.json');
   fake.addComment({ name: 't1_other', text: `A different voice.\n\n${await sign('A different voice.', 'second-wallet.json')}` });
   await bot.runOnce();
   assert.match(fake.changes('comment').at(-1).text, /this pseudonym's 1st signed message here today/);

@@ -26,9 +26,11 @@
   </div>
   <div id="credential-some" hidden>
     <p><strong id="claim-label"></strong> <span class="tag" id="demo-tag" hidden>DEMO</span></p>
-    <dl class="small"><dt>Issuer</dt><dd id="issuer-name"></dd><dt>Valid until</dt><dd id="valid-until"></dd></dl>
-    <p class="callout bad small" id="expired" hidden style="margin-top:10px">This credential has expired. Renew it to keep signing.</p>
-    <div class="actions" style="margin-top:10px"><button class="danger" id="forget">Remove</button><button id="renew">Renew</button></div>
+    <dl class="small"><dt>Issuer</dt><dd id="issuer-name"></dd><dt>This month's credential</dt><dd id="valid-until"></dd><dt>Pseudonym</dt><dd id="pseudonym"></dd></dl>
+    <p class="small muted" id="renews" style="margin-top:8px"></p>
+    <p class="callout small" id="change-note" hidden style="margin-top:10px"></p>
+    <p class="callout bad small" id="expired" hidden style="margin-top:10px">This wallet can no longer renew by itself. Sign in again to keep signing.</p>
+    <div class="actions" style="margin-top:10px"><button class="danger" id="forget">Remove</button><button id="change">Change pseudonym</button><button id="renew">Sign in again</button></div>
   </div>
 </section>
 

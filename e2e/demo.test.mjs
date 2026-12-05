@@ -13,7 +13,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -42,6 +42,7 @@ let context;
 let extensionId;
 let workdir;
 let signedPost; // text + marker as published on Chirp
+let bundlePath; // the archive bundle of that post
 let forumMarker;
 
 function start(name, args = []) {
@@ -217,9 +218,16 @@ test('a holder signs a message on Chirp and it verifies there', async () => {
 test('the published proof is sealed and reveals no identity', async () => {
   const marker = signedPost.match(MARKER)[0];
   const { stdout: exported } = await promisify(execFile)(bin('civic-proof'), ['export', marker], { cwd: root });
-  const proof = JSON.parse(exported);
+  // The archive bundle: the sealed proof, the resolver's signed receipt for the day it
+  // was stored, and the proof in readable form.
+  const bundle = JSON.parse(exported);
+  assert.deepEqual(Object.keys(bundle).sort(), ['marker', 'proof', 'receipt', 'sealed']);
+  const { proof } = bundle;
   assert.deepEqual(Object.keys(proof).sort(), ['canon', 'claim', 'digest', 'issuer', 'kid', 'nym', 'proof', 'signed_on', 'v', 'valid_from', 'valid_until']);
+  assert.deepEqual(Object.keys(bundle.receipt).sort(), ['kid', 'lookup', 'sealed_sha256', 'sig', 'stored_on', 'v']);
   assert.doesNotMatch(exported, /anna|testesen|mock-sub|cpr[^_]|\d{6}-?\d{4}/i);
+  bundlePath = join(workdir, 'bundle.json');
+  writeFileSync(bundlePath, exported);
 
   // What the resolver holds is ciphertext: none of the proof's fields are readable.
   const worker = context.serviceWorkers()[0];
@@ -232,6 +240,33 @@ test('the published proof is sealed and reveals no identity', async () => {
   }, marker);
   const stored = Buffer.from(await (await fetch(`${RESOLVER}/v1/proofs/${lookupId}`)).arrayBuffer()).toString('latin1');
   for (const field of ['DK_CPR_REGISTERED', 'demo-issuer', proof.digest, 'valid_until']) assert.equal(stored.includes(field), false, field);
+});
+
+test('ten years on, the archived bundle still verifies with no service running', async () => {
+  // The credential behind the post is valid for one month. What carries it across the
+  // years is the resolver's receipt in the bundle. No resolver or issuer is asked here:
+  // the CLI is pointed at an address where nothing listens.
+  const tenYearsOn = `${new Date().getUTCFullYear() + 10}-06-15`;
+  const check = (text, file = bundlePath) =>
+    new Promise((resolve) => {
+      const child = execFile(bin('civic-proof'), ['--resolver', 'http://127.0.0.1:9', 'verify-exported', '--bundle', file, '--today', tenYearsOn], { cwd: root },
+        (error, stdout) => resolve({ code: error ? error.code : 0, stdout }));
+      child.stdin.end(text);
+    });
+  const intact = await check(STATEMENT);
+  assert.equal(intact.code, 0, intact.stdout);
+  assert.match(intact.stdout, /^VERIFIED: Danish civil registration verified.*the proof was recorded on \d{4}-\d{2}-\d{2}, while its credential/);
+  assert.equal((await check(STATEMENT.replace('broader', 'narrower'))).code, 1);
+
+  // Without the receipt, or with its date changed, the old proof is only "expired".
+  const bundle = JSON.parse(readFileSync(bundlePath, 'utf8'));
+  for (const [name, receipt] of [['no-receipt', null], ['redated', { ...bundle.receipt, stored_on: '2020-01-01' }]]) {
+    const file = join(workdir, `bundle-${name}.json`);
+    writeFileSync(file, JSON.stringify({ ...bundle, receipt }));
+    const result = await check(STATEMENT, file);
+    assert.equal(result.code, 1, name);
+    assert.match(result.stdout, /^EXPIRED/, name);
+  }
 });
 
 test('a second, independent client (the CLI) verifies the message and detects an alteration', async () => {

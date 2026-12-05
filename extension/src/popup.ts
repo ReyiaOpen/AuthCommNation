@@ -25,8 +25,20 @@ async function render(): Promise<void> {
     $('claim-label').textContent = credential.claimLabel;
     $('demo-tag').hidden = !credential.demo;
     $('issuer-name').textContent = credential.issuerName;
-    $('valid-until').textContent = credential.validUntil;
+    $('valid-until').textContent = `${credential.validFrom} to ${credential.validUntil}`;
     $('expired').hidden = !credential.expired;
+    const { pseudonymsUsed: used, pseudonymsMax: max } = credential;
+    $('pseudonym').textContent = used && max ? `${used} of the ${max} you may start this year` : 'one at a time';
+    $('renews').textContent = credential.eligibleUntil ? `Renews by itself each month until ${credential.eligibleUntil}.` : '';
+    const note = credential.startsOn
+      ? `Your new pseudonym starts on ${credential.startsOn}. Until then this wallet cannot sign.`
+      : credential.changeRequested
+        ? 'A new pseudonym is requested. It starts with next month\'s credential; this month stays as it is.'
+        : '';
+    $('change-note').textContent = note;
+    $('change-note').hidden = !note;
+    $<HTMLButtonElement>('change').disabled = credential.changeRequested || Boolean(credential.startsOn) || (used !== undefined && max !== undefined && used >= max);
+    $('renew').hidden = !credential.expired;
   }
   $<HTMLInputElement>('auto-verify').checked = state.settings.autoVerify;
 
@@ -128,6 +140,11 @@ function renderManual(results: TextVerification[]): void {
 
 $('enroll').addEventListener('click', openEnrollment);
 $('renew').addEventListener('click', openEnrollment);
+$('change').addEventListener('click', async () => {
+  // One pseudonym at a time: the change takes effect with next month's credential.
+  await ask({ type: 'change-pseudonym' }).catch(showError);
+  await render();
+});
 $('forget').addEventListener('click', async () => {
   await ask({ type: 'forget-credential' }).catch(showError);
   await render();

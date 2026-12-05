@@ -36,7 +36,17 @@ export interface CredentialSummary {
   demo: boolean;
   validFrom: string;
   validUntil: string;
+  /** True if the wallet cannot sign today and cannot renew by itself: sign in again. */
   expired: boolean;
+  /** Set if the pseudonym has not started yet: the day it does. */
+  startsOn?: string;
+  /** Pseudonyms started this calendar year, and how many a person may start. */
+  pseudonymsUsed?: number;
+  pseudonymsMax?: number;
+  /** The wallet renews by itself each month until this day. */
+  eligibleUntil?: string;
+  /** A new pseudonym was asked for and starts with the next monthly credential. */
+  changeRequested: boolean;
 }
 
 export interface HistoryEntry {
@@ -77,6 +87,7 @@ export type PageRequest =
   | { type: 'enroll'; code: string; codeVerifier: string }
   | { type: 'withdraw'; marker: string }
   | { type: 'forget-credential' }
+  | { type: 'change-pseudonym' }
   | { type: 'verify-text'; text: string }
   | { type: 'enable-site'; origin: string; tabId: number };
 

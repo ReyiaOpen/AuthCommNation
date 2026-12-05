@@ -47,7 +47,8 @@ export function createChecker({ core, policy, resolvers = policy.resolvers ?? []
         if (response.status === 200) {
           const bytes = Buffer.from(await response.arrayBuffer());
           if (bytes.length > MAX_SEALED_BYTES) continue;
-          return { source: 'found', sealed: bytes.toString('base64url'), storedOn: response.headers.get('x-stored-on') ?? undefined };
+          const sealed = bytes.toString('base64url');
+          return { source: 'found', sealed, storedOn: storageDay(response, lookupId, sealed) };
         }
         if (response.status === 410) withdrawn = true;
         else if (response.status !== 404) unreachable = true;
@@ -58,6 +59,25 @@ export function createChecker({ core, policy, resolvers = policy.resolvers ?? []
     // "Not found" is only certain if every resolver answered.
     if (withdrawn) return { source: 'withdrawn' };
     return { source: unreachable || !resolvers.length ? 'unreachable' : 'not_found' };
+  }
+
+  /**
+   * The day a proof is shown to have been stored. Credentials last a month, so for
+   * anything older this is what verification rests on. It comes from the resolver's
+   * signed receipt whenever the policy names receipt keys, and from the plain header
+   * only if it names none.
+   */
+  function storageDay(response, lookupId, sealed) {
+    if (policy.receipt_keys?.length) {
+      const header = response.headers.get('x-receipt');
+      if (!header) return undefined;
+      try {
+        return core.receipt_date(Buffer.from(header, 'base64url').toString('utf8'), lookupId, sealed, policyJson) ?? undefined;
+      } catch {
+        return undefined;
+      }
+    }
+    return response.headers.get('x-stored-on') ?? undefined;
   }
 
   function verify(content, marker, found, today) {
