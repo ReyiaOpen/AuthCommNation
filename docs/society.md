@@ -14,9 +14,10 @@ any figure before quoting it. Sources are listed at the end.
   never decides what is true.
 * Foreign influence campaigns are a matter of **when, not whether**. They are
   running now and getting cheaper.
-* What is at stake is a society's ability to govern itself. A society that
-  cannot debate cannot decide well, and bad governance reaches everything, down
-  to whether the power stays on.
+* What is at stake is well-functioning democracy. A society that cannot debate
+  cannot decide well, and bad governance reaches everything, down to whether
+  the power stays on. Left unanswered, this could destroy well-functioning
+  democracy in the western world.
 * It matters to the platforms too. A social network whose users stop believing
   that the others are real has little left to offer.
 * It brings risks of its own. The largest is that speech without a signature
@@ -194,7 +195,7 @@ divisions within societies. The survey covers misinformation of every kind, not
 only foreign campaigns, and it records what experts fear, not what has been
 measured.
 
-### What is at stake: a society's ability to govern itself
+### What is at stake: well-functioning democracy
 
 A society runs on decisions: how to keep the power on, how to run hospitals,
 how to defend itself, what to do in a crisis. Those decisions are only as good
@@ -220,6 +221,18 @@ Two recent cases show the short version of this, in a crisis:
 
 The long version is slower and harder to see: years of decisions taken on the
 strength of a public mood that was partly manufactured.
+
+Democracy depends on this more than any other form of government. In a
+democracy the open debate is how decisions get made, and how those in power are
+held to account. A dictatorship can rule through a poisoned public sphere. A
+democracy cannot.
+
+That is why it is reasonable to say that disinformation at this scale could
+destroy well-functioning democracy in the western world. Not in one blow, but
+by making its debates worthless and its results disputed. Both have begun.
+Romania annulled a presidential election in 2024, and the World Economic
+Forum's report that year warned that misinformation and disinformation may
+undermine the legitimacy of newly elected governments.
 
 ### Why it is the platforms' own problem
 
@@ -284,6 +297,12 @@ It is slow, costly and hard to keep secret, which is what it should be.
 None of the points below makes the campaigns less certain. They make the
 platforms' response less certain.
 
+* **"Could" is not "will".** Democracies have survived propaganda, rumour and
+  a partisan press for as long as there have been elections. Disinformation is
+  one pressure on them among several, next to polarisation and distrust that
+  have other causes. The claim here is that it could destroy a well-functioning
+  democracy, and that machine-written voices have changed what it costs to try.
+  It is not a forecast.
 * **The damage to platforms is a judgement about the long run.** Platforms have earned
   well through years of fake accounts, and fake activity still counts as
   activity in the short run. Their incentive to clean up is real and mixed.

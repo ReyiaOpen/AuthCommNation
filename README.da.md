@@ -51,7 +51,7 @@ se mistænkelige ud, og at mennesker, der ikke kan underskrive, bliver skubbet
 ud. Læs mere i [Hvad det kan gøre for den offentlige debat](docs/society.md) (på
 engelsk).
 
-### En trussel mod et samfunds evne til at styre sig selv
+### En trussel mod det velfungerende demokrati
 
 Påvirkningskampagner fra udlandet er ikke en risiko, der måske kommer. De kører
 nu, de bliver billigere for hvert år, og enhver stor, åben platform er et mål.
@@ -63,12 +63,18 @@ for, og offentliggør resultatet op til mødet i Davos. Misinformation og
 desinformation lå øverst blandt alle risici på to års sigt i 2024 og igen i
 2025, og som nummer to i 2026.
 
-Grunden er enkel. Et samfund kører på beslutninger: om energi, sygehuse,
-forsvar og om, hvad man gør i en krise. Beslutningerne bliver ikke bedre end
-den debat, de bygger på. Når ingen kan se, hvem der er ægte, holder debatten op
-med at virke, og dårlige beslutninger følger efter. Dårlig regeringsførelse
-bliver ikke inde i politik. Den afgør, om der er strøm i stikkontakten, og om
-alt det andet i samfundet bliver ved med at fungere.
+Grunden er enkel. Et demokrati kører på beslutninger, som folk har diskuteret
+åbent: om energi, sygehuse, forsvar og om, hvad man gør i en krise.
+Beslutningerne bliver ikke bedre end den debat, de bygger på. Når ingen kan se,
+hvem der er ægte, holder debatten op med at virke, og dårlige beslutninger
+følger efter. Dårlig regeringsførelse bliver ikke inde i politik. Den afgør, om
+der er strøm i stikkontakten, og om alt det andet i samfundet bliver ved med at
+fungere.
+
+Hvis der ikke bliver svaret på det, kan det ødelægge det velfungerende demokrati
+i den vestlige verden. Ikke med ét slag, men ved at gøre debatterne værdiløse
+og resultaterne omstridte. Ét europæisk valg er allerede blevet annulleret
+efter rapporter om en sådan kampagne.
 
 ![Sådan slider falske stemmer en debat ned, og her bryder underskrevne beskeder kredsløbet](docs/images/trust-loop.da.svg)
 

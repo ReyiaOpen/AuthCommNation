@@ -48,7 +48,7 @@ It also carries risks. The largest is that messages without a signature begin to
 look suspect, and that people who cannot sign are pushed out. More in
 [What it could do for public debate](docs/society.md).
 
-### A threat to how a society governs itself
+### A threat to well-functioning democracy
 
 Foreign influence campaigns are not a risk that may or may not arrive. They are
 running now, they get cheaper every year, and every large, open platform is a
@@ -60,12 +60,17 @@ leaders and experts to rank the risks facing the world, and publishes the result
 for its meeting in Davos. Misinformation and disinformation came first among all
 risks for the next two years in 2024 and again in 2025, and second in 2026.
 
-The reason is simple. A society runs on decisions: about energy, hospitals,
-defence, and what to do in a crisis. Those decisions are only as good as the
-debate behind them. When nobody can tell who is real, the debate stops working,
-and bad decisions follow. Bad governance does not stay inside politics. It
-decides whether the power stays on, and whether everything else in a society
-keeps working.
+The reason is simple. A democracy runs on decisions that people have argued
+over in the open: about energy, hospitals, defence, and what to do in a crisis.
+Those decisions are only as good as the debate behind them. When nobody can
+tell who is real, the debate stops working, and bad decisions follow. Bad
+governance does not stay inside politics. It decides whether the power stays
+on, and whether everything else in a society keeps working.
+
+Left unanswered, this could destroy well-functioning democracy in the western
+world. Not in one blow, but by making its debates worthless and its results
+disputed. One European election has already been annulled after reports of such
+a campaign.
 
 ![How fake voices wear a debate down, and where signed messages break the loop](docs/images/trust-loop.svg)
 
