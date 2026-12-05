@@ -46,6 +46,14 @@ Det afgør aldrig, hvad der er sandt. En registreret person kan tage fejl, kan
 lyve og kan underskrive tekst, som en maskine har skrevet. Det nye er, at et
 rigtigt menneske står bag ordene, og at hver person tæller én gang.
 
+Det hjælper alligevel på sandheden. Meget af det, folk fejlagtigt er kommet til
+at tro på, har de fået fra falske konti. En falsk påstand virker troværdig, når
+en hel flok ser ud til at gentage den, og forskning i det amerikanske valg i
+2016 viste, at falske konti gjorde netop det arbejde: De skubbede falske
+historier frem i de første øjeblikke, indtil rigtige mennesker tog dem til sig
+og sendte dem videre. Uden den falske flok må en falsk påstand stå på ordet fra
+de rigtige mennesker, der vil skrive under på den.
+
 Det rummer også risici. Den største er, at beskeder uden underskrift begynder at
 se mistænkelige ud, og at mennesker, der ikke kan underskrive, bliver skubbet
 ud. Læs mere i [Hvad det kan gøre for den offentlige debat](docs/society.md) (på
@@ -301,7 +309,8 @@ fra andre lande, kan tilføjes på samme måde.
 
 **Betyder "bekræftet", at beskeden er sand?**
 
-Nej. Det betyder, at en registreret person står bag præcis den tekst.
+Nej. Det betyder, at en registreret person står bag præcis den tekst. Men det
+fjerner den falske flok, der får en falsk påstand til at se udbredt ud.
 
 ## Læs mere
 

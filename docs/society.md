@@ -12,6 +12,8 @@ any figure before quoting it. Sources are listed at the end.
   to a real person, or how many people are speaking**.
 * It does not help where the problem is **what real people choose to say**. It
   never decides what is true.
+* It still helps with truth. Many falsehoods first reach people through fake
+  accounts that make them look widely believed. That crowd is what goes away.
 * Foreign influence campaigns are a matter of **when, not whether**. They are
   running now and getting cheaper.
 * What is at stake is well-functioning democracy. A society that cannot debate
@@ -330,6 +332,33 @@ platforms' response less certain.
 * **It does nothing for readers who do not check,** and nothing on platforms
   where nobody signs.
 
+## Why that still helps with truth
+
+Civic Proof never judges a claim. That is easy to mistake for doing nothing
+about falsehood.
+
+People seldom check a claim themselves. They look at who is saying it and how
+many seem to agree. Fake accounts exploit exactly that. They make a false claim
+look like something many ordinary people already believe. A great deal of what
+people have learned that is not true reached them this way.
+
+The research fits. A study of 14 million messages from the 2016 US election
+found that automated accounts played a disproportionate part in spreading
+stories from unreliable sources. They did it early, before a story took off,
+and by aiming at people with many followers, who then passed the story on
+themselves. The authors concluded that curbing such accounts may be an
+effective way to slow misinformation.
+
+So a system that shows who is real takes away one of the main ways a falsehood
+gets its first audience, and its false air of being widely held. A false claim
+then has to stand on the word of the real people willing to sign it, and each
+of them counts once.
+
+The limit is just as clear. The largest study of true and false news on Twitter
+found that falsehood travels farther and faster than truth mainly because of
+people, not machines. Real people will go on believing and sharing things that
+are false. What goes away is the manufactured crowd around them.
+
 ## Risks it could create
 
 These matter as much as the benefits, and several cannot be designed away.
@@ -380,6 +409,11 @@ the primary pages line by line.
 * New York Attorney General, report on fake comments to the FCC (May 2021):
   <https://ag.ny.gov/press-release/2021/attorney-general-james-issues-report-detailing-millions-fake-comments-revealing>
   and the report itself: <https://ag.ny.gov/sites/default/files/oag-fakecommentsreport.pdf>
+* Shao and others, "The spread of low-credibility content by social bots",
+  *Nature Communications* (2018): <https://pmc.ncbi.nlm.nih.gov/articles/PMC6246561/>
+* Vosoughi, Roy and Aral, "The spread of true and false news online", *Science*
+  (2018), as reported by MIT:
+  <https://news.mit.edu/2018/study-twitter-false-news-travels-faster-true-stories-0308>
 * NATO Strategic Communications Centre of Excellence, *Social Media
   Manipulation*: <https://stratcomcoe.org/publications/download/Social-Media-Manipulation-FINAL-FILE.pdf>
 * European External Action Service, fourth report on foreign information
