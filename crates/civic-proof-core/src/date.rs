@@ -87,15 +87,36 @@ impl Date {
         Self::from_unix_seconds(secs).unwrap_or(Self { year: 1970, month: 1, day: 1 })
     }
 
-    /// The yearly validity period that contains this date: from 1 January of its year
-    /// to 31 March of the following year.
+    /// The calendar month that contains this date, as its first and last day.
     ///
-    /// Every credential issued in the same calendar year carries these same two
-    /// dates, so the dates a proof discloses place the holder among everyone who
-    /// enrolled that year. The three months of overlap let renewals spread over the
-    /// first quarter instead of falling due on one day. A holder renews once a year;
-    /// someone who first enrolls late in a year renews in the following first
-    /// quarter and yearly from then on.
+    /// A credential is valid for exactly one calendar month. Everyone holding a
+    /// credential for a month therefore shows the same two dates in their proofs,
+    /// and no two credentials of one person are valid at the same time.
+    pub fn month_period(self) -> (Self, Self) {
+        let from = Self { day: 1, ..self };
+        let until = Self {
+            day: days_in_month(self.year, self.month),
+            ..self
+        };
+        (from, until)
+    }
+
+    /// The first day of the month after this date's month.
+    pub fn next_month(self) -> Self {
+        let (year, month) = if self.month == 12 {
+            (self.year.saturating_add(1).min(9999), 1)
+        } else {
+            (self.year, self.month + 1)
+        };
+        Self { year, month, day: 1 }
+    }
+
+    /// The yearly enrollment period that contains this date: from 1 January of its
+    /// year to 31 March of the following year.
+    ///
+    /// One sign-in with the identity provider entitles a person to monthly
+    /// credentials for this period. The three months of overlap let people sign in
+    /// again at any time in the first quarter instead of on one day.
     pub fn yearly_period(self) -> (Self, Self) {
         let from = Self {
             year: self.year,
@@ -160,6 +181,23 @@ mod tests {
         let b = Date::parse("2027-01-31").unwrap();
         assert!(a < b);
         assert_eq!(a.to_string(), "2026-12-04");
+    }
+
+    #[test]
+    fn a_month_is_first_to_last_day_and_months_do_not_overlap() {
+        let month = |s: &str| {
+            let (from, until) = Date::parse(s).unwrap().month_period();
+            (from.to_string(), until.to_string())
+        };
+        assert_eq!(month("2026-12-04"), ("2026-12-01".into(), "2026-12-31".into()));
+        assert_eq!(month("2027-02-28"), ("2027-02-01".into(), "2027-02-28".into()));
+        assert_eq!(month("2028-02-01"), ("2028-02-01".into(), "2028-02-29".into()));
+        assert_eq!(Date::parse("2026-12-04").unwrap().next_month().to_string(), "2027-01-01");
+        assert_eq!(Date::parse("2027-01-31").unwrap().next_month().to_string(), "2027-02-01");
+        // The day after a month ends is the first day of the next one.
+        let (_, until) = Date::parse("2027-04-17").unwrap().month_period();
+        assert!(until < until.next_month());
+        assert_eq!(until.next_month().month_period().0, until.next_month());
     }
 
     #[test]

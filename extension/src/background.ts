@@ -79,9 +79,135 @@ interface Pending {
 const DEFAULT_SETTINGS: Settings = { autoVerify: true };
 const MAX_HISTORY = 200;
 
+/**
+ * What the wallet holds. A credential is valid for one calendar month; the wallet
+ * keeps the current one and, near the end of a month, the next.
+ */
+interface Wallet {
+  /** Credentials as JSON, one per month, oldest first. */
+  credentials: string[];
+  /** Identifies this wallet to the issuer when it renews. */
+  renewalToken?: string;
+  /** Ask for a new pseudonym at the next renewal. */
+  changePseudonym?: boolean;
+  pseudonymsUsed?: number;
+  pseudonymsMax?: number;
+  eligibleUntil?: string;
+}
+
+interface Issued {
+  response: unknown;
+  renewal_token?: string;
+  /** Set when a sign-in extended the enrollment instead of starting a new pseudonym. */
+  extended?: boolean;
+  pseudonyms_used: number;
+  pseudonyms_max: number;
+  eligible_until: string;
+  message?: string;
+}
+
+async function getWallet(): Promise<Wallet> {
+  const { wallet } = await chrome.storage.local.get('wallet');
+  const stored = wallet as Partial<Wallet> | undefined;
+  return { ...stored, credentials: Array.isArray(stored?.credentials) ? stored.credentials : [] };
+}
+
+const asCredential = (json: string): StoredCredential => JSON.parse(json) as StoredCredential;
+const validOn = (wallet: Wallet, day: string): string | undefined =>
+  wallet.credentials.find((json) => asCredential(json).valid_from <= day && day <= asCredential(json).valid_until);
+const latestOf = (wallet: Wallet): string | undefined =>
+  [...wallet.credentials].sort((a, b) => asCredential(a).valid_from.localeCompare(asCredential(b).valid_from)).at(-1);
+
+async function issuerPost(path: string, body: unknown): Promise<Issued & { challenge?: string }> {
+  let response: Response;
+  try {
+    response = await fetch(`${ISSUER_URL}${path}`, {
+      method: 'POST',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('The issuer could not be reached.');
+  }
+  const answer = (await response.json().catch(() => ({}))) as Issued & { challenge?: string; error?: string };
+  if (!response.ok) throw new IssuerRefusal(answer.error ?? 'refused', answer.message ?? 'The issuer refused the request.');
+  return answer;
+}
+
+/** The issuer said no; `code` is its stable reason. */
+class IssuerRefusal extends Error {
+  constructor(readonly code: string, message: string) {
+    super(message);
+  }
+}
+
+let renewing: Promise<Wallet> | undefined;
+
+/**
+ * Fetches the wallet's next monthly credential. No sign-in is needed: the wallet
+ * shows its renewal token and a proof made with its latest credential.
+ */
+function renew(): Promise<Wallet> {
+  renewing ??= (async () => {
+    const wallet = await getWallet();
+    const latest = latestOf(wallet);
+    if (!latest || !wallet.renewalToken) throw new Error('This wallet is not enrolled.');
+    const { challenge } = await issuerPost('/renewal/challenge', { token: wallet.renewalToken });
+    if (!challenge) throw new Error('The issuer answered unexpectedly.');
+    const change = wallet.changePseudonym === true;
+    // Continuing a pseudonym means committing to the same secret again; changing it, to a new one.
+    const { request, state } = JSON.parse(change ? core.begin_issuance() : core.begin_renewal(latest)) as { request: unknown; state: unknown };
+    let issued: Issued;
+    try {
+      issued = await issuerPost('/renewal', {
+        token: wallet.renewalToken,
+        challenge,
+        proof: JSON.parse(core.renewal_proof(challenge, latest, TRUST_POLICY_JSON)),
+        request,
+        change_pseudonym: change,
+      });
+    } catch (error) {
+      if (!(change && error instanceof IssuerRefusal && error.code === 'pseudonym_limit')) throw error;
+      // No pseudonym left this year: drop the request and carry on with the current one.
+      await chrome.storage.local.set({ wallet: { ...wallet, changePseudonym: false } });
+      renewing = undefined;
+      return renew();
+    }
+    const credential = core.finish_issuance(JSON.stringify(state), JSON.stringify(issued.response), TRUST_POLICY_JSON);
+    const next: Wallet = {
+      ...wallet,
+      // A credential signs only inside its month, so older ones are of no further use.
+      credentials: [...wallet.credentials, credential].slice(-3),
+      changePseudonym: false,
+      pseudonymsUsed: issued.pseudonyms_used,
+      pseudonymsMax: issued.pseudonyms_max,
+      eligibleUntil: issued.eligible_until,
+    };
+    await chrome.storage.local.set({ wallet: next });
+    return next;
+  })().finally(() => {
+    renewing = undefined;
+  });
+  return renewing;
+}
+
+/** The credential to sign with today, renewing first if a new month has begun. */
 async function getCredentialJson(): Promise<string | null> {
-  const { credential } = await chrome.storage.local.get('credential');
-  return typeof credential === 'string' ? credential : null;
+  const today = todayUtc();
+  let wallet = await getWallet();
+  let credential = validOn(wallet, today);
+  const latest = latestOf(wallet);
+  if (!credential && latest && asCredential(latest).valid_from <= today) {
+    wallet = await renew().catch(() => wallet);
+    credential = validOn(wallet, today);
+  }
+  // In the last week of a month, fetch the next month's credential ahead of time.
+  const daysLeft = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate() - Number(today.slice(8, 10));
+  const nextMonth = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 1)).toISOString().slice(0, 10);
+  if (credential && daysLeft < 7 && !validOn(wallet, nextMonth)) void renew().catch(() => {});
+  return credential ?? null;
 }
 
 async function getSettings(): Promise<Settings> {
@@ -105,8 +231,9 @@ async function updatePending(change: (pending: Record<string, Pending>) => void)
   await chrome.storage.session.set({ pending });
 }
 
-function summarize(credentialJson: string): CredentialSummary {
+function summarize(credentialJson: string, wallet?: Wallet): CredentialSummary {
   const credential = JSON.parse(credentialJson) as StoredCredential;
+  const today = todayUtc();
   const issuer = TRUST_POLICY.issuers.find((i) => i.id === credential.issuer);
   const claims = JSON.parse(core.claim_registry()) as { id: string; label: string }[];
   return {
@@ -116,7 +243,13 @@ function summarize(credentialJson: string): CredentialSummary {
     demo: issuer?.demo ?? false,
     validFrom: credential.valid_from,
     validUntil: credential.valid_until,
-    expired: todayUtc() > credential.valid_until,
+    // Past its month and past the enrollment period: only a new sign-in helps.
+    expired: today > credential.valid_until && !(wallet?.renewalToken && wallet.eligibleUntil && today <= wallet.eligibleUntil),
+    startsOn: credential.valid_from > today ? credential.valid_from : undefined,
+    pseudonymsUsed: wallet?.pseudonymsUsed,
+    pseudonymsMax: wallet?.pseudonymsMax,
+    eligibleUntil: wallet?.eligibleUntil,
+    changeRequested: wallet?.changePseudonym === true,
   };
 }
 
@@ -143,9 +276,8 @@ async function lookupSealed(lookupId: string): Promise<Lookup> {
       // about the page it appeared on.
       const response = await fetch(`${resolver}/v1/proofs/${lookupId}`, { credentials: 'omit', referrerPolicy: 'no-referrer' });
       if (response.status === 200) {
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        const storedOn = response.headers.get('x-stored-on') ?? undefined;
-        const lookup: Lookup = { state: 'found', sealed: b64urlEncode(bytes), storedOn: storedOn && /^\d{4}-\d{2}-\d{2}$/.test(storedOn) ? storedOn : undefined };
+        const sealed = b64urlEncode(new Uint8Array(await response.arrayBuffer()));
+        const lookup: Lookup = { state: 'found', sealed, storedOn: storageDay(response, lookupId, sealed) };
         lookupCache.set(lookupId, { lookup, expires: Date.now() + FOUND_TTL });
         return lookup;
       }
@@ -159,6 +291,27 @@ async function lookupSealed(lookupId: string): Promise<Lookup> {
   const lookup: Lookup = { state: withdrawn ? 'withdrawn' : 'not_found' };
   lookupCache.set(lookupId, { lookup, expires: Date.now() + MISSING_TTL });
   return lookup;
+}
+
+/**
+ * The day a proof is shown to have been stored. With monthly credentials this is
+ * what most verifications rest on, so it comes from the resolver's signed receipt
+ * whenever the trust policy names receipt keys, and from the plain header only if
+ * it names none.
+ */
+function storageDay(response: Response, lookupId: string, sealed: string): string | undefined {
+  const receiptKeys = (TRUST_POLICY as { receipt_keys?: unknown[] }).receipt_keys ?? [];
+  if (receiptKeys.length) {
+    const header = response.headers.get('x-receipt');
+    if (!header) return undefined;
+    try {
+      return core.receipt_date(new TextDecoder().decode(b64urlDecode(header)), lookupId, sealed, TRUST_POLICY_JSON) ?? undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  const plain = response.headers.get('x-stored-on') ?? '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(plain) ? plain : undefined;
 }
 
 function verifyWith(content: string, marker: string, lookup: Lookup): Verification {
@@ -205,7 +358,12 @@ function tellTab(pending: Pick<Pending, 'tabId' | 'frameId'>, message: TabMessag
 async function requestSignature(text: string, sender: chrome.runtime.MessageSender): Promise<SignRequestResponse> {
   if (sender.tab?.id === undefined || !sender.url) return { status: 'error', message: 'Signing can only be requested from a tab.' };
   const credentialJson = await getCredentialJson();
-  if (!credentialJson || summarize(credentialJson).expired) {
+  if (!credentialJson) {
+    const wallet = await getWallet();
+    const latest = latestOf(wallet);
+    if (latest && asCredential(latest).valid_from > todayUtc()) {
+      return { status: 'error', message: `Your new pseudonym starts on ${asCredential(latest).valid_from}. Until then this wallet cannot sign.` };
+    }
     await chrome.tabs.create({ url: chrome.runtime.getURL('enroll.html') });
     return { status: 'needs-enrollment' };
   }
@@ -258,7 +416,7 @@ async function describePending(id: string): Promise<PendingSignature> {
   const pending = (await getPending())[id];
   const credentialJson = await getCredentialJson();
   if (!pending || !credentialJson) throw new Error('This signing request is no longer open.');
-  return { id, origin: pending.origin, canonical: pending.canonical, lint: pending.lint, credential: summarize(credentialJson) };
+  return { id, origin: pending.origin, canonical: pending.canonical, lint: pending.lint, credential: summarize(credentialJson, await getWallet()) };
 }
 
 async function approvePending(id: string): Promise<void> {
@@ -343,24 +501,40 @@ async function withdraw(marker: string): Promise<void> {
 
 async function enroll(code: string, codeVerifier: string): Promise<CredentialSummary> {
   const { request, state } = JSON.parse(core.begin_issuance()) as { request: unknown; state: unknown };
-  let response: Response;
-  try {
-    response = await fetch(`${ISSUER_URL}/credential`, {
-      method: 'POST',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ code, code_verifier: codeVerifier, request }),
-    });
-  } catch {
-    throw new Error('The issuer could not be reached.');
+  const held = await getWallet();
+  // A wallet that already holds a pseudonym shows its token, so that the sign-in
+  // extends the enrollment and the pseudonym carries on.
+  const renewalToken = held.credentials.length > 0 ? held.renewalToken : undefined;
+  const issued = await issuerPost('/credential', { code, code_verifier: codeVerifier, request, ...(renewalToken ? { renewal_token: renewalToken } : {}) });
+  if (issued.extended) {
+    const extended: Wallet = { ...held, pseudonymsUsed: issued.pseudonyms_used, pseudonymsMax: issued.pseudonyms_max, eligibleUntil: issued.eligible_until };
+    await chrome.storage.local.set({ wallet: extended });
+    // Fetch this month's credential now if the old enrollment had run out.
+    const current = (await getCredentialJson()) ?? latestOf(await getWallet());
+    if (!current) throw new Error('The wallet holds no credential.');
+    return summarize(current, await getWallet());
   }
-  const body = (await response.json().catch(() => ({}))) as { message?: string };
-  if (!response.ok) throw new Error(body.message ?? 'The issuer refused to issue a credential.');
   // Verifies the issuer's signature against the bundled trust policy before storing.
-  const credentialJson = core.finish_issuance(JSON.stringify(state), JSON.stringify(body), TRUST_POLICY_JSON);
-  await chrome.storage.local.set({ credential: credentialJson });
-  return summarize(credentialJson);
+  const credentialJson = core.finish_issuance(JSON.stringify(state), JSON.stringify(issued.response), TRUST_POLICY_JSON);
+  // This sign-in started a new pseudonym; credentials of the previous one are dropped.
+  const wallet: Wallet = {
+    credentials: [credentialJson],
+    renewalToken: issued.renewal_token,
+    changePseudonym: false,
+    pseudonymsUsed: issued.pseudonyms_used,
+    pseudonymsMax: issued.pseudonyms_max,
+    eligibleUntil: issued.eligible_until,
+  };
+  await chrome.storage.local.set({ wallet });
+  return summarize(credentialJson, wallet);
+}
+
+/** Notes that the user wants a new pseudonym and fetches next month's credential for it if possible. */
+async function changePseudonym(): Promise<void> {
+  const wallet = await getWallet();
+  await chrome.storage.local.set({ wallet: { ...wallet, changePseudonym: true } });
+  // If next month's credential was already fetched, the change applies a month later.
+  await renew().catch(() => {});
 }
 
 // ---------------------------------------------------- per-site activation
@@ -404,8 +578,10 @@ async function handle(request: Request, sender: chrome.runtime.MessageSender): P
   if (!fromExtensionPage(sender)) throw new Error('Not allowed from this context.');
   switch (request.type) {
     case 'state': {
-      const credentialJson = await getCredentialJson();
-      const state: StateResponse = { credential: credentialJson ? summarize(credentialJson) : null, history: await getHistory(), settings: await getSettings() };
+      await getCredentialJson(); // renews first if a new month has begun
+      const wallet = await getWallet();
+      const shown = validOn(wallet, todayUtc()) ?? latestOf(wallet);
+      const state: StateResponse = { credential: shown ? summarize(shown, wallet) : null, history: await getHistory(), settings: await getSettings() };
       return state;
     }
     case 'set-settings': {
@@ -428,7 +604,10 @@ async function handle(request: Request, sender: chrome.runtime.MessageSender): P
       await withdraw(request.marker);
       return { ok: true };
     case 'forget-credential':
-      await chrome.storage.local.remove('credential');
+      await chrome.storage.local.remove('wallet');
+      return { ok: true };
+    case 'change-pseudonym':
+      await changePseudonym();
       return { ok: true };
     case 'verify-text':
       return verifyText(String(request.text).slice(0, MAX_TEXT_LENGTH * 4));

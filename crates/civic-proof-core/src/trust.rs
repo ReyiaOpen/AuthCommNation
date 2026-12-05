@@ -5,6 +5,7 @@
 //! verifier was configured with. In production the policy would be published and
 //! governed under a public trust framework; this prototype ships a demo policy.
 
+use crate::date::Date;
 use crate::{b64, Error};
 use serde::{Deserialize, Serialize};
 use zkryptium::bbsplus::keys::BBSplusPublicKey;
@@ -35,6 +36,27 @@ pub struct IssuerKey {
     /// Compressed BLS12-381 G2 public key, base64url.
     pub public_key: String,
     /// Lifecycle state.
+    #[serde(default)]
+    pub status: KeyStatus,
+    /// For a revoked key, the day it was revoked. Proofs shown to have existed
+    /// before that day remain acceptable; without this date none do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revoked_on: Option<Date>,
+}
+
+/// Signature suite identifier of receipt keys.
+pub const ALG_ED25519: &str = "Ed25519";
+
+/// A public key of a resolver, used to check its storage receipts.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct ReceiptKey {
+    /// Key identifier.
+    pub kid: String,
+    /// Signature suite, currently always [`ALG_ED25519`].
+    pub alg: String,
+    /// Ed25519 public key, base64url.
+    pub public_key: String,
+    /// Lifecycle state. Receipts under a retired key remain acceptable.
     #[serde(default)]
     pub status: KeyStatus,
 }
@@ -76,6 +98,10 @@ pub struct TrustPolicy {
     /// Base URLs of resolvers the client queries for sealed proofs.
     #[serde(default)]
     pub resolvers: Vec<String>,
+    /// Keys whose storage receipts the client accepts as evidence of when a proof
+    /// existed. This is what lets a proof be checked long after its credential expired.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub receipt_keys: Vec<ReceiptKey>,
 }
 
 impl TrustPolicy {
@@ -87,6 +113,11 @@ impl TrustPolicy {
     /// Finds an issuer by identifier.
     pub fn issuer(&self, id: &str) -> Option<&TrustedIssuer> {
         self.issuers.iter().find(|i| i.id == id)
+    }
+
+    /// Finds a receipt key by identifier.
+    pub fn receipt_key(&self, kid: &str) -> Option<&ReceiptKey> {
+        self.receipt_keys.iter().find(|k| k.kid == kid)
     }
 
     /// Finds an issuer and one of its keys.

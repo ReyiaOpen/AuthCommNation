@@ -14,11 +14,19 @@
 //! 4. The wallet posts `{ code, code_verifier, request }` to `POST /credential`, where
 //!    `request` is a blind commitment to its holder secret, and receives the credential.
 //!
-//! What the issuer keeps: per validity period, a counter keyed by a salted hash of the
-//! broker's subject identifier, to cap issuance. It keeps no record of commitments,
-//! signatures or anything derived from later proofs, and it is never contacted when a
-//! message is signed or verified.
+//! A credential is valid for one calendar month. Each month the wallet renews it
+//! without another sign-in:
+//!
+//! 5. `POST /renewal/challenge` with its renewal token returns a fresh challenge.
+//! 6. `POST /renewal` with a renewal proof over that challenge and a new blind
+//!    commitment returns next month's credential.
+//!
+//! What the issuer keeps is described in [`ledger`]: per person, a count of this
+//! year's pseudonyms and what it needs to continue the current one. It keeps no
+//! commitments, no signatures and nothing derived from later proofs, and it is never
+//! contacted when a message is signed or verified.
 
+mod ledger;
 mod mock_broker;
 
 use axum::extract::{Form, Query, State};
@@ -27,8 +35,9 @@ use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use civic_proof_core::trust::{TrustPolicy, TrustedIssuer};
-use civic_proof_core::{b64, claims, Date, IssuanceRequest, IssuerSigningKey};
+use civic_proof_core::{b64, claims, Date, IssuanceRequest, IssuerSigningKey, ProofObject};
 use clap::{Parser, Subcommand};
+use ledger::{Issued, Ledger, Refusal, Renewal};
 use mock_broker::{Assurance, BrokerAssertion, TEST_IDENTITIES};
 use serde::Deserialize;
 use serde_json::json;
@@ -63,9 +72,10 @@ struct Cli {
     /// insecure demo seed.
     #[arg(long, env = "CIVIC_PROOF_ISSUER_SEED_FILE")]
     seed_file: Option<PathBuf>,
-    /// Maximum credentials issued to one person per validity period.
-    #[arg(long, default_value_t = 5)]
-    max_per_period: u32,
+    /// How many pseudonyms a person may start per calendar year. A person holds one
+    /// at a time and can change it from one month to the next.
+    #[arg(long, default_value_t = ledger::DEFAULT_PSEUDONYMS_PER_YEAR)]
+    max_pseudonyms: u32,
     #[command(subcommand)]
     command: Option<Command>,
 }
@@ -88,10 +98,9 @@ struct PendingCode {
 
 struct AppState {
     key: IssuerSigningKey,
-    max_per_period: u32,
     codes: Mutex<HashMap<String, PendingCode>>,
-    /// (salted subject hash, first day of the validity period) -> credentials issued.
-    issued: Mutex<HashMap<([u8; 32], Date), u32>>,
+    /// Who holds a pseudonym, keyed by a salted hash of the broker's subject identifier.
+    ledger: Mutex<Ledger>,
     subject_salt: [u8; 32],
 }
 
@@ -132,6 +141,7 @@ async fn main() {
             version: 1,
             issuers: vec![issuer_entry(&key)],
             resolvers: resolver,
+            receipt_keys: vec![],
         };
         println!("{}", serde_json::to_string_pretty(&policy).expect("serializable"));
         return;
@@ -141,9 +151,8 @@ async fn main() {
     getrandom::fill(&mut subject_salt).expect("system randomness");
     let state = Arc::new(AppState {
         key,
-        max_per_period: cli.max_per_period,
         codes: Mutex::new(HashMap::new()),
-        issued: Mutex::new(HashMap::new()),
+        ledger: Mutex::new(Ledger::new(cli.max_pseudonyms)),
         subject_salt,
     });
 
@@ -151,6 +160,8 @@ async fn main() {
         .route("/.well-known/civic-proof-issuer", get(metadata))
         .route("/mock-broker/login", post(mock_login_api))
         .route("/credential", post(credential))
+        .route("/renewal/challenge", post(renewal_challenge))
+        .route("/renewal", post(renewal))
         .layer(CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers([header::CONTENT_TYPE]));
     let app = Router::new()
         .route("/", get(index))
@@ -376,6 +387,10 @@ struct CredentialRequest {
     code: String,
     code_verifier: String,
     request: IssuanceRequest,
+    /// The renewal token of a wallet that already holds this person's pseudonym.
+    /// With it, the sign-in extends the enrollment and `request` is not used.
+    #[serde(default)]
+    renewal_token: Option<String>,
 }
 
 async fn credential(State(state): State<Arc<AppState>>, Json(body): Json<CredentialRequest>) -> Response {
@@ -413,35 +428,103 @@ async fn credential(State(state): State<Arc<AppState>>, Json(body): Json<Credent
         );
     }
 
-    // All credentials of a calendar year share the same validity dates, so the dates
-    // disclosed in proofs do not single anyone out. One sign-in a year renews it.
-    let (valid_from, valid_until) = Date::today_utc().yearly_period();
-
-    let subject_hash: [u8; 32] = Sha256::new()
+    let subject: [u8; 32] = Sha256::new()
         .chain_update(state.subject_salt)
         .chain_update(assertion.subject.as_bytes())
         .finalize()
         .into();
-    {
-        let mut issued = state.issued.lock().expect("lock");
-        issued.retain(|(_, period), _| *period >= valid_from);
-        let count = issued.entry((subject_hash, valid_from)).or_insert(0);
-        if *count >= state.max_per_period {
-            return api_error(
-                StatusCode::TOO_MANY_REQUESTS,
-                "issuance_limit",
-                "The issuance limit for this validity period has been reached.",
-            );
-        }
-        *count += 1;
+    let today = Date::today_utc();
+    let mut ledger = state.ledger.lock().expect("lock");
+    // A wallet that still holds this person's pseudonym keeps it: the sign-in only
+    // starts a new enrollment period. Any other wallet starts a new pseudonym.
+    if let Some(Ok(standing)) = body.renewal_token.as_deref().map(|token| ledger.extend(subject, token, today)) {
+        eprintln!("enrollment extended to {}", standing.eligible_until);
+        return Json(json!({
+            "extended": true,
+            "pseudonyms_used": standing.pseudonyms_used,
+            "pseudonyms_max": standing.pseudonyms_max,
+            "eligible_until": standing.eligible_until,
+        }))
+        .into_response();
     }
-
-    match state.key.issue(&body.request, claims::DK_CPR_REGISTERED, valid_from, valid_until) {
-        Ok(response) => {
-            eprintln!("issued {} credential valid {valid_from}..{valid_until}", claims::DK_CPR_REGISTERED);
-            Json(response).into_response()
+    let enrolled = ledger.enroll(subject, &body.request, today, &state.key);
+    drop(ledger);
+    match enrolled {
+        Ok((issued, renewal_token)) => {
+            eprintln!(
+                "enrolled: {} credential valid {}..{}",
+                claims::DK_CPR_REGISTERED,
+                issued.response.valid_from,
+                issued.response.valid_until
+            );
+            let mut body = issued_json(&issued);
+            body["renewal_token"] = renewal_token.into();
+            Json(body).into_response()
         }
-        Err(_) => api_error(StatusCode::BAD_REQUEST, "invalid_request", "The issuance request is malformed."),
+        Err(refusal) => refused(refusal),
+    }
+}
+
+fn issued_json(issued: &Issued) -> serde_json::Value {
+    json!({
+        "response": issued.response,
+        "pseudonyms_used": issued.pseudonyms_used,
+        "pseudonyms_max": issued.pseudonyms_max,
+        "eligible_until": issued.eligible_until,
+    })
+}
+
+fn refused(refusal: Refusal) -> Response {
+    let status = match refusal {
+        Refusal::UnknownToken | Refusal::SignInAgain => StatusCode::UNAUTHORIZED,
+        Refusal::PseudonymLimit => StatusCode::TOO_MANY_REQUESTS,
+        Refusal::UpToDate => StatusCode::CONFLICT,
+        Refusal::BadChallenge | Refusal::BadProof | Refusal::BadRequest => StatusCode::BAD_REQUEST,
+    };
+    api_error(status, refusal.code(), refusal.message())
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ChallengeRequest {
+    token: String,
+}
+
+/// Step 5: a challenge for the wallet to make its renewal proof over.
+async fn renewal_challenge(State(state): State<Arc<AppState>>, Json(body): Json<ChallengeRequest>) -> Response {
+    match state.ledger.lock().expect("lock").challenge(&body.token) {
+        Ok(challenge) => Json(json!({ "challenge": challenge })).into_response(),
+        Err(refusal) => refused(refusal),
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RenewalRequest {
+    token: String,
+    challenge: String,
+    proof: ProofObject,
+    request: IssuanceRequest,
+    #[serde(default)]
+    change_pseudonym: bool,
+}
+
+/// Step 6: next month's credential, for the same pseudonym or, if asked, a new one.
+async fn renewal(State(state): State<Arc<AppState>>, Json(body): Json<RenewalRequest>) -> Response {
+    let renewal = Renewal {
+        token: &body.token,
+        challenge: &body.challenge,
+        proof: &body.proof,
+        request: &body.request,
+        change_pseudonym: body.change_pseudonym,
+    };
+    let renewed = state.ledger.lock().expect("lock").renew(&renewal, Date::today_utc(), &state.key);
+    match renewed {
+        Ok(issued) => {
+            eprintln!("renewed: credential valid {}..{}", issued.response.valid_from, issued.response.valid_until);
+            Json(issued_json(&issued)).into_response()
+        }
+        Err(refusal) => refused(refusal),
     }
 }
 

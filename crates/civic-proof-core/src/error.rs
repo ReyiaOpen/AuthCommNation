@@ -57,6 +57,9 @@ pub enum Error {
     /// A JSON document was malformed.
     #[error("malformed JSON: {0}")]
     Json(String),
+    /// A renewal proof did not verify against the issuer's challenge and key.
+    #[error("the renewal proof did not verify")]
+    RenewalProof,
     /// An optional context string was not acceptable.
     #[error("invalid context value")]
     Context,

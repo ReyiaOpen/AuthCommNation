@@ -8,7 +8,7 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-zkryptium = { version = "0.9", default-features = false, features = ["bbsplus", "bbsplus_blind"] }
+zkryptium = { version = "0.9", default-features = false, features = ["bbsplus", "bbsplus_blind", "bbsplus_nym"] }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -20,6 +20,7 @@ base64 = "0.23"
 unicode-normalization = "0.1"
 zeroize = { version = "1", features = ["derive"] }
 subtle = "2"
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 proptest = "1"

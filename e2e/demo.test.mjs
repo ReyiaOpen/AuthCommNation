@@ -13,7 +13,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -42,6 +42,7 @@ let context;
 let extensionId;
 let workdir;
 let signedPost; // text + marker as published on Chirp
+let bundlePath; // the archive bundle of that post
 let forumMarker;
 
 function start(name, args = []) {
@@ -217,9 +218,25 @@ test('a holder signs a message on Chirp and it verifies there', async () => {
 test('the published proof is sealed and reveals no identity', async () => {
   const marker = signedPost.match(MARKER)[0];
   const { stdout: exported } = await promisify(execFile)(bin('civic-proof'), ['export', marker], { cwd: root });
-  const proof = JSON.parse(exported);
-  assert.deepEqual(Object.keys(proof).sort(), ['canon', 'claim', 'digest', 'issuer', 'kid', 'proof', 'signed_on', 'v', 'valid_from', 'valid_until']);
-  assert.doesNotMatch(exported, /anna|testesen|mock-sub|cpr[^_]|\d{6}-?\d{4}/i);
+  // The archive bundle: the sealed proof, the resolver's signed receipt for the day it
+  // was stored, and the proof in readable form.
+  const bundle = JSON.parse(exported);
+  assert.deepEqual(Object.keys(bundle).sort(), ['marker', 'proof', 'receipt', 'sealed']);
+  const { proof } = bundle;
+  assert.deepEqual(Object.keys(proof).sort(), ['canon', 'claim', 'digest', 'issuer', 'kid', 'nym', 'proof', 'signed_on', 'v', 'valid_from', 'valid_until']);
+  assert.deepEqual(Object.keys(bundle.receipt).sort(), ['kid', 'lookup', 'sealed_sha256', 'sig', 'stored_on', 'v']);
+  // Nothing readable in it names the person. (Random base64 is left out of the search:
+  // by chance it spells short words now and then.)
+  const readable = JSON.stringify({
+    proof: { ...proof, proof: undefined, nym: undefined, digest: undefined },
+    receipt: { ...bundle.receipt, sig: undefined, sealed_sha256: undefined, lookup: undefined },
+  });
+  assert.doesNotMatch(readable, /anna|testesen|mock-sub|cpr[^_]|\d{6}-?\d{4}/i);
+  // And the opaque values have exactly the size of what they are, with no room for more.
+  const size = (value) => Buffer.from(value, 'base64url').length;
+  assert.deepEqual([size(proof.proof), size(proof.nym), size(proof.digest), size(bundle.receipt.sig)], [344, 48, 32, 64]);
+  bundlePath = join(workdir, 'bundle.json');
+  writeFileSync(bundlePath, exported);
 
   // What the resolver holds is ciphertext: none of the proof's fields are readable.
   const worker = context.serviceWorkers()[0];
@@ -232,6 +249,36 @@ test('the published proof is sealed and reveals no identity', async () => {
   }, marker);
   const stored = Buffer.from(await (await fetch(`${RESOLVER}/v1/proofs/${lookupId}`)).arrayBuffer()).toString('latin1');
   for (const field of ['DK_CPR_REGISTERED', 'demo-issuer', proof.digest, 'valid_until']) assert.equal(stored.includes(field), false, field);
+});
+
+test('ten years on, the archived bundle still verifies with no service running', async () => {
+  // The credential behind the post is valid for one month. What carries it across the
+  // years is the resolver's receipt in the bundle. No resolver or issuer is asked here:
+  // the CLI is pointed at an address where nothing listens.
+  const tenYearsOn = `${new Date().getUTCFullYear() + 10}-06-15`;
+  const check = (text, file = bundlePath) =>
+    new Promise((resolve) => {
+      const child = execFile(bin('civic-proof'), ['--resolver', 'http://127.0.0.1:9', 'verify-exported', '--bundle', file, '--today', tenYearsOn], { cwd: root },
+        (error, stdout) => resolve({ code: error ? error.code : 0, stdout }));
+      child.stdin.end(text);
+    });
+  const intact = await check(STATEMENT);
+  assert.equal(intact.code, 0, intact.stdout);
+  assert.match(intact.stdout, /^VERIFIED: Danish civil registration verified.*the proof was recorded on \d{4}-\d{2}-\d{2}, while its credential/);
+  assert.equal((await check(STATEMENT.replace('broader', 'narrower'))).code, 1);
+  // The message as it was posted, marker and all, is accepted just the same.
+  assert.equal((await check(signedPost)).code, 0);
+  assert.equal((await check(signedPost.replace('broader', 'narrower'))).code, 1);
+
+  // Without the receipt, or with its date changed, the old proof is only "expired".
+  const bundle = JSON.parse(readFileSync(bundlePath, 'utf8'));
+  for (const [name, receipt] of [['no-receipt', null], ['redated', { ...bundle.receipt, stored_on: '2020-01-01' }]]) {
+    const file = join(workdir, `bundle-${name}.json`);
+    writeFileSync(file, JSON.stringify({ ...bundle, receipt }));
+    const result = await check(STATEMENT, file);
+    assert.equal(result.code, 1, name);
+    assert.match(result.stdout, /^EXPIRED/, name);
+  }
 });
 
 test('a second, independent client (the CLI) verifies the message and detects an alteration', async () => {
@@ -367,6 +414,61 @@ test('a message signed with the CLI verifies in the browser', async () => {
   const post = await postOnChirp(page, signed);
   await badge(post, 'verified').waitFor();
   await page.close();
+});
+
+test('a wallet renews without a sign-in, changes pseudonym from next month, and keeps it across a sign-in', async () => {
+  const run = (wallet, args, input) =>
+    new Promise((resolve) => {
+      const child = execFile(bin('civic-proof'), ['--wallet', join(workdir, wallet), ...args], { cwd: root }, (error, stdout, stderr) =>
+        resolve({ code: error ? error.code : 0, stdout, stderr }));
+      child.stdin.end(input ?? '');
+    });
+  const cli = (args, input) => run('erik-wallet.json', args, input);
+  const SITE = 'meet.example';
+  const tagOnSite = async (text) => {
+    const signed = await cli(['sign', '--context', SITE, '--lasting'], text);
+    assert.equal(signed.code, 0, signed.stderr);
+    const [{ result }] = JSON.parse((await cli(['verify', '--context', SITE, '--json'], signed.stdout)).stdout);
+    assert.deepEqual([result.status, result.pseudonym_scope], ['verified', 'context']);
+    return result.pseudonym;
+  };
+  const now = new Date();
+  const firstOf = (monthsAhead) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + monthsAhead, 1)).toISOString().slice(0, 10);
+
+  assert.equal((await cli(['enroll', '--identity', 'erik'])).code, 0);
+  // Next month's credential, asked for with a new pseudonym. No sign-in is involved.
+  // (Done before anything is signed: late in a month, signing fetches it unasked.)
+  const renewed = await cli(['renew', '--change-pseudonym']);
+  assert.equal(renewed.code, 0, renewed.stderr);
+  assert.match(renewed.stdout, new RegExp(`Credential for ${firstOf(1)} to \\d{4}-\\d\\d-\\d\\d stored`));
+  assert.match(renewed.stdout, /starts a new pseudonym/);
+  const status = (await cli(['status'])).stdout;
+  assert.equal(status.match(/^credential: /gm).length, 2, status);
+  // In December the new pseudonym is next year's first; otherwise it is this year's second.
+  assert.match(status, new RegExp(`pseudonym: ${now.getUTCMonth() === 11 ? 1 : 2} of the 3`));
+  // Nothing further is issued ahead of time.
+  const again = await cli(['renew']);
+  assert.notEqual(again.code, 0);
+  assert.match(again.stderr, /already been issued/);
+
+  // This month the wallet is still one member of the site, post after post.
+  const profile = await tagOnSite('Hello from my profile.');
+  assert.equal(await tagOnSite('A second post on the same site.'), profile);
+
+  // Signing in again from the same wallet issues nothing and keeps the pseudonym.
+  const signedIn = await cli(['enroll', '--identity', 'erik']);
+  assert.match(signedIn.stdout, /Your pseudonym carries on/);
+  assert.equal(await tagOnSite('Signed in again, same member.'), profile);
+
+  // A sign-in from another device starts a new pseudonym, after the months already
+  // issued, and retires the first wallet's token.
+  const other = await run('erik-second-device.json', ['enroll', '--identity', 'erik']);
+  assert.match(other.stdout, new RegExp(`the new one starts on ${firstOf(2)}`));
+  const retired = await cli(['renew']);
+  assert.notEqual(retired.code, 0);
+  assert.match(retired.stderr, /later sign-in replaced it/);
+  // What the first wallet already holds still signs until it runs out.
+  assert.equal(await tagOnSite('The old device, for the rest of the month.'), profile);
 });
 
 test('click-to-check mode performs no lookup until asked', async () => {

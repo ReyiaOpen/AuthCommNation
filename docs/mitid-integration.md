@@ -2,7 +2,7 @@
 
 **First assessment, December 2026.** The demonstrator uses a mock identity broker.
 This page records what replacing it with MitID would take, what the sign-ins would
-cost, and why credentials are renewed once a year.
+cost, and why a person signs in once a year although a credential lasts a month.
 
 The prices and broker facts below come from public pages found by web search. They
 were not checked against the primary pages directly, and none of this is legal
@@ -17,8 +17,9 @@ advice. Confirm every figure before relying on it.
 * **One question could block it.** Nothing found so far says whether a service
   provider may use a MitID sign-in to issue a credential that the person then
   uses elsewhere, anonymously. That needs an answer before further investment.
-* **The sign-ins are cheap.** One sign-in per person per year. At the wholesale
-  rate that is under DKK 0.20 per person per year.
+* **The sign-ins are cheap.** One sign-in per person per year. The monthly
+  renewals in between go to the issuer alone and involve no MitID sign-in. At the
+  wholesale rate that is under DKK 0.20 per person per year.
 
 ## What changes in the code
 
@@ -45,8 +46,9 @@ The work:
 2. Test against the broker's test environment with MitID test identities.
 3. Make the issuer production-grade. This is where most of the effort goes:
    a signing key held in protected hardware instead of the public demo seed,
-   HTTPS hosting, issuance counters that survive a restart, and a trust policy
-   entry that is no longer flagged as demo.
+   HTTPS hosting, a ledger of enrollments and renewals that survives a restart
+   and is protected like the personal data it is, and a trust policy entry that
+   is no longer flagged as demo.
 
 A rough estimate is a few days for steps 1 and 2 and one to two weeks in total
 for something fit for a pilot.
@@ -71,6 +73,11 @@ Here it would be used to issue a credential that the person keeps and presents
 elsewhere without identifying themselves. Whether MitID's terms and a broker's
 contract allow that is not answered by anything public that was found. The
 concept paper already lists broker authorization as an open matter.
+
+The monthly renewal sharpens the question. One sign-in now stands behind up to
+fifteen months of credentials, issued one month at a time without the person
+authenticating again. A broker or the agency may see that differently from a
+credential issued once.
 
 Put the question to a broker, and to the Agency for Digital Government, early.
 
@@ -97,46 +104,61 @@ handled 28 to 30 million sign-ins a month in December 2024.
 
 ### Per year, at one sign-in per person
 
+A sign-in opens an enrollment period of about a year. Renewing the credential
+each month and changing pseudonym need no sign-in. A second sign-in in a year
+happens only when someone moves to a new device without the old wallet.
+
 | People enrolled | Sign-ins a year | Wholesale (0.188) | Broker list price (0.28) |
 |---|---|---|---|
 | 500,000 | 0.5 million | DKK 94,000 | DKK 140,000 |
 | 1.5 million | 1.5 million | DKK 282,000 | DKK 420,000 |
 | 5 million | 5 million | DKK 940,000 | DKK 1.4 million |
 
-Under the earlier two-month schedule the same people would have signed in six
-times a year: 9 million sign-ins for 1.5 million people, or DKK 1.7 to 2.5
-million.
+Under the first schedule this project used, a credential lasted two months and
+each renewal was a sign-in: 9 million sign-ins a year for 1.5 million people, or
+DKK 1.7 to 2.5 million.
 
-## Why credentials are renewed once a year
+## Why one sign-in a year, with credentials that last a month
 
-A sign-in happens at enrollment and at each renewal, never when a message is
-signed or checked. How often people renew is therefore the cost lever, and it is
-the issuer's policy rather than part of the protocol.
+A MitID sign-in costs money and the person's attention. A credential that lasts
+long is dangerous if it is copied. The two pull in opposite directions only if
+every new credential needs a sign-in. Here it does not.
 
-The reference issuer uses one period per calendar year: a credential is valid from
-1 January of the year it is issued in to 31 March of the following year
-([protocol, section 5](../spec/protocol.md)).
+A sign-in opens an **enrollment period** that runs to 31 March of the following
+year. Within it the wallet fetches a new credential every calendar month, directly
+from the issuer, by showing a token and a proof made with the credential it
+already has ([protocol, section 5](../spec/protocol.md)). MitID is not involved
+and is not charged.
 
-| | Two months (before) | Yearly (now) |
-|---|---|---|
-| Sign-ins per person per year | 6 | 1 |
-| Who shares the dates a proof shows | Everyone who enrolled that month | Everyone who enrolled that year |
-| How long a copied credential keeps working | Up to 2 months | Up to 15 months |
-| How stale the claim can be | 2 months | 15 months |
+| | Two-month credential, sign-in each time (first) | Yearly credential (second) | Monthly credential, yearly sign-in (now) |
+|---|---|---|---|
+| Sign-ins per person per year | 6 | 1 | 1 |
+| Who shares the dates a proof shows | Everyone enrolled in those two months | Everyone who enrolled that year | Everyone holding a credential that month |
+| How long a copied credential keeps working | Up to 2 months | Up to 15 months | To the end of the month |
+| How stale the claim can be | 2 months | 15 months | 15 months |
+| What the issuer sees of a person | A sign-in every two months | A sign-in a year | A sign-in a year, and one renewal a month from the wallet |
 
-The three-month overlap lets renewals spread over the first quarter. Someone who
-first enrolls late in a year renews in the following first quarter, so their first
-year can take two sign-ins.
+The last column buys the short credential life of the first design at the sign-in
+cost of the second. It has two prices.
 
-The price of the longer period is the third row. Version 1 cannot revoke one
-person's credential, so expiry is the only thing that stops a copied or shared
-one ([threat model, A1, A3 and A4](../spec/threat-model.md)). That makes
-hardware-protected credential storage, or a privacy-preserving revocation check,
+The issuer hears from every wallet once a month. It learns that the wallet is in
+use, not what it signs. And it has to keep a ledger: per person, a token, the
+month last issued, and how many pseudonyms the person has started this year. That
+ledger is personal data and needs the protection the mock does not give it.
+
+Staleness is unchanged, because eligibility is still checked only at sign-in. That
+matters little for civil registration, which almost never changes. It would
+matter for a role such as "active-duty responder", which should use a short
+enrollment period. Different claims can use different periods.
+
+A copied *wallet*, as opposed to a copied credential, can renew. Then two wallets
+compete for each month's credential, and the person ends it by signing in again
+([threat model, A1](../spec/threat-model.md)). Hardware-protected storage is still
 the priority before production.
 
-Staleness matters little for civil registration, which almost never changes. It
-would matter for a role such as "active-duty responder", which should keep a short
-period. Different claims can use different periods.
+The overlap into the first quarter lets the yearly sign-ins spread out. Someone
+who first enrolls late in a year signs in again in the following first quarter,
+so their first year can take two sign-ins.
 
 ## Next steps
 

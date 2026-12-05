@@ -1,9 +1,14 @@
 # Civic Proof
 
-**Authenticate the message, not the account.** A person attaches to one individual
-message a short marker showing that the holder of a nationally issued credential
-authorized exactly that text. Anyone can check it, on any platform, without the
-platform's cooperation and without learning who the person is.
+**Show that a message comes from a real, registered person, without saying who.**
+
+Online, nobody can tell whether a message was written by a real person, by a
+machine, or by one person pretending to be a thousand. The usual answer is to
+make everyone identify themselves. That ends anonymity.
+
+Civic Proof is a third way. A person adds a short code to a message. The code
+shows that someone with a Danish CPR number approved exactly that text. It does
+not show who.
 
 ```text
 I think Denmark needs a broader discussion about digital sovereignty.
@@ -11,154 +16,169 @@ I think Denmark needs a broader discussion about digital sovereignty.
 [cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]
 ```
 
-This repository is the Stage 1 demonstrator of the concept paper
-[*Authenticated Pseudonymity*](docs/concept-paper.md): an open protocol, a
-reference implementation and a working demo.
+![A signed post, and what a reader sees when checking it](docs/images/verified.png)
 
-> **Research prototype.** Nothing here is connected to MitID, CPR or any real
-> identity system. The issuer uses a mock identity broker with fictional people
-> and a signing key that is published in the source code, so every credential it
-> issues is a demo credential and is labelled as such. The protocol and the code
-> have not been security reviewed. Do not use it for anything real.
+> **This is a research prototype.** It is not connected to MitID or CPR. The
+> sign-in is a stand-in with made-up people, and nobody outside the project has
+> reviewed the security. It shows that the idea works. It is not ready for use.
 
-![A signed post with its verification details](docs/images/verified.png)
+## How it works
 
-## What is here
+![Three steps: sign in once a year, sign a message on your own device, anyone can check it](docs/images/how-it-works.svg)
+
+1. **Sign in once a year.** You sign in with MitID. The issuer learns one thing:
+   that you have a CPR number. It puts a digital credential on your own device.
+2. **Sign a message.** When you choose to, your device adds a short code to a
+   message you wrote. You see the exact text first, and you approve it.
+3. **Anyone can check.** A reader, on any website, can check two things: the
+   text has not been changed, and a registered person approved it.
+
+MitID and the issuer take part in step 1 only. They are not contacted when you
+write. They cannot see what you sign, or where.
+
+## Three promises
+
+| | What it means |
+|---|---|
+| **Private** | The proof never says who you are. Not to readers, not to the website, not to the state. |
+| **One person, one voice** | A person has one pseudonym at a time, so one person cannot pose as a crowd. |
+| **Lasting** | A message that checks out today can still be checked in ten years. |
+
+## One person, one voice
+
+![One year: one MitID sign-in, a new credential each month, and one pseudonym at a time](docs/images/one-year.svg)
+
+A pseudonym is a stand-in name. It stays the same from one message to the next,
+and it says nothing about who you are.
+
+* You have **one** pseudonym at a time.
+* You can swap it for a new one **three times a year**. A swap starts with the
+  next month.
+* You sign in with MitID **once a year**. In between, your device renews the
+  credential by itself every month.
+
+This lets a website say "at most three signed posts a day per person" without
+knowing who anyone is. A fresh start stays possible, but it is rationed.
+
+## Two ways to sign
+
+![A public post carries a tag for the day. A message bound to one platform carries a tag that lasts there](docs/images/two-ways.svg)
+
+**A public post** can be checked wherever it is copied. A website can count how
+many posts one person signs in a day. It cannot follow that person from one day
+to the next.
+
+**A message bound to one website** counts only there. The website sees the same
+person each time, month after month. That is what a dating profile, "one review
+per customer" or a ban that holds needs. No other website can recognise the
+person.
+
+## Checkable in ten years
+
+![A message signed in 2026 can still be checked in 2036, from a saved copy](docs/images/ten-years.svg)
+
+A credential lasts one month, but a signed message has to last much longer. So
+when a message is signed, a dated receipt is stored with its proof. The receipt
+shows that the proof existed while the credential was valid.
+
+Anyone can save the proof and its receipt as one small file. With that file the
+message can be checked years later, even with no service running.
+
+## What "verified" means
+
+| It tells you | It does not tell you |
+|---|---|
+| The text is exactly what was approved | That the text is true |
+| The person who approved it has a Danish CPR number | Who that person is |
+| | That they are a Danish citizen, or live in Denmark |
+| | That a human typed it |
+| | That the account posting it belongs to the signer |
+
+Signing is voluntary. A message without a code is simply unverified, and that
+is not held against it. If something is out of service, a message shows as
+"could not check", never as fake.
+
+## Who learns what
+
+| | Learns | Never learns |
+|---|---|---|
+| **MitID** | That you signed in to the issuer, once a year | What you write |
+| **The issuer** | That you have a CPR number, and that your device renews each month | What you sign, or where |
+| **The proof store** | A locked proof it cannot read, and the date it arrived | Who stored it, or what it says |
+| **A website** | A tag, to count posts or to recognise a returning member | Who you are |
+| **A reader** | That a registered person approved the text | Who you are |
+
+## What it would cost
+
+One MitID sign-in per person per year. At MitID's published wholesale price that
+is about DKK 0.19 per person per year, or roughly DKK 280,000 a year for 1.5
+million people.
+
+These figures come from public price lists found by search. They have not been
+confirmed with MitID. See [the MitID assessment](docs/mitid-integration.md).
+
+## Where it stands
+
+**Built and tested as a prototype:** the rules, a browser extension, a
+command-line tool, an issuer with a stand-in for MitID, a proof store, a
+moderator bot for Reddit, and a page for trying it out.
+
+**Open before any real use:**
+
+* **Permission.** Nobody has confirmed that MitID's terms allow a sign-in to be
+  turned into a reusable, anonymous credential. This is the first question to
+  settle.
+* **Review.** There has been no independent security review.
+* **Stolen devices.** A copied credential works until the end of its month.
+  Protection built into the device is needed.
+* **Bans.** A banned person can come back under a new pseudonym, up to three
+  times a year. Whether three is the right number is a political choice.
+* **Dates.** The date on a receipt is the proof store's word. Nothing
+  independent confirms it yet.
+* **Real websites.** It has been tested on two demo websites, not on existing
+  services. The Reddit bot has never run on Reddit.
+* **Text only.** Pictures, video and links are not covered.
+
+The full list is in the [threat model](spec/threat-model.md).
+
+## Common questions
+
+**Does this end anonymity online?**
+
+No. Signing is voluntary, and a signature never says who you are. It says one
+thing: that you are registered in Denmark.
+
+**Can the state see what I write?**
+
+No. MitID is used once a year, to hand out the credential. It is not contacted
+when you sign, and neither MitID nor the issuer can connect you to a message.
+
+**Can one person still flood a debate?**
+
+They can open many accounts, but they have one pseudonym. A website that limits
+signed posts per pseudonym limits them per person.
+
+**What about people without a CPR number?**
+
+They cannot sign with this credential. Their messages stay as they are today:
+unsigned, and without any warning label. Other credentials, for example from
+other countries, could be added in the same way.
+
+**Does "verified" mean the message is true?**
+
+No. It means a registered person stands behind exactly that text.
+
+## Read more
 
 | | |
 |---|---|
-| [`spec/protocol.md`](spec/protocol.md) | The protocol: canonicalization, marker, proof, sealing, verification |
-| [`spec/threat-model.md`](spec/threat-model.md) | What is defended, what is not, and what is still open |
-| [`spec/emergency-integration.md`](spec/emergency-integration.md) | The path from this demonstrator to emergency communications (Reyia) |
-| [`docs/acceptance.md`](docs/acceptance.md) | The paper's prototype acceptance criteria and the evidence for each |
-| [`docs/mitid-integration.md`](docs/mitid-integration.md) | What connecting to MitID would take, what sign-ins cost, and why renewal is yearly |
-| [`test-vectors/`](test-vectors/) | Vectors and an independent Python reference implementation |
-| `crates/civic-proof-core` | The protocol in Rust; no network I/O |
-| `crates/civic-proof-wasm` | The same code as WebAssembly |
-| `crates/civic-proof-cli` | `civic-proof`: sign, verify, export, withdraw from a terminal |
-| `crates/civic-proof-issuer` | Credential issuer with a **mock** identity broker |
-| `crates/civic-proof-resolver` | Stores sealed proofs so markers can stay short |
-| `crates/civic-proof-demo` | Two fictional platforms to post on: a microblog and a forum |
-| `extension/` | Browser extension: wallet, signing and in-page verification |
-| `playground/` | A single page that runs the whole flow in the browser, with an in-page mock issuer |
-| `e2e/` | End-to-end test in a real browser |
-
-## How it works, in one paragraph
-
-At enrollment the issuer checks the person's eligibility and signs a credential
-over a secret it never sees. The credential is renewed once a year. To sign a message, the wallet reduces the text to a
-canonical form, hashes it, and makes a zero-knowledge proof that it holds a valid
-credential, with the hash bound into that proof. The proof reveals the claim
-("Danish civil registration verified"), the issuer and the credential's validity
-period, and nothing about the holder; two proofs from the same person cannot be
-linked by their contents. The proof is encrypted under a random secret and stored
-at a resolver, and the secret becomes the marker. A verifier reads the marker,
-fetches and opens the proof, recomputes the hash from the text beside it, and
-checks the proof against the issuers it trusts.
-
-## Run the demo
-
-You need Rust 1.88 or newer with the `wasm32-unknown-unknown` target, Node.js 22
-or newer, and Chrome or Chromium.
-
-```sh
-rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.130 --locked
-scripts/dev.sh
-```
-
-`scripts/dev.sh` builds everything and starts the mock issuer, the resolver and
-the two demo platforms. Then:
-
-1. Open `chrome://extensions`, turn on *Developer mode*, choose *Load unpacked*
-   and select `extension/dist`.
-2. Click the extension's icon and choose **Get a demo credential**. Sign in as one
-   of the fictional people. Two of them are refused on purpose: one has no CPR
-   number, one authenticated at too low an assurance level.
-3. Open the microblog at <http://localhost:8801>, write something and press
-   **Sign** in the corner of the text field. A window owned by the extension shows
-   exactly the text that will be signed. Approve it, then post.
-4. The post shows a badge. Click it to see what was verified and what was not.
-5. Use *Copy* and paste the post into the forum at <http://localhost:8802>. It
-   verifies there too, although the forum stores and renders text differently.
-6. Change a word, or put the marker under different text. The badge turns to
-   *Does not match signed text* and shows no issuer or claim.
-
-![The approval window](docs/images/approve.png)
-
-![A marker copied beneath other text does not validate](docs/images/copied-marker.png)
-
-The same things from a terminal, as a second client:
-
-```console
-$ civic-proof enroll --issuer http://localhost:8787 --identity anna
-$ echo "Open standards are public infrastructure." | civic-proof sign > post.txt
-$ civic-proof verify < post.txt
-[cp1:DK:…]
-  VERIFIED: Danish civil registration verified [DEMO issuer – not a real credential]; message integrity verified; legal identity not disclosed by this proof
-$ sed 's/public/private/' post.txt | civic-proof verify
-[cp1:DK:…]
-  INVALID: the text does not match what was signed (it was altered, or the marker was copied onto other text)
-```
-
-`civic-proof` is at `target/debug/civic-proof` after a build. Exit status is 0
-for verified, 1 for invalid, expired or revoked, 2 for unavailable or unsigned.
-
-## Playground
-
-`scripts/build-playground.sh` builds a self-contained page into `playground/dist/`
-that runs the whole flow in one browser tab: enrollment, signing, checking, and
-what each party ends up holding. The cryptography is the same core compiled to
-WebAssembly; the issuer and the proof store are simulated in the page. Serve the
-three files from any static web server.
-
-## Tests
-
-```sh
-scripts/test.sh            # everything
-scripts/test.sh --no-e2e   # without the browser test
-```
-
-| Suite | What it shows |
-|---|---|
-| `cargo test --workspace` | 49 tests: protocol behaviour, the published vectors, property tests, resolver rules |
-| `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 133 vectors |
-| `npm test` in `extension/` | The WebAssembly build agrees on the same vectors |
-| `e2e/demo.test.mjs` | 16 scenarios in Chromium with the real extension, issuer and resolver |
-
-The browser test needs Playwright (`npm install` in `e2e/`, then
-`npx playwright install chromium`).
-
-## What a verified result means
-
-It means the text is exactly what was authorized, and that whoever authorized it
-held a credential for the stated claim from an issuer the verifier trusts.
-
-It does not mean the text is true, that a human typed it, who the person is, that
-they are a Danish citizen or live in Denmark, or that the account posting it is
-the person who signed it. A signed statement stays verifiable wherever it is
-copied, so the proof says nothing about who reposted it.
-
-Text without a marker gets no badge at all. Unsigned is not suspicious, and a
-proof that cannot be fetched is reported as unavailable, never as invalid.
-
-## Known limits
-
-The full list is in the [threat model](spec/threat-model.md). The ones that
-matter most:
-
-* No real identity provider, and a public demo issuer key.
-* No independent review of the protocol, the cryptographic library or the code.
-* A page can imitate the extension's badge. The extension's own popup has a
-  paste-and-check that a page cannot draw into.
-* The credential is kept in extension storage without hardware protection.
-* A resolver that chose to log could tie the network address that uploaded a
-  proof to the public message. No proxying is implemented.
-* Tested only against the two demo platforms here, not against real services.
-  Platforms that rewrite text, for example by shortening links, will break
-  verification by design.
-* Only text is covered: no images, attachments or link targets.
-* No mobile keyboard yet.
+| The idea, in full | [Concept paper](docs/concept-paper.md) |
+| What connecting to MitID would take | [MitID assessment](docs/mitid-integration.md) |
+| What can go wrong | [Threat model](spec/threat-model.md) |
+| The evidence behind each claim | [Acceptance evidence](docs/acceptance.md) |
+| Use in emergencies | [Emergency path](spec/emergency-integration.md) |
+| The exact technical rules | [Protocol](spec/protocol.md) |
+| Building, running and testing it | [For developers](docs/developers.md) |
 
 ## Licence
 

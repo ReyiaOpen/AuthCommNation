@@ -21,5 +21,13 @@
   ],
   "resolvers": [
     "http://localhost:8788"
+  ],
+  "receipt_keys": [
+    {
+      "kid": "demo-resolver-2026",
+      "alg": "Ed25519",
+      "public_key": "En1FoQJrAWhq-hZrYtiy9yqj2SEPX_DR9zJCRu1oLXo",
+      "status": "active"
+    }
   ]
 }

@@ -16,6 +16,8 @@
 //! * [`verify`] – verification results (verified / invalid / expired / revoked /
 //!   unavailable / unverified).
 //! * [`trust`] – verifier-side trust policy (accepted issuers, keys and claims).
+//! * [`renewal`] – monthly renewal that keeps a person to one pseudonym at a time.
+//! * [`receipt`] – signed storage receipts, for verifying long after a credential expired.
 //!
 //! **Status:** research prototype. Not security reviewed. See `spec/` in the repository.
 
@@ -28,9 +30,12 @@ pub mod claims;
 pub mod credential;
 pub mod date;
 pub mod error;
+mod jcs;
 pub mod lint;
 pub mod marker;
 pub mod proof;
+pub mod receipt;
+pub mod renewal;
 pub mod seal;
 pub mod trust;
 pub mod verify;
@@ -39,7 +44,8 @@ pub use credential::{Credential, IssuanceRequest, IssuanceResponse, IssuanceStat
 pub use date::Date;
 pub use error::Error;
 pub use marker::Marker;
-pub use proof::{authorize_text, create_proof, Authorization, ProofObject};
+pub use proof::{authorize_lasting, authorize_text, create_lasting_proof, create_proof, Authorization, ProofObject, Scope};
+pub use receipt::{receipt_date, Receipt, ReceiptSigningKey};
 pub use trust::TrustPolicy;
 pub use verify::{verify_marked, verify_proof, ProofSource, Status, Verification, VerifyContext};
 

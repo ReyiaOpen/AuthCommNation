@@ -1,0 +1,40 @@
+# AutoModerator rules to use alongside the Civic Proof moderator bot.
+#
+# AutoModerator can match patterns but cannot check a proof, so the checking is the
+# bot's job. These rules cover what pattern matching is good for. Paste the ones you
+# want into your subreddit's AutoModerator configuration
+# (https://www.reddit.com/r/YOURSUBREDDIT/wiki/config/automoderator).
+#
+# Written from Reddit's AutoModerator documentation and NOT tested on a live
+# subreddit. Try each rule in a test community before relying on it.
+
+---
+# Only the bot states a Civic Proof verdict. This catches comments from anyone else
+# that imitate one, so that a hand-typed "Verified" cannot pass for a check.
+# The bot's own replies are from a moderator account and are not affected.
+type: comment
+body (regex, includes): ['(?m)^\W{0,6}civic proof\W{0,6}[:·]\W{0,6}(verified|does not match|\d+ markers checked)']
+author:
+    is_moderator: false
+action: filter
+action_reason: "Imitates a Civic Proof verdict"
+---
+# Optional, and only if you run signed-only threads (the bot's "require" setting).
+# Sets aside comments with no marker at all as soon as they are posted, without
+# waiting for the bot's next look. The bot still checks that markers are genuine and
+# cover the whole comment.
+#
+# The marker pattern allows the backslashes Reddit's editor puts before brackets.
+type: comment
+parent_submission:
+    flair_text (full-exact): "Verified only"
+~body (regex, includes): ['\\?\[cp1:(?:[A-Z]{2}:)?[A-Za-z0-9_\\-]{22}\\?\]']
+author:
+    is_moderator: false
+action: remove
+action_reason: "No Civic Proof marker in a signed-only thread"
+comment: |
+    This thread accepts only signed comments. A comment here needs a verified
+    Civic Proof marker at its end, covering all of its text. Nothing is wrong
+    with unsigned comments elsewhere in this community.
+---

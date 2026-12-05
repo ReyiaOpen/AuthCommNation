@@ -7,11 +7,12 @@
 //! No function performs network I/O. Verification functions always return a result
 //! object; they throw only when the caller passes malformed configuration.
 
-use civic_proof_core::credential::{begin_issuance as core_begin, finish_issuance as core_finish};
+use civic_proof_core::credential::{begin_issuance as core_begin, begin_renewal as core_begin_renewal, finish_issuance as core_finish};
 use civic_proof_core::marker::{self, Marker};
+use civic_proof_core::renewal::create_renewal_proof;
 use civic_proof_core::{
-    authorize_text, b64, canon, claims, lint, seal, verify_marked, verify_proof, Credential, Date, IssuanceResponse, IssuanceState, ProofObject, ProofSource,
-    TrustPolicy, VerifyContext,
+    authorize_lasting as core_authorize_lasting, authorize_text, b64, canon, claims, lint, receipt_date as core_receipt_date, seal, verify_marked,
+    verify_proof, Authorization, Credential, Date, IssuanceResponse, IssuanceState, ProofObject, ProofSource, Receipt, TrustPolicy, VerifyContext,
 };
 use serde_json::json;
 use wasm_bindgen::prelude::*;
@@ -100,6 +101,25 @@ pub fn begin_issuance() -> Result<String, JsError> {
     Ok(json!({ "request": request, "state": state }).to_string())
 }
 
+/// Holder step 1 of a monthly renewal: like [`begin_issuance`], but committing again
+/// to the current pseudonym, so that next month's credential carries it on. To start
+/// a new pseudonym instead, use [`begin_issuance`].
+#[wasm_bindgen]
+pub fn begin_renewal(credential_json: &str) -> Result<String, JsError> {
+    let credential: Credential = serde_json::from_str(credential_json).map_err(err)?;
+    let (request, state) = core_begin_renewal(&credential).map_err(err)?;
+    Ok(json!({ "request": request, "state": state }).to_string())
+}
+
+/// The proof a wallet shows its issuer to renew: made with the credential being
+/// renewed, over the issuer's `challenge`. Returns the proof object as JSON.
+#[wasm_bindgen]
+pub fn renewal_proof(challenge: &str, credential_json: &str, policy_json: &str) -> Result<String, JsError> {
+    let credential: Credential = serde_json::from_str(credential_json).map_err(err)?;
+    let policy = TrustPolicy::from_json(policy_json).map_err(err)?;
+    Ok(create_renewal_proof(challenge, &credential, &policy).map_err(err)?.to_json())
+}
+
 /// Holder step 2 of enrollment. Verifies the issuer's response against the trust
 /// policy and returns the credential as JSON (secret: store it in the wallet only).
 #[wasm_bindgen]
@@ -118,15 +138,42 @@ pub fn finish_issuance(state_json: &str, response_json: &str, policy_json: &str)
 pub fn authorize(text: &str, credential_json: &str, policy_json: &str, today: &str, context: Option<String>) -> Result<String, JsError> {
     let credential: Credential = serde_json::from_str(credential_json).map_err(err)?;
     let policy = TrustPolicy::from_json(policy_json).map_err(err)?;
-    let auth = authorize_text(text, &credential, &policy, parse_date(today)?, context.as_deref()).map_err(err)?;
-    Ok(json!({
+    Ok(authorization_json(
+        authorize_text(text, &credential, &policy, parse_date(today)?, context.as_deref()).map_err(err)?,
+    ))
+}
+
+/// Like [`authorize`], with a pseudonym tag that lasts within `context` instead of
+/// one for the day: one identity per platform, or per thing reviewed.
+#[wasm_bindgen]
+pub fn authorize_lasting(text: &str, credential_json: &str, policy_json: &str, today: &str, context: &str) -> Result<String, JsError> {
+    let credential: Credential = serde_json::from_str(credential_json).map_err(err)?;
+    let policy = TrustPolicy::from_json(policy_json).map_err(err)?;
+    Ok(authorization_json(
+        core_authorize_lasting(text, &credential, &policy, parse_date(today)?, context).map_err(err)?,
+    ))
+}
+
+fn authorization_json(auth: Authorization) -> String {
+    json!({
         "marker": auth.marker.to_string(),
         "lookup_id": auth.lookup_id,
         "sealed": b64::encode(&auth.sealed),
         "proof": auth.proof,
         "canonical_text": auth.canonical_text,
     })
-    .to_string())
+    .to_string()
+}
+
+/// Returns the day a resolver's receipt shows a sealed proof to have been stored, or
+/// nothing unless the receipt is genuine, about exactly this proof, and signed by a
+/// receipt key the policy accepts. Pass the result to [`verify`] as `stored_on`: it
+/// is what lets a proof verify after its credential expired.
+#[wasm_bindgen]
+pub fn receipt_date(receipt_json: &str, lookup_id: &str, sealed: &str, policy_json: &str) -> Option<String> {
+    let receipt = Receipt::from_json(receipt_json.as_bytes()).ok()?;
+    let policy = TrustPolicy::from_json(policy_json).ok()?;
+    core_receipt_date(&receipt, lookup_id, &b64::decode(sealed).ok()?, &policy).map(|day| day.to_string())
 }
 
 /// Verifies `content` against the proof referenced by `marker`.
@@ -188,8 +235,9 @@ pub fn verify_exported(
 #[cfg(feature = "playground")]
 mod playground {
     use super::{err, parse_date};
+    use civic_proof_core::renewal::verify_renewal_proof;
     use civic_proof_core::trust::{TrustPolicy, TrustedIssuer};
-    use civic_proof_core::{claims, IssuanceRequest, IssuerSigningKey};
+    use civic_proof_core::{b64, claims, IssuanceRequest, IssuerSigningKey, ProofObject, ReceiptSigningKey};
     use wasm_bindgen::prelude::*;
 
     const ISSUER: &str = "playground-issuer.civic-proof.example";
@@ -198,6 +246,11 @@ mod playground {
 
     fn key() -> Result<IssuerSigningKey, JsError> {
         IssuerSigningKey::from_seed(ISSUER, KID, INSECURE_SEED).map_err(err)
+    }
+
+    /// The key the in-page proof store signs its receipts with. As public as the issuer's.
+    fn receipt_key() -> Result<ReceiptSigningKey, JsError> {
+        ReceiptSigningKey::from_seed("playground-store-1", INSECURE_SEED).map_err(err)
     }
 
     /// The trust policy that accepts the playground issuer, as JSON.
@@ -214,18 +267,43 @@ mod playground {
                 keys: vec![key()?.public_key_entry()],
             }],
             resolvers: vec![],
+            receipt_keys: vec![receipt_key()?.public_key_entry()],
         };
         serde_json::to_string(&policy).map_err(err)
     }
 
-    /// Issues a demo credential over the holder's blind commitment, valid for the
-    /// yearly period that contains `today`. Eligibility is the caller's business, as it is
-    /// the identity broker's in the real flow.
+    /// Issues the credential of a **new pseudonym** for the calendar month that
+    /// contains `day`. Eligibility and the rules on pseudonyms are the caller's
+    /// business, as they are the issuer's ledger's in the real flow.
     #[wasm_bindgen]
-    pub fn playground_issue(request_json: &str, today: &str) -> Result<String, JsError> {
+    pub fn playground_issue(request_json: &str, day: &str) -> Result<String, JsError> {
         let request: IssuanceRequest = serde_json::from_str(request_json).map_err(err)?;
-        let (valid_from, valid_until) = parse_date(today)?.yearly_period();
-        let response = key()?.issue(&request, claims::DK_CPR_REGISTERED, valid_from, valid_until).map_err(err)?;
-        serde_json::to_string(&response).map_err(err)
+        let (from, until) = parse_date(day)?.month_period();
+        serde_json::to_string(&key()?.issue(&request, claims::DK_CPR_REGISTERED, from, until).map_err(err)?).map_err(err)
+    }
+
+    /// Issues the next month's credential of an **existing pseudonym**: `nym_entropy`
+    /// is the issuer's part from that pseudonym's earlier response.
+    #[wasm_bindgen]
+    pub fn playground_reissue(request_json: &str, day: &str, nym_entropy: &str) -> Result<String, JsError> {
+        let request: IssuanceRequest = serde_json::from_str(request_json).map_err(err)?;
+        let (from, until) = parse_date(day)?.month_period();
+        serde_json::to_string(&key()?.reissue(&request, claims::DK_CPR_REGISTERED, from, until, nym_entropy).map_err(err)?).map_err(err)
+    }
+
+    /// The in-page proof store's signed receipt for having stored `sealed` (base64url)
+    /// under `lookup_id` on `day`, as JSON.
+    #[wasm_bindgen]
+    pub fn playground_receipt(lookup_id: &str, sealed: &str, day: &str) -> Result<String, JsError> {
+        let sealed = b64::decode(sealed).map_err(err)?;
+        Ok(receipt_key()?.sign(lookup_id, &sealed, parse_date(day)?).to_json())
+    }
+
+    /// Checks a renewal proof against `challenge` and returns the pseudonym's tag
+    /// toward the playground issuer.
+    #[wasm_bindgen]
+    pub fn playground_renewal_tag(challenge: &str, proof_json: &str) -> Result<String, JsError> {
+        let proof = ProofObject::from_json(proof_json.as_bytes()).map_err(err)?;
+        Ok(verify_renewal_proof(challenge, &proof, &key()?).map_err(err)?.tag)
     }
 }

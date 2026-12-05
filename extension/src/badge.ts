@@ -290,6 +290,9 @@ export class Badge {
     const meta: string[] = [];
     if (result?.issuer_name && result.claim) meta.push(`Issuer: ${result.issuer_name}`);
     if (result?.signed_on && result.claim) meta.push(`Signing date stated by the signer: ${result.signed_on}`);
+    if (result?.pseudonym && result.signed_on) {
+      meta.push(`Pseudonym tag for ${result.signed_on}: ${result.pseudonym.slice(0, 12)}… Every message this pseudonym signs that day carries the same tag.`);
+    }
     for (const warning of result?.warnings ?? []) meta.push(warning);
     for (const line of meta) note(line, 'meta');
   }

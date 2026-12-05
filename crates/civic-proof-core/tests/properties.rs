@@ -47,6 +47,7 @@ fn empty_policy() -> TrustPolicy {
         version: 1,
         issuers: vec![],
         resolvers: vec![],
+        receipt_keys: vec![],
     }
 }
 

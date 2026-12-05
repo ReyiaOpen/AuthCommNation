@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" role="img" aria-labelledby="t d">
+  <title id="t">Two ways to sign: a public post, or bound to one platform</title>
+  <desc id="d">A public post carries a tag that is the same for one person's posts that day and different the next day. A message bound to one platform carries a tag that stays the same on that platform month after month and is different on every other platform.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .title { font-size: 18px; font-weight: 700; }
+    .sub { font-size: 13px; fill: #55655f; }
+    .row { font-size: 13.5px; font-weight: 700; }
+    .chip { font-size: 13px; }
+    .tiny text { font-size: 11.5px; fill: #55655f; }
+    .cap { font-size: 14px; }
+    .panel { fill: #ffffff; stroke: #cdd6d3; stroke-width: 1.5; }
+  </style>
+  <rect width="800" height="330" rx="14" fill="#f3f6f5"/>
+
+  <rect class="panel" x="24" y="24" width="364" height="282" rx="12"/>
+  <text class="title" x="44" y="60">A public post</text>
+  <text class="sub" x="44" y="80">can be checked wherever it is copied</text>
+  <text class="row" x="44" y="124">Monday</text>
+  <g fill="#d6e4f5" stroke="#1b4b8f" stroke-width="1.5">
+    <rect x="124" y="104" width="76" height="30" rx="15"/><rect x="208" y="104" width="76" height="30" rx="15"/><rect x="292" y="104" width="76" height="30" rx="15"/>
+  </g>
+  <g class="chip" text-anchor="middle"><text x="162" y="124">tag 7F</text><text x="246" y="124">tag 7F</text><text x="330" y="124">tag 7F</text></g>
+  <text class="row" x="44" y="168">Tuesday</text>
+  <g fill="#d9efe4" stroke="#0b6b47" stroke-width="1.5">
+    <rect x="124" y="148" width="76" height="30" rx="15"/><rect x="208" y="148" width="76" height="30" rx="15"/>
+  </g>
+  <g class="chip" text-anchor="middle"><text x="162" y="168">tag C2</text><text x="246" y="168">tag C2</text></g>
+  <text class="cap" x="44" y="214"><tspan font-weight="700">Same day, same tag:</tspan> a platform can</text>
+  <text class="cap" x="44" y="234">limit how much one person posts.</text>
+  <text class="cap" x="44" y="262"><tspan font-weight="700">Next day, new tag:</tspan> nobody can follow</text>
+  <text class="cap" x="44" y="282">a person over time.</text>
+
+  <rect class="panel" x="412" y="24" width="364" height="282" rx="12"/>
+  <text class="title" x="432" y="60">Bound to one platform</text>
+  <text class="sub" x="432" y="80">counts only on that platform</text>
+  <g class="tiny" text-anchor="middle"><text x="566" y="98">Dec</text><text x="646" y="98">Jan</text><text x="726" y="98">Feb</text></g>
+  <text class="row" x="432" y="124">Dating site</text>
+  <g fill="#e6dcf5" stroke="#5b3a9a" stroke-width="1.5">
+    <rect x="530" y="104" width="72" height="30" rx="15"/><rect x="610" y="104" width="72" height="30" rx="15"/><rect x="690" y="104" width="72" height="30" rx="15"/>
+  </g>
+  <g class="chip" text-anchor="middle"><text x="566" y="124">tag M4</text><text x="646" y="124">tag M4</text><text x="726" y="124">tag M4</text></g>
+  <text class="row" x="432" y="168">Review site</text>
+  <g fill="#f6ebc6" stroke="#765600" stroke-width="1.5">
+    <rect x="530" y="148" width="72" height="30" rx="15"/><rect x="610" y="148" width="72" height="30" rx="15"/><rect x="690" y="148" width="72" height="30" rx="15"/>
+  </g>
+  <g class="chip" text-anchor="middle"><text x="566" y="168">tag X9</text><text x="646" y="168">tag X9</text><text x="726" y="168">tag X9</text></g>
+  <text class="cap" x="432" y="214"><tspan font-weight="700">Same tag every month:</tspan> one profile</text>
+  <text class="cap" x="432" y="234">per person, and a ban that holds.</text>
+  <text class="cap" x="432" y="262"><tspan font-weight="700">A different tag on each site:</tspan> two sites</text>
+  <text class="cap" x="432" y="282">cannot compare their users.</text>
+</svg>

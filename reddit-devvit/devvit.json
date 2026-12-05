@@ -1,0 +1,134 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "civic-proof-check",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "permissions": {
+    "reddit": true,
+    "redis": true,
+    "http": {
+      "enable": true,
+      "domains": []
+    }
+  },
+  "triggers": {
+    "onCommentCreate": "/internal/triggers/comment",
+    "onCommentUpdate": "/internal/triggers/comment",
+    "onPostCreate": "/internal/triggers/post",
+    "onPostUpdate": "/internal/triggers/post"
+  },
+  "scheduler": {
+    "tasks": {
+      "recheck": {
+        "endpoint": "/internal/scheduler/recheck"
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Civic Proof: check setup",
+        "description": "Shows whether this app can check markers here",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/self-check"
+      }
+    ]
+  },
+  "settings": {
+    "subreddit": {
+      "resolverUrl": {
+        "type": "string",
+        "label": "Proof store address",
+        "helpText": "The https address of the Civic Proof store to fetch proofs from. Its domain must be listed in this app's devvit.json and approved by Reddit. Without it nothing can be checked.",
+        "placeholder": "https://proofs.example.org"
+      },
+      "trustPolicy": {
+        "type": "paragraph",
+        "label": "Trust policy (JSON)",
+        "helpText": "Which issuers and keys to accept. Leave empty to use the built-in demo policy, whose results are all labelled as demo."
+      },
+      "replyVerified": {
+        "type": "boolean",
+        "label": "Reply under verified content",
+        "defaultValue": true
+      },
+      "replyOther": {
+        "type": "boolean",
+        "label": "Reply when a marker does not match or cannot be confirmed",
+        "defaultValue": true
+      },
+      "reportMismatch": {
+        "type": "boolean",
+        "label": "Report markers that do not match to the moderators",
+        "defaultValue": true
+      },
+      "removeMismatch": {
+        "type": "boolean",
+        "label": "Remove content whose marker does not match",
+        "defaultValue": false
+      },
+      "dailyLimit": {
+        "type": "number",
+        "label": "Daily limit per pseudonym",
+        "helpText": "How many signed messages one pseudonym may post here in a day. 0 means no limit. A person can hold at most five pseudonyms a year.",
+        "defaultValue": 0
+      },
+      "overLimitAction": {
+        "type": "select",
+        "label": "Messages over the daily limit",
+        "options": [
+          {
+            "label": "Report them",
+            "value": "report"
+          },
+          {
+            "label": "Remove them",
+            "value": "remove"
+          }
+        ],
+        "defaultValue": "report"
+      },
+      "requireFlair": {
+        "type": "string",
+        "label": "Signed-only threads: post flair",
+        "helpText": "In posts with exactly this flair, only fully signed comments stay. Leave empty to turn this off."
+      },
+      "requireAction": {
+        "type": "select",
+        "label": "Signed-only threads: what happens to other comments",
+        "options": [
+          {
+            "label": "Remove them",
+            "value": "remove"
+          },
+          {
+            "label": "Report them",
+            "value": "report"
+          }
+        ],
+        "defaultValue": "remove"
+      },
+      "requireNotice": {
+        "type": "boolean",
+        "label": "Signed-only threads: leave a short notice",
+        "defaultValue": true
+      },
+      "exempt": {
+        "type": "string",
+        "label": "Accounts to ignore",
+        "helpText": "Comma-separated user names. Moderators are always exempt from signed-only threads.",
+        "defaultValue": "AutoModerator"
+      },
+      "infoUrl": {
+        "type": "string",
+        "label": "Link added to replies as \"How this works\""
+      }
+    }
+  }
+}

@@ -8,3 +8,5 @@ node_modules/
 .DS_Store
 __pycache__/
 /playground/dist/
+/reddit-bot/config.json
+/reddit-bot/state.json*

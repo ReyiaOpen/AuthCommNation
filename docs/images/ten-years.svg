@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 246" role="img" aria-labelledby="t d">
+  <title id="t">A signed message can still be checked ten years later</title>
+  <desc id="d">On 5 December 2026 a message is signed and the proof store stamps the date. On 31 December 2026 the credential expires. In 2036 the message can still be verified, even offline, from a saved copy, because the dated receipt shows the proof existed in time.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .date { font-size: 14.5px; font-weight: 700; }
+    .body { font-size: 14px; }
+    .arc { font-size: 13.5px; fill: #1b4b8f; font-weight: 700; }
+    .note { font-size: 13.5px; fill: #55655f; }
+  </style>
+  <rect width="800" height="246" rx="14" fill="#f3f6f5"/>
+
+  <path d="M120 64C120 14 660 14 660 60" fill="none" stroke="#1b4b8f" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>
+  <path d="M653.5 53l6.5 9l6.5-9" fill="none" stroke="#1b4b8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="arc" x="390" y="54" text-anchor="middle">the dated receipt carries the proof past the expiry</text>
+
+  <line x1="60" y1="108" x2="482" y2="108" stroke="#55655f" stroke-width="2" stroke-linecap="round"/>
+  <path d="M488 98l-8 20M502 98l-8 20" fill="none" stroke="#55655f" stroke-width="2" stroke-linecap="round"/>
+  <line x1="506" y1="108" x2="740" y2="108" stroke="#55655f" stroke-width="2" stroke-linecap="round"/>
+
+  <text class="date" x="120" y="88" text-anchor="middle">5 Dec 2026</text>
+  <circle cx="120" cy="108" r="10" fill="#1b4b8f"/>
+  <text class="body" x="120" y="142" text-anchor="middle">Message signed.</text>
+  <text class="body" x="120" y="162" text-anchor="middle">The proof store</text>
+  <text class="body" x="120" y="182" text-anchor="middle">stamps the date.</text>
+
+  <text class="date" x="330" y="88" text-anchor="middle">31 Dec 2026</text>
+  <circle cx="330" cy="108" r="9" fill="#f3f6f5" stroke="#765600" stroke-width="2.5"/>
+  <text class="body" x="330" y="142" text-anchor="middle">The credential</text>
+  <text class="body" x="330" y="162" text-anchor="middle">expires.</text>
+
+  <text class="date" x="660" y="88" text-anchor="middle">2036</text>
+  <circle cx="660" cy="108" r="11" fill="#0b6b47"/>
+  <path d="M654.5 108.5l3.8 3.8l7-7.8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="body" x="660" y="142" text-anchor="middle">Still checkable,</text>
+  <text class="body" x="660" y="162" text-anchor="middle">even offline, from</text>
+  <text class="body" x="660" y="182" text-anchor="middle">a saved copy.</text>
+
+  <text class="note" x="400" y="222" text-anchor="middle">What has to be kept: the saved copy, the old keys, and trust in the date stamp.</text>
+</svg>

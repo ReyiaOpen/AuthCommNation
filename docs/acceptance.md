@@ -8,15 +8,49 @@ Run everything with `scripts/test.sh`. The browser scenarios are in
 [`e2e/demo.test.mjs`](../e2e/demo.test.mjs) and run in Chromium with the real
 extension against the real issuer, resolver and demo platforms.
 
+The demonstrator has since grown past the paper's seven criteria. The second
+table lists what was added and the evidence for it.
+
 | # | Criterion | Met | Evidence |
 |---|---|---|---|
 | 1 | A test credential holder can authorize a message through a browser client | Yes | Browser scenarios *enrollment issues a demo credential…*, *a holder signs a message on Chirp…*, *signing in a rich-text editor…* |
 | 2 | A second independent client verifies the original content and detects a meaningful alteration | Yes, with a caveat | Browser scenario *a second, independent client (the CLI)…*; the reverse direction in *a message signed with the CLI verifies in the browser* |
 | 3 | Copying text and marker between at least two supported platforms preserves verification | Yes, on demo platforms | Browser scenario *text and marker copied to a second platform still verify* |
 | 4 | A copied marker on different text does not validate | Yes | Browser scenario *a copied marker on different text does not validate*; vectors `altered-word`, `marker-moved-to-other-text`, `tampered-digest` |
-| 5 | The verifier distinguishes valid, invalid, unavailable and unsigned content | Yes | Browser scenarios *unsigned posts get no badge*, *editing a signed post…*, *a marker without a stored proof is unavailable, not invalid*; 35 proof vectors covering every outcome |
+| 5 | The verifier distinguishes valid, invalid, unavailable and unsigned content | Yes | Browser scenarios *unsigned posts get no badge*, *editing a signed post…*, *a marker without a stored proof is unavailable, not invalid*; 58 proof vectors covering every outcome |
 | 6 | No legal identity or raw CPR number is present in public proofs | Yes | Browser scenario *the published proof is sealed and reveals no identity*; Rust test `proofs_disclose_nothing_identifying_and_are_unlinkable` |
 | 7 | A threat model, canonicalization test vectors and a documented path to emergency integration are delivered | Yes | [`spec/threat-model.md`](../spec/threat-model.md), [`test-vectors/`](../test-vectors/), [`spec/emergency-integration.md`](../spec/emergency-integration.md) |
+
+## Added since: pseudonyms, renewal and the long term
+
+| Property | Evidence |
+|---|---|
+| A credential lasts one calendar month and the wallet renews it without a sign-in | Issuer tests `one_credential_a_month_and_the_pseudonym_continues`, `a_wallet_left_unused_picks_up_in_the_current_month`; browser scenario *a wallet renews without a sign-in…*, which renews over HTTP against the running issuer |
+| One pseudonym at a time; a change starts next month; three a year | Issuer tests `a_pseudonym_can_be_changed_from_the_next_month_three_a_year`, `a_change_at_the_turn_of_the_year_is_the_new_years_first`, `signing_in_again_starts_a_new_pseudonym_next_month_and_retires_the_old_wallet` |
+| A wallet that changes pseudonym without asking is found out | Issuer test `a_wallet_that_changes_pseudonym_without_asking_is_found_out_at_the_next_renewal`; core test `the_issuer_sees_at_renewal_whether_the_pseudonym_is_still_the_same` |
+| The yearly sign-in keeps the pseudonym | Issuer test `a_pseudonym_outlives_the_yearly_sign_in`; the same browser scenario |
+| A platform can count one pseudonym's messages per day | Core tests on the day tag; vectors `pseudonym-same-day`, `pseudonym-next-day`, `tampered-pseudonym-other-day`; Reddit bot tests of the daily limit |
+| A platform can ask for an identity that lasts there and nowhere else | Vectors `lasting-tag`, `lasting-tag-next-month`, `lasting-tag-other-context`, `tampered-scope-removed`; playground scenarios *a review is bound to its product…* and *a dating profile keeps one tag…* |
+| The tag a wallet shows its issuer cannot be obtained by a platform | Core test of the reserved context at every signing entry point |
+| What verified once verifies ten years later, offline | Core test `what_verified_once_still_verifies_ten_years_later`; browser scenario *ten years on, the archived bundle still verifies with no service running*; vectors `ten-years-later`, `stored-on-the-last-day-of-validity`, `stored-the-day-after-validity` |
+| A receipt cannot be forged, redated or reused | 11 receipt vectors, checked by the Rust core, the WebAssembly build and the Python reference's own Ed25519 |
+| Revoking an issuer key keeps the proofs stored before the revocation | Vectors `revoked-key-stored-before-revocation`, `revoked-key-stored-on-the-revocation-day` |
+
+What this evidence does not show:
+
+* Time is simulated. No test waits for a month to turn. The issuer's rules are
+  tested with dates passed in, the playground has a page date that can be moved,
+  and the browser scenario renews for the coming month, which the issuer allows at
+  any time. The extension's own renewal when a new month begins has not been run
+  across a real month boundary.
+* The ten-year tests change the date the verifier is told. They show that the
+  rules allow verification after ten years. They cannot show that the keys will
+  be kept listed, that the bundle will be kept, or that the cryptography will
+  still be sound (see [protocol, section 11](../spec/protocol.md)).
+* Lasting tags are implemented in the core, the command-line client and the
+  playground. The browser extension and the Reddit bots do not use them yet.
+* The issuer's ledger lives in memory. Restarting the demo issuer forgets every
+  enrollment, and wallets then start a new pseudonym at their next sign-in.
 
 ## What the evidence does not show
 
@@ -43,8 +77,9 @@ test has been run against an existing social platform.
 are covered by the vectors and the Rust tests but not by a browser scenario.
 
 **Criterion 6.** By construction as well as by test: the issuer receives only a
-commitment to the holder's secret, a proof discloses the claim, the issuer and the
-credential's validity period, and the resolver stores ciphertext. What can still
+commitment to the holder's part of the pseudonym secret, a proof discloses the
+claim, the issuer, the credential's validity period and a pseudonym tag for the
+day or for one platform, and the resolver stores ciphertext. What can still
 identify a signer is listed in the threat model, section 4.
 
 ## Not covered by any automated test

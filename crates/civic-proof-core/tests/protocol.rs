@@ -1,7 +1,8 @@
 //! End-to-end protocol tests: issuance, authorization, verification outcomes.
 
-use civic_proof_core::credential::{begin_issuance, finish_issuance};
+use civic_proof_core::credential::{begin_issuance, begin_renewal, finish_issuance};
 use civic_proof_core::marker::{signed_segments, Marker};
+use civic_proof_core::renewal::{create_renewal_proof, renewal_context, verify_renewal_proof};
 use civic_proof_core::trust::{KeyStatus, TrustPolicy, TrustedIssuer};
 use civic_proof_core::verify::{Reason, Status};
 use civic_proof_core::*;
@@ -29,6 +30,7 @@ fn policy_for(key: &IssuerSigningKey) -> TrustPolicy {
             keys: vec![key.public_key_entry()],
         }],
         resolvers: vec![],
+        receipt_keys: vec![],
     }
 }
 
@@ -204,6 +206,7 @@ fn untrusted_issuer_is_indeterminate() {
         version: 1,
         issuers: vec![],
         resolvers: vec![],
+        receipt_keys: vec![],
     };
     let v = verify_proof(TEXT, &proof, &empty, &ctx("2026-12-04"));
     assert_eq!((v.status, v.reason), (Status::Unavailable, Reason::UnknownIssuer));
@@ -291,38 +294,29 @@ fn context_binding() {
 #[test]
 fn proofs_disclose_nothing_identifying_and_are_unlinkable() {
     let (_, policy, credential) = setup();
+    let blank = |p: &ProofObject| ProofObject {
+        proof: String::new(),
+        nym: String::new(),
+        ..p.clone()
+    };
     let a = create_proof(TEXT, &credential, &policy, d("2026-12-04"), None).unwrap();
     let b = create_proof(TEXT, &credential, &policy, d("2026-12-04"), None).unwrap();
-    // Same holder, same text: every public field is identical except the randomized proof.
+    // Same holder, same text, same day: the proofs are freshly randomized, and every
+    // other public field is identical.
     assert_ne!(a.proof, b.proof);
-    assert_eq!(
-        ProofObject {
-            proof: String::new(),
-            ..a.clone()
-        },
-        ProofObject {
-            proof: String::new(),
-            ..b.clone()
-        }
-    );
+    assert_eq!(blank(&a), blank(&b));
 
-    // Two different holders enrolled in the same period produce proofs with identical
-    // public attributes: nothing in the proof object tells them apart.
+    // Two different holders enrolled in the same period produce proofs whose public
+    // attributes are identical apart from the day tag.
     let key = issuer_key(1);
     let other_holder = enroll(&key, &policy);
     let c = create_proof(TEXT, &other_holder, &policy, d("2026-12-04"), None).unwrap();
-    assert_eq!(
-        ProofObject {
-            proof: String::new(),
-            ..a.clone()
-        },
-        ProofObject { proof: String::new(), ..c }
-    );
+    assert_eq!(blank(&a), blank(&c));
 
     // The public proof contains only the documented fields; none of the wallet secrets.
     let wallet: serde_json::Value = serde_json::to_value(&credential).unwrap();
     let json = a.to_json();
-    for secret in ["signature", "holder_secret", "prover_blind"] {
+    for secret in ["signature", "nym_secret", "prover_blind"] {
         let value = wallet[secret].as_str().unwrap();
         assert!(!json.contains(value), "{secret} leaked");
     }
@@ -340,6 +334,7 @@ fn proofs_disclose_nothing_identifying_and_are_unlinkable() {
             "digest",
             "issuer",
             "kid",
+            "nym",
             "proof",
             "signed_on",
             "v",
@@ -415,4 +410,250 @@ fn hint_mismatch_is_only_a_warning() {
     assert_eq!(v.status, Status::Verified);
     assert_eq!(v.jurisdiction.as_deref(), Some("DK"));
     assert_eq!(v.warnings.len(), 1);
+}
+
+#[test]
+fn the_day_tag_links_one_pseudonym_within_one_day_and_nothing_else() {
+    let (key, policy, credential) = setup();
+    let tag = |text: &str, credential: &Credential, day: &str| create_proof(text, credential, &policy, d(day), None).unwrap().nym;
+
+    // One pseudonym, one day: the same tag whatever is signed. This is what lets a
+    // platform count a pseudonym's messages in a day.
+    let today = tag(TEXT, &credential, "2026-12-04");
+    assert_eq!(today, tag("Something else entirely.", &credential, "2026-12-04"));
+    assert_eq!(b64::decode(&today).unwrap().len(), 48);
+
+    // Another day: an unrelated tag, so days cannot be linked to each other.
+    let tomorrow = tag(TEXT, &credential, "2026-12-05");
+    assert_ne!(today, tomorrow);
+    assert_eq!(tomorrow, tag(TEXT, &credential, "2026-12-05"));
+
+    // Another credential is another pseudonym, even for the same person at the same
+    // issuer: holder and issuer both contribute fresh randomness to its secret.
+    let second = enroll(&key, &policy);
+    assert_ne!(today, tag(TEXT, &second, "2026-12-04"));
+
+    // A proof bound to an application context is tagged inside that context: a
+    // witness's report cannot be linked to their public messages of the same day,
+    // nor to their reports in another incident, but repeats within one incident can.
+    let in_context = |context: &str| create_proof(TEXT, &credential, &policy, d("2026-12-04"), Some(context)).unwrap().nym;
+    let incident = in_context("reyia:incident:2026-000123");
+    assert_ne!(incident, today);
+    assert_ne!(incident, in_context("reyia:incident:2026-000999"));
+    assert_eq!(incident, in_context("reyia:incident:2026-000123"));
+
+    // A verifier reports the tag only for a proof that covers the content.
+    let auth = authorize_text(TEXT, &credential, &policy, d("2026-12-04"), None).unwrap();
+    let v = verify_marked(TEXT, &auth.marker, ProofSource::Sealed(&auth.sealed), &policy, &ctx("2026-12-04"));
+    assert_eq!(v.pseudonym.as_deref(), Some(today.as_str()));
+    let altered = verify_marked("Altered.", &auth.marker, ProofSource::Sealed(&auth.sealed), &policy, &ctx("2026-12-04"));
+    assert_eq!(altered.pseudonym, None);
+}
+
+#[test]
+fn a_tag_cannot_be_swapped_forged_or_moved_to_another_day() {
+    let (key, policy, credential) = setup();
+    let other = enroll(&key, &policy);
+    let proof = create_proof(TEXT, &credential, &policy, d("2026-12-04"), None).unwrap();
+    let verdict = |p: &ProofObject, today: &str| {
+        let v = verify_proof(TEXT, p, &policy, &ctx(today));
+        (v.status, v.reason, v.pseudonym)
+    };
+    assert_eq!(verdict(&proof, "2026-12-04"), (Status::Verified, Reason::Ok, Some(proof.nym.clone())));
+
+    // Someone else's genuine tag for the same day.
+    let borrowed = create_proof(TEXT, &other, &policy, d("2026-12-04"), None).unwrap().nym;
+    // The signer's own genuine tag for another day (to dodge a daily count).
+    let own_other_day = create_proof(TEXT, &credential, &policy, d("2026-12-05"), None).unwrap().nym;
+    for nym in [
+        borrowed,
+        own_other_day,
+        String::new(),
+        "AAAA".into(),
+        b64::encode([0u8; 48]),
+        b64::encode([0xffu8; 48]),
+    ] {
+        let forged = ProofObject { nym, ..proof.clone() };
+        assert_eq!(verdict(&forged, "2026-12-04"), (Status::Invalid, Reason::BadProof, None), "{}", forged.nym);
+    }
+    // Moving the stated day moves the tag's scope, which the proof does not cover.
+    let redated = ProofObject {
+        signed_on: d("2026-12-05"),
+        ..proof.clone()
+    };
+    assert_eq!(verdict(&redated, "2026-12-05"), (Status::Invalid, Reason::BadProof, None));
+}
+
+/// Issues the next month's credential the way the issuer does at renewal.
+fn renew(key: &IssuerSigningKey, policy: &TrustPolicy, current: &Credential, entropy: &str, keep_pseudonym: bool, month: (&str, &str)) -> Credential {
+    let (request, state) = if keep_pseudonym {
+        begin_renewal(current).unwrap()
+    } else {
+        begin_issuance().unwrap()
+    };
+    let response = key.reissue(&request, claims::DK_CPR_REGISTERED, d(month.0), d(month.1), entropy).unwrap();
+    finish_issuance(&state, &response, policy).unwrap()
+}
+
+#[test]
+fn a_renewed_credential_carries_the_same_pseudonym_into_the_next_month() {
+    let key = issuer_key(1);
+    let policy = policy_for(&key);
+    let (request, state) = begin_issuance().unwrap();
+    let first_response = key.issue(&request, claims::DK_CPR_REGISTERED, d("2026-12-01"), d("2026-12-31")).unwrap();
+    let december = finish_issuance(&state, &first_response, &policy).unwrap();
+    let january = renew(&key, &policy, &december, &first_response.nym_entropy, true, ("2027-01-01", "2027-01-31"));
+
+    // Months do not overlap: each credential signs only inside its own month.
+    assert_eq!(
+        create_proof(TEXT, &december, &policy, d("2027-01-01"), None).unwrap_err(),
+        Error::CredentialNotValid
+    );
+    assert_eq!(
+        create_proof(TEXT, &january, &policy, d("2026-12-31"), None).unwrap_err(),
+        Error::CredentialNotValid
+    );
+
+    // The same pseudonym: its lasting tag on a platform is the same in both months.
+    let lasting = |credential: &Credential, day: &str, context: &str| create_lasting_proof(TEXT, credential, &policy, d(day), context).unwrap().nym;
+    let profile = lasting(&december, "2026-12-04", "dating.example");
+    assert_eq!(profile, lasting(&december, "2026-12-20", "dating.example"));
+    assert_eq!(profile, lasting(&january, "2027-01-15", "dating.example"));
+    // On another platform it is someone else entirely, and day tags are unrelated to both.
+    assert_ne!(profile, lasting(&december, "2026-12-04", "reviews.example/product/17"));
+    assert_ne!(
+        profile,
+        create_proof(TEXT, &december, &policy, d("2026-12-04"), Some("dating.example")).unwrap().nym
+    );
+
+    // A verifier that expects the platform's context sees the lasting tag and its scope.
+    let proof = create_lasting_proof(TEXT, &january, &policy, d("2027-01-15"), "dating.example").unwrap();
+    let expecting = |context: Option<&str>| VerifyContext {
+        today: d("2027-01-15"),
+        stored_on: None,
+        expected_context: context.map(str::to_owned),
+    };
+    let v = verify_proof(TEXT, &proof, &policy, &expecting(Some("dating.example")));
+    assert_eq!(
+        (v.status, v.pseudonym, v.pseudonym_scope),
+        (Status::Verified, Some(profile), Some(Scope::Context))
+    );
+    assert_eq!(verify_proof(TEXT, &proof, &policy, &expecting(None)).reason, Reason::ContextMismatch);
+    // The scope is part of what is signed: a lasting tag cannot be passed off as a day tag.
+    let relabelled = ProofObject {
+        scope: Scope::Day,
+        ..proof.clone()
+    };
+    assert_eq!(
+        verify_proof(TEXT, &relabelled, &policy, &expecting(Some("dating.example"))).reason,
+        Reason::BadProof
+    );
+    assert_eq!(create_lasting_proof(TEXT, &january, &policy, d("2027-01-15"), "").unwrap_err(), Error::Context);
+
+    // A wallet that commits to a new secret at renewal gets a new pseudonym.
+    let swapped = renew(&key, &policy, &december, &first_response.nym_entropy, false, ("2027-01-01", "2027-01-31"));
+    assert_ne!(
+        lasting(&swapped, "2027-01-15", "dating.example"),
+        lasting(&january, "2027-01-15", "dating.example")
+    );
+}
+
+#[test]
+fn the_issuer_sees_at_renewal_whether_the_pseudonym_is_still_the_same() {
+    let key = issuer_key(1);
+    let policy = policy_for(&key);
+    let (request, state) = begin_issuance().unwrap();
+    let response = key.issue(&request, claims::DK_CPR_REGISTERED, d("2026-12-01"), d("2026-12-31")).unwrap();
+    let december = finish_issuance(&state, &response, &policy).unwrap();
+    let january = renew(&key, &policy, &december, &response.nym_entropy, true, ("2027-01-01", "2027-01-31"));
+    let swapped = renew(&key, &policy, &january, &response.nym_entropy, false, ("2027-02-01", "2027-02-28"));
+
+    let evidence = |credential: &Credential, challenge: &str| {
+        verify_renewal_proof(challenge, &create_renewal_proof(challenge, credential, &policy).unwrap(), &key).unwrap()
+    };
+    let first = evidence(&december, "challenge-1");
+    assert_eq!((first.valid_from, first.claim.as_str()), (d("2026-12-01"), "DK_CPR_REGISTERED"));
+    // Same pseudonym, same tag toward the issuer, month after month and challenge after challenge.
+    assert_eq!(first.tag, evidence(&january, "challenge-2").tag);
+    // A changed pseudonym shows.
+    assert_ne!(first.tag, evidence(&swapped, "challenge-3").tag);
+    // The tag is the issuer's alone: no tag the pseudonym shows in public matches it.
+    assert_ne!(first.tag, create_proof(TEXT, &december, &policy, d("2026-12-04"), None).unwrap().nym);
+    assert_ne!(
+        first.tag,
+        create_lasting_proof(TEXT, &december, &policy, d("2026-12-04"), "dating.example").unwrap().nym
+    );
+
+    // A renewal proof answers one challenge, for one issuer, and nothing else passes for one.
+    let proof = create_renewal_proof("challenge-1", &december, &policy).unwrap();
+    assert_eq!(verify_renewal_proof("challenge-2", &proof, &key).unwrap_err(), Error::RenewalProof);
+    assert_eq!(verify_renewal_proof("challenge-1", &proof, &issuer_key(2)).unwrap_err(), Error::RenewalProof);
+    let public = create_proof("challenge-1", &december, &policy, d("2026-12-04"), None).unwrap();
+    assert_eq!(verify_renewal_proof("challenge-1", &public, &key).unwrap_err(), Error::RenewalProof);
+    // Nor can a renewal proof be shown anywhere as a message.
+    assert_eq!(verify_proof("challenge-1", &proof, &policy, &ctx("2026-12-04")).reason, Reason::ContextMismatch);
+
+    // The context of renewal proofs is reserved. A platform that asked a wallet to sign
+    // under it would be shown the tag the issuer sees, and the issuer knows whose it is.
+    let reserved = renewal_context(ISSUER);
+    let day = d("2026-12-04");
+    assert_eq!(create_proof(TEXT, &december, &policy, day, Some(&reserved)).unwrap_err(), Error::Context);
+    assert_eq!(create_lasting_proof(TEXT, &december, &policy, day, &reserved).unwrap_err(), Error::Context);
+    assert_eq!(authorize_text(TEXT, &december, &policy, day, Some(&reserved)).unwrap_err(), Error::Context);
+    assert_eq!(
+        authorize_lasting(TEXT, &december, &policy, day, "civic-proof/anything").unwrap_err(),
+        Error::Context
+    );
+}
+
+#[test]
+fn what_verified_once_still_verifies_ten_years_later() {
+    let (key, policy, credential) = setup();
+    let auth = authorize_text(TEXT, &credential, &policy, d("2026-12-04"), None).unwrap();
+    let resolver = ReceiptSigningKey::from_seed("resolver-2026", &[9u8; 32]).unwrap();
+    let receipt = resolver.sign(&auth.lookup_id, &auth.sealed, d("2026-12-04"));
+
+    // Ten years on: the issuer and the resolver have long moved to new keys, and the
+    // old ones are kept in the policy as retired.
+    let mut later = policy_for(&key);
+    later.issuers[0].keys[0].status = KeyStatus::Retired;
+    later.receipt_keys = vec![civic_proof_core::trust::ReceiptKey {
+        status: KeyStatus::Retired,
+        ..resolver.public_key_entry()
+    }];
+    let verify = |policy: &TrustPolicy, stored_on: Option<Date>| {
+        let v = verify_marked(
+            TEXT,
+            &auth.marker,
+            ProofSource::Sealed(&auth.sealed),
+            policy,
+            &VerifyContext {
+                today: d("2036-12-04"),
+                stored_on,
+                expected_context: None,
+            },
+        );
+        (v.status, v.reason)
+    };
+    let stored_on = receipt_date(&receipt, &auth.lookup_id, &auth.sealed, &later);
+    assert_eq!(stored_on, Some(d("2026-12-04")));
+    assert_eq!(verify(&later, stored_on), (Status::Verified, Reason::OkHistorical));
+    // Without evidence of when the proof existed, an old proof is only "expired".
+    assert_eq!(verify(&later, None), (Status::Expired, Reason::CredentialExpired));
+    // A receipt for a day after the credential ran out is no evidence either.
+    assert_eq!(verify(&later, Some(d("2027-02-10"))), (Status::Expired, Reason::CredentialExpired));
+
+    // The issuer key is compromised in 2030 and revoked. Proofs shown to predate the
+    // revocation stand; everything else under that key falls.
+    later.issuers[0].keys[0].status = KeyStatus::Revoked;
+    later.issuers[0].keys[0].revoked_on = Some(d("2030-06-01"));
+    assert_eq!(verify(&later, stored_on), (Status::Verified, Reason::OkHistorical));
+    assert_eq!(verify(&later, None), (Status::Revoked, Reason::KeyRevoked));
+    assert_eq!(verify(&later, Some(d("2030-06-01"))), (Status::Revoked, Reason::KeyRevoked));
+    later.issuers[0].keys[0].revoked_on = None;
+    assert_eq!(
+        verify(&later, stored_on),
+        (Status::Revoked, Reason::KeyRevoked),
+        "revoked with no date: nothing is known to predate it"
+    );
 }

@@ -8,7 +8,7 @@
 
 use crate::date::Date;
 use crate::marker::Marker;
-use crate::proof::ProofObject;
+use crate::proof::{ProofObject, Scope};
 use crate::trust::{KeyStatus, TrustPolicy};
 use crate::{b64, canon, claims, seal, PROTOCOL_VERSION};
 use serde::Serialize;
@@ -115,6 +115,16 @@ pub struct Verification {
     /// Day a resolver reports having first stored the proof, if supplied.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stored_on: Option<Date>,
+    /// The pseudonym tag for the `signed_on` day: equal for every message the same
+    /// credential signed that day, unrelated across days and credentials. A platform
+    /// that counts messages per pseudonym must also check that `signed_on` is the day
+    /// it received the message.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pseudonym: Option<String>,
+    /// What the tag is scoped to: the signing day, or the proof's context alone, in
+    /// which case it lasts as long as the pseudonym.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pseudonym_scope: Option<Scope>,
     /// Non-fatal observations, for example a marker hint that disagrees with the proof.
     pub warnings: Vec<String>,
 }
@@ -136,6 +146,8 @@ impl Verification {
             signed_on: None,
             valid_until: None,
             stored_on: None,
+            pseudonym: None,
+            pseudonym_scope: None,
             warnings: Vec::new(),
         }
     }
@@ -219,14 +231,19 @@ pub fn verify_proof(content: &str, proof: &ProofObject, policy: &TrustPolicy, ct
     v.signed_on = Some(proof.signed_on);
     v.valid_until = Some(proof.valid_until);
     v.stored_on = ctx.stored_on;
+    v.pseudonym = Some(proof.nym.clone());
+    v.pseudonym_scope = Some(proof.scope);
     v.integrity = true;
 
-    if key.status == KeyStatus::Revoked {
+    // A revoked key voids its proofs, except those shown to have existed before the
+    // revocation: what was sound when it was made stays verifiable.
+    let predates_revocation = matches!((key.revoked_on, ctx.stored_on), (Some(revoked), Some(stored)) if stored < revoked);
+    if key.status == KeyStatus::Revoked && !predates_revocation {
         v.status = Status::Revoked;
         v.reason = Reason::KeyRevoked;
         return v;
     }
-    if ctx.today > proof.valid_until {
+    if ctx.today > proof.valid_until || key.status == KeyStatus::Revoked {
         // The credential is no longer current. The signer-asserted date is not proof
         // of time; only a resolver's record that the proof already existed while the
         // credential was valid makes this a historically valid authorization.
