@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="da" viewBox="0 0 800 336" role="img" aria-labelledby="t d">
+  <title id="t">Sådan slider falske stemmer en debat ned, og her bryder underskrevne beskeder kredsløbet</title>
+  <desc id="d">Et kredsløb i fire trin. Der kommer flere falske stemmer, fra fremmede stater, betalte farme og kunstig intelligens. Læserne mister tilliden, fordi enhver stemme kan være falsk. Folk skriver mindre. De falske fylder så mere i det, der er tilbage, og kredsløbet begynder forfra. Det, der er tilbage, er mindre værd at læse, for mennesker og for platformen. Underskrevne beskeder bryder kredsløbet mellem første og andet trin, fordi læserne kan se, hvilke stemmer der er rigtige mennesker.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .name { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 13px; fill: #55655f; }
+    .mid { font-size: 15px; }
+    .fix { font-size: 13.5px; font-weight: 700; }
+    .box { fill: #ffffff; stroke: #a32828; stroke-width: 1.5; }
+    .loop { fill: none; stroke: #a32828; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <rect width="800" height="336" rx="14" fill="#f3f6f5"/>
+
+  <rect class="box" x="56" y="36" width="240" height="64" rx="12"/>
+  <text class="name" x="72" y="63">Flere falske stemmer</text>
+  <text class="sub" x="72" y="84">fremmede stater, betalte farme, AI</text>
+
+  <rect class="box" x="504" y="36" width="240" height="64" rx="12"/>
+  <text class="name" x="520" y="63">Læserne mister tilliden</text>
+  <text class="sub" x="520" y="84">enhver stemme kan være falsk</text>
+
+  <rect class="box" x="504" y="236" width="240" height="64" rx="12"/>
+  <text class="name" x="520" y="263">Folk skriver mindre</text>
+  <text class="sub" x="520" y="284">hvorfor diskutere med en maskine?</text>
+
+  <rect class="box" x="56" y="236" width="240" height="64" rx="12"/>
+  <text class="name" x="72" y="263">De falske fylder mere</text>
+  <text class="sub" x="72" y="284">i det, der er tilbage</text>
+
+  <g class="loop">
+    <path d="M304 68H494m-8-7l8 7l-8 7"/>
+    <path d="M624 108V226m-7-8l7 8l7-8"/>
+    <path d="M496 268H306m8-7l-8 7l8 7"/>
+    <path d="M176 228V110m-7 8l7-8l7 8"/>
+  </g>
+
+  <line x1="400" y1="52" x2="400" y2="84" stroke="#0b6b47" stroke-width="5" stroke-linecap="round"/>
+  <text class="fix" x="400" y="120" text-anchor="middle" style="fill:#0b6b47">Underskrevne beskeder bryder kredsløbet her:</text>
+  <text class="fix" x="400" y="139" text-anchor="middle" style="fill:#0b6b47">læserne kan se, hvilke stemmer der er rigtige mennesker</text>
+
+  <text class="mid" x="400" y="186" text-anchor="middle">Det, der er tilbage, er mindre værd at læse,</text>
+  <text class="mid" x="400" y="208" text-anchor="middle">for mennesker og for platformen.</text>
+</svg>

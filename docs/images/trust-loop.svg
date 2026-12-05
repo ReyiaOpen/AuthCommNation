@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 336" role="img" aria-labelledby="t d">
+  <title id="t">How fake voices wear a debate down, and where signed messages break the loop</title>
+  <desc id="d">A loop of four steps. More fake voices appear, from foreign states, paid farms and AI. Readers stop believing, because any voice could be fake. Real people post less. Fakes then make up a bigger share of what is left, and the loop starts again. What is left is less worth reading, for people and for the platform. Signed messages break the loop between the first and second step, because readers can see which voices are real people.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .name { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 13px; fill: #55655f; }
+    .mid { font-size: 15px; }
+    .fix { font-size: 13.5px; font-weight: 700; }
+    .box { fill: #ffffff; stroke: #a32828; stroke-width: 1.5; }
+    .loop { fill: none; stroke: #a32828; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <rect width="800" height="336" rx="14" fill="#f3f6f5"/>
+
+  <rect class="box" x="56" y="36" width="240" height="64" rx="12"/>
+  <text class="name" x="72" y="63">More fake voices</text>
+  <text class="sub" x="72" y="84">foreign states, paid farms, AI</text>
+
+  <rect class="box" x="504" y="36" width="240" height="64" rx="12"/>
+  <text class="name" x="520" y="63">Readers stop believing</text>
+  <text class="sub" x="520" y="84">any voice could be fake</text>
+
+  <rect class="box" x="504" y="236" width="240" height="64" rx="12"/>
+  <text class="name" x="520" y="263">Real people post less</text>
+  <text class="sub" x="520" y="284">why argue with a machine?</text>
+
+  <rect class="box" x="56" y="236" width="240" height="64" rx="12"/>
+  <text class="name" x="72" y="263">Fakes are a bigger share</text>
+  <text class="sub" x="72" y="284">of what is left</text>
+
+  <g class="loop">
+    <path d="M304 68H494m-8-7l8 7l-8 7"/>
+    <path d="M624 108V226m-7-8l7 8l7-8"/>
+    <path d="M496 268H306m8-7l-8 7l8 7"/>
+    <path d="M176 228V110m-7 8l7-8l7 8"/>
+  </g>
+
+  <line x1="400" y1="52" x2="400" y2="84" stroke="#0b6b47" stroke-width="5" stroke-linecap="round"/>
+  <text class="fix" x="400" y="120" text-anchor="middle" style="fill:#0b6b47">Signed messages break the loop here:</text>
+  <text class="fix" x="400" y="139" text-anchor="middle" style="fill:#0b6b47">readers can see which voices are real people</text>
+
+  <text class="mid" x="400" y="186" text-anchor="middle">What is left is less worth reading,</text>
+  <text class="mid" x="400" y="208" text-anchor="middle">for people and for the platform.</text>
+</svg>

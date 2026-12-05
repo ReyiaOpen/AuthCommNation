@@ -24,6 +24,70 @@ I think Denmark needs a broader discussion about digital sovereignty.
 > sign-in is a stand-in with made-up people, and nobody outside the project has
 > reviewed the security. It shows that the idea works. It is not ready for use.
 
+## What it could help with
+
+![Today one person can look like a crowd. With signed messages each registered person counts once](docs/images/problems.svg)
+
+Civic Proof helps where the trouble is not knowing whether a voice is a real
+person, or how many people are really speaking.
+
+| Problem today | What changes | What it does not fix |
+|---|---|---|
+| **Fake crowds.** One person, company or state runs thousands of accounts, and AI can now write for all of them. In 2017, nearly 18 of the 22 million comments sent to one US regulator were fake. | A signed message comes from a registered person, and each person has one pseudonym. A crowd of signed voices is a crowd of people. | Fake accounts can still post without a signature. |
+| **Foreign influence campaigns.** States and paid operators pose as ordinary locals, to split a debate and wear it out. Romania's 2024 presidential election was annulled after reports of one. For Denmark the question is when, not whether: the intelligence services rate it highly likely that the country is a priority target. | A signed voice needs a real, registered person behind it. A campaign can no longer make a thousand local voices out of nothing. | Unsigned accounts remain. A campaign can still try to rent real people, one voice each. |
+| **Altered quotes.** Words are changed and passed on. | Change one word and the check fails. | Pictures, sound and video. |
+| **Fake reviews.** Banned in the EU and the US, and still common. | A site can hold everyone to one review per product. | A real person can still write a dishonest review. |
+| **People leaving the debate.** Danish studies find that many hold back because of the tone, young people and women most. | Those who run a debate can limit how much one person posts, and a ban holds. | It makes nobody kinder. |
+| **Flooded consultations.** Public hearings and inboxes filled with messages from no one. | An authority can count people instead of messages, without collecting names. | It shows a CPR number, not citizenship or an address. |
+
+It never decides what is true. A registered person can be wrong, can lie, and
+can sign text that a machine wrote. What changes is that a real person stands
+behind the words, and that each person counts once.
+
+It also carries risks. The largest is that messages without a signature begin to
+look suspect, and that people who cannot sign are pushed out. More in
+[What it could do for public debate](docs/society.md).
+
+### A threat to well-functioning democracy
+
+Foreign influence campaigns are not a risk that may or may not arrive. They are
+running now, they get cheaper every year, and every large, open platform is a
+target. For a country and for a platform alike, the question is when, not
+whether.
+
+This is not a fringe worry. Each year the World Economic Forum asks global
+leaders and experts to rank the risks facing the world, and publishes the result
+for its meeting in Davos. Misinformation and disinformation came first among all
+risks for the next two years in 2024 and again in 2025, and second in 2026.
+
+The reason is simple. A democracy runs on decisions that people have argued
+over in the open: about energy, hospitals, defence, and what to do in a crisis.
+Those decisions are only as good as the debate behind them. When nobody can
+tell who is real, the debate stops working, and bad decisions follow. Bad
+governance does not stay inside politics. It decides whether the power stays
+on, and whether everything else in a society keeps working.
+
+Left unanswered, this could destroy well-functioning democracy in the western
+world. Not in one blow, but by making its debates worthless and its results
+disputed. One European election has already been annulled after reports of such
+a campaign.
+
+![How fake voices wear a debate down, and where signed messages break the loop](docs/images/trust-loop.svg)
+
+**It is the platforms' problem too.** What a platform offers is other people.
+When readers can no longer tell whether the others are real, they believe less,
+so they post less, and the fake voices become a larger share of what is left.
+The healthy and interesting part of the debate dies first. A platform can live
+with rudeness. It has little left to offer once its users conclude that nobody
+on it is real.
+
+The platforms remove fake accounts by the billion, and that has not brought the
+trust back. A "verified" mark that a platform sells does not help either: in
+2025 the EU fined X because its mark could be bought without any check. Civic
+Proof gives platforms a signal they cannot make themselves: how many real,
+registered people stand behind a debate, without the platform collecting
+anyone's identity.
+
 ## How it works
 
 ![Three steps: sign in once a year, sign a message on your own device, anyone can check it](docs/images/how-it-works.svg)
@@ -144,6 +208,38 @@ million people.
 These figures come from public price lists found by search. They have not been
 confirmed with MitID. See [the MitID assessment](docs/mitid-integration.md).
 
+## Other countries
+
+![Each country brings its own login and its own fact. Everything else is shared](docs/images/other-countries.svg)
+
+Civic Proof is not tied to Denmark. Three things are national. Everything else
+is shared.
+
+| National | Shared by everyone |
+|---|---|
+| The login. In Denmark, MitID | The code, and how it is checked |
+| The fact that is confirmed. In Denmark, having a CPR number | The browser extension, the checker and the other tools |
+| The body that issues credentials, and the law it works under | The privacy rules: one pseudonym at a time, and no identity in the proof |
+
+A country needs four things: a trusted digital login, a register that can answer
+yes or no, a legal basis, and an issuer that people have reason to trust.
+Sweden, Norway, Finland and Estonia have the first two. Germany's identity card
+already gives each service its own pseudonym. The EU's digital identity wallet
+is meant to give every member state a login of this kind. Denmark's version,
+AltID, launched in June 2026.
+
+Every checker keeps its own list of the countries it accepts. A Danish forum
+could accept Danish and Swedish signatures side by side, each under its own
+label.
+
+One warning. The design stops an issuer from seeing what people sign. It cannot
+stop a government from refusing credentials to some people, handing out false
+ones, or making signing compulsory. Where the issuer cannot be trusted, readers
+elsewhere can leave that country off their list.
+
+Only the Danish version exists, as a prototype. More in
+[Building it for another country](docs/other-countries.md).
+
 ## Where it stands
 
 **Built and tested as a prototype:** the rules, a browser extension, a
@@ -200,6 +296,8 @@ No. It means a registered person stands behind exactly that text.
 | | |
 |---|---|
 | The idea, in full | [Concept paper](docs/concept-paper.md) |
+| What it could do for public debate, and the risks | [Public debate](docs/society.md) |
+| Building it for another country | [Other countries](docs/other-countries.md) |
 | What connecting to MitID would take | [MitID assessment](docs/mitid-integration.md) |
 | What can go wrong | [Threat model](spec/threat-model.md) |
 | The evidence behind each claim | [Acceptance evidence](docs/acceptance.md) |
