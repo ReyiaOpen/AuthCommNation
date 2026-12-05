@@ -4,7 +4,10 @@
 // polling bot (bot.mjs) and the Devvit app (reddit-devvit/) both call it, each with
 // its own way of talking to Reddit and of remembering what was done.
 
-import { classify, decide } from './decide.mjs';
+import { createGrouper } from '../../analysis/src/live.mjs';
+import { classify, decide, similarReport } from './decide.mjs';
+import { htmlToText } from './html-text.mjs';
+import { markdownToText } from './markdown-text.mjs';
 
 /** Minutes to wait before each further try at a proof that could not be fetched. */
 export const RETRY_MINUTES = [1, 5, 30, 120, 720];
@@ -64,6 +67,32 @@ export function createModerator({ reddit, checker, settings, records, log = cons
 
   const remember = (item, record) => records.set(item.name, { ...record, edited: item.edited, checkedAt: now() });
 
+  // Off unless the moderators ask for it: every comment, signed or not, is then
+  // compared with the recent ones, and the moderators hear when many say the same.
+  const grouper = settings.similarAlert > 0
+    ? createGrouper({ records, threshold: settings.similarThreshold, hours: settings.similarHours, alertAt: settings.similarAlert, now })
+    : null;
+
+  /**
+   * Notes this item among recent comments that say much the same thing. Only a
+   * vector and a few facts are kept, never the text or the author.
+   * @returns {Promise<{ ref?: object, report?: string | null }>}
+   */
+  async function noteSimilar(item, previous, check) {
+    if (!grouper) return {};
+    const text = item.html ? htmlToText(item.html) : markdownToText(item.markdown ?? '').text;
+    const segments = check?.segments ?? [];
+    // Signed means all of it: every marker verifies and nothing follows the last one.
+    const signed = segments.length > 0 && check.unsignedWords === 0 && segments.every((segment) => classify(segment) === 'verified');
+    const last = segments.at(-1);
+    const seen = await grouper.add(
+      item.subreddit ?? '',
+      { id: item.name, text, signed, ...(signed ? { marker: last.marker, tag: last.result.pseudonym, day: last.result.signed_on } : {}) },
+      previous?.similar,
+    );
+    return seen ? { ref: seen.ref, report: seen.crossed ? similarReport(seen) : null } : {};
+  }
+
   /**
    * Counts this item under each pseudonym tag it verifiably carries, and notes how
    * many signed messages that pseudonym has made here that day.
@@ -109,14 +138,23 @@ export function createModerator({ reddit, checker, settings, records, log = cons
     // Most content has no marker. Skip it without any lookups.
     const mayHoldMarker = `${item.html ?? ''}${item.markdown ?? ''}`.includes('cp1:');
     if (!mayHoldMarker && !required && !previous?.replyName) {
-      await remember(item, {});
-      return { acted: false };
+      const similar = await noteSimilar(item, previous, null);
+      const record = grouper ? { similar: similar.ref, reported: previous?.reported } : {};
+      if (similar.report && record.reported !== similar.report) {
+        await act(`report ${item.name}: ${similar.report}`, () => reddit.report(item.name, similar.report));
+        if (!settings.dryRun) record.reported = similar.report;
+      }
+      await remember(item, record);
+      return { acted: Boolean(similar.report) };
     }
 
     const check = await checker.check(item);
     await countPseudonyms(item, check);
+    const similar = await noteSimilar(item, previous, check);
     const decision = decide({ check, settings, required, previous });
-    const record = { replyName: previous?.replyName, replyText: previous?.replyText, reported: previous?.reported, removed: previous?.removed, signature: decision.signature };
+    // A finding about this item's own marker comes first. Otherwise pass on the pattern.
+    decision.report ??= similar.report ?? null;
+    const record = { replyName: previous?.replyName, replyText: previous?.replyText, reported: previous?.reported, removed: previous?.removed, signature: decision.signature, similar: similar.ref };
 
     if (decision.remove && !record.removed) {
       await act(`remove ${item.name}`, () => reddit.remove(item.name));

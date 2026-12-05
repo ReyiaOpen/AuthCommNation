@@ -52,6 +52,25 @@ and quoted later is still verified. The reply gives its signing date and it is
 not counted. The bot stores the tags it has seen, with the items that carried
 them, and nothing about who posted.
 
+### Similar comments
+
+Off by default. With `similarAlert` set to a number, the bot compares every new
+comment, signed or not, with the recent ones in the community. When that many
+comments say much the same thing, it tells the moderators once, and again each
+time the group doubles:
+
+> Civic Proof: 40 similar comments (3 signed by up to 2 people, 37 not signed)
+
+That is the difference between a view many people hold and one that a few
+accounts repeat. The bot says nothing in public about it and removes nothing.
+Similar comments are not proof of coordination: people agree with each other, and
+the judgement is the moderators'.
+
+For this the bot keeps a vector for each group of similar comments, and for each
+comment whether it was signed and under which tag. It keeps no text and no
+author, and forgets a group when nothing has joined it for `similarHours`. How
+the comparison works, and what it misses, is in [`analysis/`](../analysis/).
+
 A reply looks like this:
 
 > **Civic Proof** · **Verified:** Danish civil registration verified (demo issuer).
@@ -122,6 +141,9 @@ what is posted or edited from then on, unless `backfill` is set.
 | `remove.mismatch` | `false` | Remove content whose marker does not match |
 | `dailyLimit` | `0` | Signed messages one pseudonym may post here in a day; `0` for no limit |
 | `overLimit` | `"report"` | What happens to messages over the limit: `"report"` or `"remove"` |
+| `similarAlert` | `0` | Tell the moderators when this many recent comments say much the same thing; `0` for never |
+| `similarThreshold` | `0.5` | How alike comments have to be, from 0 to 1 |
+| `similarHours` | `24` | A group of similar comments is forgotten when nothing joined it for this long |
 | `require` | `null` | Signed-only threads, see below |
 | `exempt` | `["AutoModerator"]` | Accounts the bot ignores. It always ignores itself |
 | `distinguish` | `true` | Mark replies as a moderator's |

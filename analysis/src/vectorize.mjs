@@ -86,13 +86,19 @@ export function cosine(a, b) {
 
 /** A vector as 256 bytes of base64, for storing or handing to another program. */
 export function pack(vec) {
-  return Buffer.from(Int8Array.from(vec, (x) => Math.max(-127, Math.min(127, Math.round(x * 127)))).buffer).toString('base64');
+  const bytes = new Uint8Array(Int8Array.from(vec, (x) => Math.max(-127, Math.min(127, Math.round(x * 127)))).buffer);
+  return btoa(String.fromCharCode(...bytes));
 }
 
 /** The reverse of {@link pack}. */
 export function unpack(base64) {
-  const bytes = Buffer.from(base64, 'base64');
-  return Float64Array.from(new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length), (x) => x / 127);
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  return Float64Array.from(new Int8Array(bytes.buffer), (x) => x / 127);
+}
+
+/** A short, fixed stand-in for a string, for remembering that it was seen without keeping it. */
+export function key(text) {
+  return hash64(String(text)).toString(16).padStart(16, '0');
 }
 
 /**

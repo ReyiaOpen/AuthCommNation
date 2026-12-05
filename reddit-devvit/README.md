@@ -71,6 +71,7 @@ Set per community, by its moderators.
 | Remove content whose marker does not match | off | |
 | Daily limit per pseudonym | 0 (none) | Signed messages one pseudonym may post here in a day |
 | Messages over the daily limit | report | Or remove |
+| Tell moderators about similar comments | 0 (off) | Report when this many recent comments say much the same thing, with how many are signed and by how many people |
 | Signed-only threads: post flair | empty (off) | Posts with this flair accept only fully signed comments |
 | Signed-only threads: what happens to other comments | remove | Or report |
 | Signed-only threads: leave a short notice | on | |

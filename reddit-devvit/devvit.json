@@ -76,7 +76,7 @@
       "dailyLimit": {
         "type": "number",
         "label": "Daily limit per pseudonym",
-        "helpText": "How many signed messages one pseudonym may post here in a day. 0 means no limit. A person can hold at most five pseudonyms a year.",
+        "helpText": "How many signed messages one pseudonym may post here in a day. 0 means no limit. A person has one pseudonym at a time.",
         "defaultValue": 0
       },
       "overLimitAction": {
@@ -93,6 +93,12 @@
           }
         ],
         "defaultValue": "report"
+      },
+      "similarAlert": {
+        "type": "number",
+        "label": "Tell moderators about similar comments",
+        "helpText": "Report to the moderators when this many recent comments say much the same thing, with how many are signed and by how many people. 0 turns this off. Nothing is said in public and nothing is removed.",
+        "defaultValue": 0
       },
       "requireFlair": {
         "type": "string",
