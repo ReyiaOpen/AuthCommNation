@@ -172,6 +172,10 @@ Fordi hver person har ét pseudonym, fremstår hundrede underskrevne indlæg fra
 én person som én stemme, ikke hundrede. Man kan stadig begynde forfra, men kun
 et begrænset antal gange.
 
+Én begrænsning af underskrevne indlæg giver mening: gentagelser. Hvert
+underskrevet indlæg har sin egen kode, så en hjemmeside kan se, når det samme
+indlæg bliver sat ind igen og igen, uanset af hvem, og tælle det én gang.
+
 ## To måder at underskrive på
 
 ![Et offentligt indlæg bærer et mærke for dagen. En besked, der er bundet til én hjemmeside, bærer et mærke, der varer dér](docs/images/two-ways.da.svg)
@@ -307,7 +311,9 @@ dig til en besked.
 
 Personen kan oprette mange konti, men har kun ét pseudonym, så alt, hvad
 personen underskriver, fremstår som én stemme. En hjemmeside kan bremse de
-konti, der ikke underskriver, og det er dér, en oversvømmelse kommer fra.
+konti, der ikke underskriver, og det er dér, en oversvømmelse kommer fra. Og
+den kan tælle et underskrevet indlæg én gang, uanset hvor mange gange det
+bliver sat ind.
 
 **Hvad med mennesker uden CPR-nummer?**
 

@@ -164,6 +164,10 @@ Because each person has one pseudonym, a hundred signed posts from one person
 show up as one voice, not a hundred. A fresh start stays possible, but it is
 rationed.
 
+One limit on signed posts does make sense: repeats. Every signed post carries
+its own code, so a website can tell when the same post is being pasted again and
+again, by anyone, and count it once.
+
 ## Two ways to sign
 
 ![A public post carries a tag for the day. A message bound to one platform carries a tag that lasts there](docs/images/two-ways.svg)
@@ -294,7 +298,8 @@ when you sign, and neither MitID nor the issuer can connect you to a message.
 
 They can open many accounts, but they have one pseudonym, so everything they
 sign shows up as one voice. A website can slow the accounts that do not sign,
-which is where a flood comes from.
+which is where a flood comes from. And it can count a signed post once, however
+many times it is pasted.
 
 **What about people without a CPR number?**
 

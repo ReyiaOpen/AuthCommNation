@@ -340,6 +340,13 @@ platform can see that two hundred signed posts in a day come from one person.
 It can treat that as one loud voice. It does not have to treat it as two
 hundred.
 
+One limit on signed posts is worth having: a limit on repeats. A signed post
+stays checkable wherever it is copied. So a single genuine post could be pasted
+ten thousand times by accounts that sign nothing, and every copy would verify.
+But every signed post carries its own code. A platform can recognise the copies
+by that code, count the post once, and cap how often it may be repeated. That
+limits amplification without limiting anyone's voice.
+
 This choice has a cost, and it is the largest risk on this page: people who
 cannot sign get less room. Three safeguards go with it. A limit is a limit on
 volume, never a warning label. An unsigned post is never shown as fake. And

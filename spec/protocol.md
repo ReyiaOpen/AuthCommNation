@@ -395,6 +395,15 @@ day, such as an older statement quoted later, is still verified; it just is not
 one of that day's. A person has one valid pseudonym on any day, so a platform that
 allows *n* signed messages per pseudonym a day bounds one person at *n*.
 
+**Repeats.** A marker belongs to one act of signing. Copies of a signed message
+therefore carry the same marker wherever they are posted, and a platform can
+recognise them by it, count the message once, or limit how often one marker may
+appear. This matters because a signed message verifies wherever it is copied:
+without it, one genuine message could be multiplied by accounts that sign
+nothing. Signing the same text again produces a new marker. If the same
+pseudonym does so on the same day, the two proofs share both their digest and
+their tag.
+
 **Lasting identity.** A platform that wants one account per person, one review
 per person and product, or a ban that holds, names itself or the thing in
 question as a context and asks for lasting-tagged proofs. It then sees one tag
