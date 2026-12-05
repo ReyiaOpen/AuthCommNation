@@ -38,6 +38,31 @@ I think Denmark needs a broader discussion about digital sovereignty.
 MitID and the issuer take part in step 1 only. They are not contacted when you
 write. They cannot see what you sign, or where.
 
+## Works on any social media, without their help
+
+![The code is ordinary text. Four ways to sign and check it, none built by the platform](docs/images/works-anywhere.svg)
+
+The code is ordinary text. It goes wherever text can be posted, so no social
+media company has to build, approve or change anything. People keep the accounts
+they already have.
+
+There are four ways to use it:
+
+| Way | What it does | State |
+|---|---|---|
+| **Browser extension** | Adds a Sign button to the text fields of a website, and shows a badge beside signed posts. You switch it on for the websites you choose. | Built. Tested on two demo websites, not yet on real ones |
+| **Copy and check** | Copy any post, with its code, into the checker. This works for every app, because it needs only the text. | Built |
+| **Phone keyboard** | A keyboard with a Sign button, so that messages can be signed inside the apps on a phone. | Not built yet |
+| **Moderator bot** | Checks the posts in a community and says what it found, so readers do not have to install anything. | Built for Reddit. Never run on Reddit |
+
+A platform can also choose to build the check in. That makes it more
+convenient. It is not needed for the system to work.
+
+Two limits. A website that rewrites what people post, for example by shortening
+links, breaks the check for that post. And a website can imitate the extension's
+badge, so the extension's own window has a checker that a website cannot
+tamper with.
+
 ## Three promises
 
 | | What it means |

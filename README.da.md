@@ -42,6 +42,31 @@ Jeg synes, Danmark har brug for en bredere debat om digital suverænitet.
 MitID og udstederen er kun med i trin 1. De bliver ikke kontaktet, når du
 skriver. De kan ikke se, hvad du underskriver, eller hvor.
 
+## Virker på alle sociale medier, uden deres hjælp
+
+![Koden er almindelig tekst. Fire måder at underskrive og kontrollere på, og ingen af dem bygges af platformen](docs/images/works-anywhere.da.svg)
+
+Koden er almindelig tekst. Den kan følge med overalt, hvor man kan skrive tekst,
+så ingen sociale medier skal bygge, godkende eller ændre noget. Folk beholder de
+konti, de allerede har.
+
+Der er fire måder at bruge det på:
+
+| Måde | Hvad den gør | Status |
+|---|---|---|
+| **Browserudvidelse** | Giver hjemmesidens tekstfelter en knap til at underskrive og viser en markering ved underskrevne indlæg. Du slår den selv til på de hjemmesider, du vælger. | Bygget. Afprøvet på to demonstrationssider, endnu ikke på rigtige |
+| **Kopiér og tjek** | Kopiér et hvilket som helst indlæg med dets kode ind i kontrollen. Det virker for alle apps, fordi det kun kræver teksten. | Bygget |
+| **Mobiltastatur** | Et tastatur med en knap til at underskrive, så beskeder kan underskrives inde i apps på telefonen. | Ikke bygget endnu |
+| **Moderatorrobot** | Kontrollerer indlæggene i et fællesskab og fortæller, hvad den fandt, så læserne ikke skal installere noget. | Bygget til Reddit. Har aldrig kørt på Reddit |
+
+En platform kan også vælge at bygge kontrollen ind. Det gør det nemmere. Det er
+ikke nødvendigt, for at systemet virker.
+
+To begrænsninger. En hjemmeside, der ændrer i det, folk skriver, for eksempel ved
+at forkorte links, ødelægger kontrollen for det indlæg. Og en hjemmeside kan
+efterligne udvidelsens markering. Derfor har udvidelsens eget vindue en kontrol,
+som en hjemmeside ikke kan pille ved.
+
 ## Tre løfter
 
 | | Hvad det betyder |

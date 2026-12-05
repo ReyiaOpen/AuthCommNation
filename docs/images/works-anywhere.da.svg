@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="da" viewBox="0 0 800 384" role="img" aria-labelledby="t d">
+  <title id="t">Koden er almindelig tekst, så den virker på alle platforme uden platformens hjælp</title>
+  <desc id="d">En underskrevet besked er almindelig tekst og kan følge med overalt, hvor man kan skrive tekst. Der er fire måder at underskrive og kontrollere på, og ingen af dem bygges af platformen: en browserudvidelse, kopiér og tjek, et mobiltastatur og en moderatorrobot. Browserudvidelsen og kopiér og tjek er bygget. Mobiltastaturet er ikke bygget endnu. Moderatorrobotten er bygget, men har aldrig været i drift.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .lead { font-size: 16.5px; font-weight: 700; }
+    .body { font-size: 14px; }
+    .title { font-size: 15px; font-weight: 700; }
+    .line { font-size: 13.5px; }
+    .dest text { font-size: 12.5px; }
+    .code { font-family: 'Courier New', Courier, 'Liberation Mono', monospace; font-size: 11.5px; fill: #1b4b8f; font-weight: 700; }
+    .state { font-size: 12px; font-weight: 700; }
+    .note { font-size: 13.5px; fill: #55655f; }
+    .card { fill: #ffffff; stroke: #cdd6d3; stroke-width: 1.5; }
+  </style>
+  <rect width="800" height="384" rx="14" fill="#f3f6f5"/>
+
+  <rect x="20" y="20" width="760" height="100" rx="12" fill="#dde8f6"/>
+  <text class="lead" x="40" y="54">Koden er almindelig tekst.</text>
+  <text class="body" x="40" y="78">Den kan følge med overalt, hvor man kan skrive</text>
+  <text class="body" x="40" y="98">tekst. Platformen skal ikke bygge eller ændre noget.</text>
+  <rect x="446" y="36" width="150" height="68" rx="8" fill="#ffffff" stroke="#9db0aa" stroke-width="1.5"/>
+  <path d="M460 54h118M460 66h82" stroke="#9db0aa" stroke-width="5" stroke-linecap="round"/>
+  <text class="code" x="460" y="91">[cp1:DK:7kF9mX2…]</text>
+  <path d="M606 70h22m-7-7l7 7l-7 7" fill="none" stroke="#1b4b8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#ffffff" stroke="#9db0aa" stroke-width="1.2">
+    <rect x="640" y="32" width="124" height="24" rx="12"/><rect x="640" y="60" width="124" height="24" rx="12"/><rect x="640" y="88" width="124" height="24" rx="12"/>
+  </g>
+  <g class="dest" text-anchor="middle"><text x="702" y="48.5">sociale medier</text><text x="702" y="76.5">fora</text><text x="702" y="104.5">chat og e-mail</text></g>
+
+  <text class="title" x="20" y="150">Fire måder at underskrive og kontrollere på. Ingen af dem bygges af platformen.</text>
+
+  <rect class="card" x="20" y="164" width="181" height="170" rx="12"/>
+  <text class="title" x="34" y="192">Browserudvidelse</text>
+  <text class="line" x="34" y="216">En knap til at skrive</text>
+  <text class="line" x="34" y="235">under og en markering</text>
+  <text class="line" x="34" y="254">ved underskrevne indlæg.</text>
+  <rect x="34" y="296" width="153" height="24" rx="12" fill="#d9efe4"/>
+  <text class="state" x="110.5" y="312.5" text-anchor="middle" fill="#0b6b47" style="fill:#0b6b47">Bygget · kun demosider</text>
+
+  <rect class="card" x="213" y="164" width="181" height="170" rx="12"/>
+  <text class="title" x="227" y="192">Kopiér og tjek</text>
+  <text class="line" x="227" y="216">Kopiér et indlæg ind i</text>
+  <text class="line" x="227" y="235">kontrollen. Virker for</text>
+  <text class="line" x="227" y="254">alle apps.</text>
+  <rect x="227" y="296" width="153" height="24" rx="12" fill="#d9efe4"/>
+  <text class="state" x="303.5" y="312.5" text-anchor="middle" style="fill:#0b6b47">Bygget</text>
+
+  <rect class="card" x="406" y="164" width="181" height="170" rx="12"/>
+  <text class="title" x="420" y="192">Mobiltastatur</text>
+  <text class="line" x="420" y="216">Et tastatur med en</text>
+  <text class="line" x="420" y="235">knap til at skrive under,</text>
+  <text class="line" x="420" y="254">til apps på telefonen.</text>
+  <rect x="420" y="296" width="153" height="24" rx="12" fill="#f6ebc6"/>
+  <text class="state" x="496.5" y="312.5" text-anchor="middle" style="fill:#765600">Ikke bygget endnu</text>
+
+  <rect class="card" x="599" y="164" width="181" height="170" rx="12"/>
+  <text class="title" x="613" y="192">Moderatorrobot</text>
+  <text class="line" x="613" y="216">Tjekker indlæg for et</text>
+  <text class="line" x="613" y="235">helt fællesskab, så</text>
+  <text class="line" x="613" y="254">læserne intet installerer.</text>
+  <rect x="613" y="296" width="153" height="24" rx="12" fill="#f6ebc6"/>
+  <text class="state" x="689.5" y="312.5" text-anchor="middle" style="fill:#765600">Bygget · ikke i drift</text>
+
+  <text class="note" x="400" y="362" text-anchor="middle">En platform kan også bygge kontrollen ind. Det gør det nemmere. Det er ikke et krav.</text>
+</svg>
