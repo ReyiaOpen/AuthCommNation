@@ -48,8 +48,9 @@ struct MessageEditor: View {
     @Binding var text: String
 
     var body: some View {
+        // A message that comes with its proof is long. The box scrolls instead of pushing the result away.
         TextEditor(text: $text)
-            .frame(minHeight: 140)
+            .frame(height: 180)
             .padding(6)
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary.opacity(0.4)))
     }

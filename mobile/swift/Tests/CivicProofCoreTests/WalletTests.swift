@@ -55,6 +55,17 @@ final class WalletTests: XCTestCase {
         XCTAssertTrue(try wallet.check(text: text, today: day, expectedContext: nil).isEmpty)
         XCTAssertEqual(wallet.history().first?.marker, signed.marker)
 
+        // Another phone in the demo checks the message when its proof is sent along, and not from the code alone.
+        let otherPhone = try Wallet.open(store: Memory())
+        let withProof = try XCTUnwrap(signed.textWithProof)
+        let elsewhere = try XCTUnwrap(try otherPhone.check(text: withProof, today: day, expectedContext: nil).first)
+        XCTAssertEqual(elsewhere.status, "verified")
+        XCTAssertTrue(elsewhere.demo && elsewhere.proofCameWithMessage)
+        XCTAssertEqual(try otherPhone.check(text: signed.text, today: day, expectedContext: nil).first?.reason, "proof_not_found")
+        let alteredWithProof = withProof.replacingOccurrences(of: "broader", with: "narrower")
+        XCTAssertEqual(try otherPhone.check(text: alteredWithProof, today: day, expectedContext: nil).first?.reason, "content_mismatch")
+        XCTAssertEqual(withProof, signed.text + "\n" + (wallet.proofToSend(marker: signed.marker) ?? ""))
+
         // The app is closed and opened again, a month later: the wallet Swift kept still works.
         let reopened = try Wallet.open(store: store)
         let january = "2027-01-10"

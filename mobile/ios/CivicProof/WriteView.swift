@@ -8,7 +8,6 @@ struct WriteView: View {
     @Environment(WalletModel.self) private var model
     @State private var draft = ""
     @State private var approving: SignPreview?
-    let openWallet: () -> Void
 
     private var hasText: Bool {
         !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -40,10 +39,15 @@ struct WriteView: View {
                             ShareLink(item: signed.text) { Text("Share") }
                                 .buttonStyle(.bordered)
                         }
-                        if !signed.checkableByOthers {
-                            Text("Built-in demo: the proof is kept on this phone, so only this phone can check this message. Connect the wallet to a proof store for others to check it.")
+                        if let withProof = signed.textWithProof {
+                            Text("Built-in demo: there is no proof store, so the code alone cannot be checked by anyone else. To let another phone with this app check the message, send it together with its proof. The proof is a long line of letters, about 1,500 characters.")
                                 .font(.footnote)
-                            Button("Wallet settings", action: openWallet)
+                            HStack {
+                                Button("Copy with proof") { UIPasteboard.general.string = withProof }
+                                    .buttonStyle(.bordered)
+                                ShareLink(item: withProof) { Text("Share with proof") }
+                                    .buttonStyle(.bordered)
+                            }
                         }
                     }
                 }

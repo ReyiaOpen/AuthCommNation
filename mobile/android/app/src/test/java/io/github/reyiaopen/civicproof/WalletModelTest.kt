@@ -56,6 +56,15 @@ class WalletModelTest {
         model.check("A message nobody signed.")
         assertEquals(emptyList(), model.state.value.checked)
 
+        // Another phone, where the app was just installed, checks the message when its proof came along.
+        val otherPhone = model()
+        otherPhone.check(assertNotNull(signed.textWithProof))
+        assertEquals("verified", otherPhone.state.value.checked?.single()?.status)
+        assertEquals(true, otherPhone.state.value.checked?.single()?.proofCameWithMessage)
+        otherPhone.check(signed.text)
+        assertEquals("unavailable", otherPhone.state.value.checked?.single()?.status)
+        assertEquals(signed.textWithProof, model.proofToSend(signed.marker)?.let { signed.text + "\n" + it })
+
         model.withdraw(signed.marker)
         assertTrue(model.state.value.history.isEmpty())
     }

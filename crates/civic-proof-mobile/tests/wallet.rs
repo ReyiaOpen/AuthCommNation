@@ -85,7 +85,7 @@ fn the_built_in_demo_signs_and_checks_with_nothing_but_the_phone() {
         "a text without a code has nothing to check"
     );
 
-    // Another phone has no way to check a demo message, and says so without calling it fake.
+    // From the code alone, another phone cannot check a demo message, and says so without calling it fake.
     let (_, other) = new_wallet();
     let elsewhere = other.check(signed.text, day(), None).unwrap();
     assert_eq!((elsewhere[0].status.as_str(), elsewhere[0].reason.as_str()), ("unavailable", "proof_not_found"));
@@ -149,6 +149,82 @@ fn a_demo_wallet_survives_a_restart_and_renews_by_itself() {
     // Renewing when nothing is due changes nothing, and a wallet left unused picks up in the current month.
     assert_eq!(wallet.renew_if_due("2027-01-11".into()).unwrap().valid_until.as_deref(), Some("2027-01-31"));
     assert_eq!(wallet.renew_if_due("2027-06-02".into()).unwrap().valid_until.as_deref(), Some("2027-06-30"));
+}
+
+#[test]
+fn a_demo_message_sent_with_its_proof_is_checked_on_another_phone() {
+    let (_, signer) = new_wallet();
+    signer.enroll_demo(day()).unwrap();
+    let signed = signer.sign(TEXT.into(), day(), None, false).unwrap();
+    let with_proof = signed.text_with_proof.clone().expect("the demo hands the proof over as text");
+    let proof = with_proof.rsplit('\n').next().unwrap().to_owned();
+    assert_eq!(with_proof, format!("{}\n{proof}", signed.text));
+    assert!(proof.starts_with("[cp1-proof:") && proof.ends_with(']'));
+    let outcome = |wallet: &Wallet, text: &str, on: &str| {
+        let checked = wallet.check(text.to_owned(), on.to_owned(), None).unwrap();
+        (checked[0].status.clone(), checked[0].reason.clone())
+    };
+
+    // Another phone. The app was just installed there and holds no credential of its own.
+    let (_, reader) = new_wallet();
+    let seen = reader.check(with_proof.clone(), day(), None).unwrap();
+    assert_eq!(seen.len(), 1);
+    assert_eq!((seen[0].status.as_str(), seen[0].reason.as_str()), ("verified", "ok"));
+    assert!(seen[0].demo, "it is still a demo result, and says so");
+    assert!(seen[0].proof_came_with_message && seen[0].detail.ends_with("The proof came with the message."));
+    assert_eq!(seen[0].content, TEXT, "the proof is no part of the message");
+    let own = signer.check(with_proof.clone(), day(), None).unwrap();
+    assert_eq!(own[0].tag, seen[0].tag, "both phones see the same signer");
+    assert!(!own[0].proof_came_with_message, "the signer's phone uses the proof it kept");
+
+    // Without the proof the code alone is not enough, which is not the same as fake.
+    assert_eq!(outcome(&reader, &signed.text, DAY), ("unavailable".into(), "proof_not_found".into()));
+    // The proof does not make an altered text pass.
+    let altered = reader.check(with_proof.replace("broader", "narrower"), day(), None).unwrap();
+    assert_eq!((altered[0].status.as_str(), altered[0].reason.as_str()), ("invalid", "content_mismatch"));
+    assert!(altered[0].tag.is_none());
+
+    // A proof belongs to one message. Beside another code it is of no use.
+    let other = signer.sign("Another message.".into(), day(), None, false).unwrap();
+    assert_eq!(
+        outcome(&reader, &format!("{}\n{proof}", other.text), DAY),
+        ("unavailable".into(), "proof_not_found".into())
+    );
+    // Nor is a damaged one, or something that only looks like one.
+    for broken in [
+        proof.replace("[cp1-proof:", "[cp1-proof:AAAA"),
+        "[cp1-proof:not a proof]".to_owned(),
+        "[cp1-proof:".to_owned(),
+        proof[..proof.len() - 9].to_owned(),
+    ] {
+        assert_eq!(outcome(&reader, &format!("{}\n{broken}", signed.text), DAY).0, "unavailable", "{broken}");
+    }
+
+    // A mail program that breaks the long line does no harm.
+    let broken_into_lines: String = proof
+        .chars()
+        .enumerate()
+        .flat_map(|(i, c)| if i > 0 && i % 60 == 0 { vec!['\n', c] } else { vec![c] })
+        .collect();
+    assert_eq!(outcome(&reader, &format!("{}\n{broken_into_lines}", signed.text), DAY).0, "verified");
+
+    // Two messages in one text, each with its proof.
+    let both = reader
+        .check(format!("{with_proof}\n\n{}", other.text_with_proof.clone().unwrap()), day(), None)
+        .unwrap();
+    assert_eq!(
+        both.iter().map(|c| (c.status.as_str(), c.content.as_str())).collect::<Vec<_>>(),
+        [("verified", TEXT), ("verified", "Another message.")]
+    );
+
+    // Next month it still verifies, on the strength of the day in the receipt that came with it.
+    assert_eq!(outcome(&reader, &with_proof, "2027-01-10"), ("verified".into(), "ok_historical".into()));
+
+    // The proof of an earlier message can be fetched again. Once sent, it cannot be taken back.
+    assert_eq!(signer.proof_to_send(signed.marker.clone()), Some(proof));
+    signer.withdraw(signed.marker.clone()).unwrap();
+    assert_eq!(signer.proof_to_send(signed.marker.clone()), None);
+    assert_eq!(outcome(&reader, &with_proof, DAY).0, "verified");
 }
 
 #[test]
@@ -335,6 +411,10 @@ fn a_connected_wallet_works_with_the_real_issuer_proof_store_and_other_clients()
     // Signing stores the sealed proof at the proof store.
     let signed = wallet.sign(TEXT.into(), today.clone(), None, false).unwrap();
     assert!(signed.checkable_by_others);
+    assert!(
+        signed.text_with_proof.is_none() && wallet.proof_to_send(signed.marker.clone()).is_none(),
+        "the proof is at the proof store"
+    );
 
     // Another phone, signed in as someone else, checks it.
     let (_, reader) = new_wallet();
@@ -378,6 +458,12 @@ fn a_connected_wallet_works_with_the_real_issuer_proof_store_and_other_clients()
     wallet.withdraw(signed.marker.clone()).unwrap();
     let after = reader.check(signed.text, today.clone(), None).unwrap();
     assert_eq!((after[0].status.as_str(), after[0].reason.as_str()), ("unavailable", "proof_withdrawn"));
+
+    // A connected wallet asks its proof store and nothing else: a demo proof that comes along is not used.
+    let (_, demo) = new_wallet();
+    demo.enroll_demo(today.clone()).unwrap();
+    let from_a_demo = demo.sign(TEXT.into(), today.clone(), None, false).unwrap().text_with_proof.unwrap();
+    assert_eq!(reader.check(from_a_demo, today.clone(), None).unwrap()[0].reason, "proof_not_found");
 
     // With the proof store gone, nothing is signed: a code never exists without its proof.
     drop(_store);

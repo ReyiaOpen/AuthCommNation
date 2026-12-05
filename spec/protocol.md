@@ -543,6 +543,18 @@ trust the copy. A bundle stays verifiable after the resolver has gone, and after
 the signer withdrew the proof there: a withdrawal removes the resolver's copy and
 cannot reach copies that readers already made.
 
+A bundle can also travel with its message as text. The phone apps' built-in demo,
+which has no resolver, does this ([phone apps](../docs/mobile-apps.md)): after the
+message and its marker comes one line,
+
+```text
+[cp1-proof:<base64url of the sealed proof>.<base64url of the receipt JSON>]
+```
+
+It is not a marker and is not part of what is signed. A client that understands
+it uses the sealed proof it holds exactly as it would use one from a resolver.
+A client that does not sees ordinary text after the marker.
+
 ## 8. Verification
 
 Verification is a total function: every input produces exactly one status.

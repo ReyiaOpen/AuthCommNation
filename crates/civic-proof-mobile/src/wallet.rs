@@ -7,9 +7,11 @@
 //! A wallet works in one of two ways.
 //!
 //! * **The built-in demo** (the default). A stand-in issuer inside the app hands out
-//!   demo credentials, and sealed proofs are kept on the phone. Nothing leaves the
-//!   device, and nobody else can check what it signs. Its issuer key is in this
-//!   file, so anyone can mint its credentials: every result says "demo".
+//!   demo credentials, and sealed proofs are kept on the phone. There is no proof
+//!   store, so a message can be checked elsewhere only if its proof is sent along
+//!   with it ([`SignedMessage::text_with_proof`]); another phone in the demo then
+//!   checks it. The issuer key is in this file, so anyone can mint its credentials:
+//!   every result says "demo".
 //! * **Connected** to an issuer and a proof store somewhere. The wallet then talks
 //!   to them over HTTP exactly as the browser extension and the command-line client
 //!   do, and what it signs can be checked by anyone.
@@ -45,6 +47,10 @@ const DEMO_STORE_KID: &str = "app-demo-store-1";
 /// Public on purpose. Anyone can mint credentials of the demo issuer.
 const DEMO_SEED: &[u8] = b"civic-proof PHONE APP DEMO issuer key material - PUBLIC and INSECURE";
 const MAX_HISTORY: usize = 200;
+/// How a proof begins when it travels as text beside its message.
+const CARRIED_OPEN: &str = "[cp1-proof:";
+/// The longest such text that is looked at: a sealed proof and a receipt, in base64url.
+const MAX_CARRIED_CHARS: usize = 8192;
 
 /// Keeps the wallet for the app. The string holds the credential: store it in the
 /// Keychain (iOS) or encrypted under a Keystore key (Android), on this device only.
@@ -101,8 +107,12 @@ pub struct SignedMessage {
     pub marker: String,
     /// The exact text the signature covers.
     pub canonical_text: String,
-    /// False in the built-in demo, where the proof is kept on this phone only.
+    /// False in the built-in demo, which has no proof store: the code alone is then
+    /// not enough for anyone else to check the message.
     pub checkable_by_others: bool,
+    /// Only in the built-in demo: the same message followed by its proof, as text.
+    /// Another phone with this app in the built-in demo can check that.
+    pub text_with_proof: Option<String>,
 }
 
 /// The result of checking one signed part of a text.
@@ -128,6 +138,8 @@ pub struct Checked {
     pub tag: Option<String>,
     /// True if the tag lasts on one platform instead of changing each day.
     pub lasting_tag: bool,
+    /// True if the proof came along with the message, not from a proof store or this phone.
+    pub proof_came_with_message: bool,
 }
 
 /// One message this wallet has signed.
@@ -266,6 +278,66 @@ fn random_token(bytes: usize) -> Result<String, CivicProofError> {
 
 fn sha256_b64(text: &str) -> String {
     b64::encode(Sha256::digest(text.as_bytes()))
+}
+
+/// A proof that came along with a message.
+struct Carried {
+    sealed: Vec<u8>,
+    receipt: Option<Receipt>,
+}
+
+/// A proof as text, to send along with its message: the bundle of the protocol's
+/// "Keeping a proof", on one line. It holds the sealed proof and the receipt for it,
+/// each in base64url. Only someone who also has the message's code can open it.
+fn carried_text(sealed: &[u8], receipt: &Receipt) -> String {
+    format!("{CARRIED_OPEN}{}.{}]", b64::encode(sealed), b64::encode(receipt.to_json()))
+}
+
+/// Where proofs that travel with a message are in `text`, as byte ranges that include the brackets.
+fn carried_spans(text: &str) -> Vec<(usize, usize)> {
+    let mut spans = Vec::new();
+    let mut from = 0;
+    while let Some(found) = text[from..].find(CARRIED_OPEN) {
+        let start = from + found;
+        let inside = start + CARRIED_OPEN.len();
+        match text[inside..].find(']') {
+            Some(close) if close <= MAX_CARRIED_CHARS => {
+                spans.push((start, inside + close + 1));
+                from = inside + close + 1;
+            }
+            _ => from = inside,
+        }
+    }
+    spans
+}
+
+/// The proofs that came along in `text`. Anything that does not decode is left out.
+fn carried_proofs(text: &str) -> Vec<Carried> {
+    carried_spans(text)
+        .into_iter()
+        .filter_map(|(start, end)| {
+            // Mail and chat programs may have broken the long line: spaces and line breaks do not count.
+            let inside: String = text[start + CARRIED_OPEN.len()..end - 1].chars().filter(|c| !c.is_whitespace()).collect();
+            let (sealed, receipt) = inside.split_once('.').unwrap_or((inside.as_str(), ""));
+            let sealed = b64::decode(sealed)
+                .ok()
+                .filter(|bytes| !bytes.is_empty() && bytes.len() <= seal::MAX_SEALED_BYTES)?;
+            let receipt = b64::decode(receipt).ok().and_then(|json| Receipt::from_json(&json).ok());
+            Some(Carried { sealed, receipt })
+        })
+        .collect()
+}
+
+/// `text` without the proofs that travel in it.
+fn without_carried(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut from = 0;
+    for (start, end) in carried_spans(text) {
+        out.push_str(&text[from..start]);
+        from = end;
+    }
+    out.push_str(&text[from..]);
+    out
 }
 
 fn preview_of(text: &str) -> String {
@@ -782,6 +854,7 @@ impl Wallet {
             }
             .map_err(invalid)?;
 
+            let mut carried = None;
             let delete_token = match &state.servers {
                 Some(servers) => {
                     let token = random_token(24)?;
@@ -801,6 +874,7 @@ impl Wallet {
                 }
                 None => {
                     let receipt = demo_store_key()?.sign(&auth.lookup_id, &auth.sealed, today);
+                    carried = Some(carried_text(&auth.sealed, &receipt));
                     state.kept.insert(
                         auth.lookup_id.clone(),
                         Kept {
@@ -822,8 +896,10 @@ impl Wallet {
                 },
             );
             state.published.truncate(MAX_HISTORY);
+            let signed_text = format!("{} {marker}", text.trim_end());
             Ok(SignedMessage {
-                text: format!("{} {marker}", text.trim_end()),
+                text_with_proof: carried.map(|proof| format!("{signed_text}\n{proof}")),
+                text: signed_text,
                 marker,
                 canonical_text: auth.canonical_text,
                 checkable_by_others: state.servers.is_some(),
@@ -834,14 +910,21 @@ impl Wallet {
     /// Checks every signed part of `text`. An empty answer means the text carries no
     /// code. A message that was bound to one platform verifies only when
     /// `expected_context` names that platform; for ordinary public posts it is nothing.
+    ///
+    /// In the built-in demo there is no proof store to ask. A proof that came along
+    /// in the text ([`SignedMessage::text_with_proof`]) is used instead. It is checked
+    /// like any other: against the text, and against the demo issuer's key.
     pub fn check(&self, text: String, today: String, expected_context: Option<String>) -> Result<Vec<Checked>, CivicProofError> {
         let today = date(&today)?;
         let state = self.lock().clone();
         let policy = state.policy()?;
         let agent = http();
+        // A connected wallet asks its proof store, and nothing else.
+        let came_along = if state.servers.is_none() { carried_proofs(&text) } else { Vec::new() };
         let mut results = Vec::new();
         for segment in signed_segments(&text) {
             let lookup_id = seal::lookup_id(&segment.marker.secret);
+            let mut proof_came_with_message = false;
             let fetched = match (state.kept.get(&lookup_id), &state.servers) {
                 (Some(kept), _) => {
                     let sealed = b64::decode(&kept.sealed).unwrap_or_default();
@@ -855,10 +938,24 @@ impl Wallet {
                     }
                 }
                 (None, Some(servers)) => fetch_sealed(&agent, &servers.proof_store, &lookup_id, &policy),
-                (None, None) => Fetched {
-                    sealed: None,
-                    state: "not_found",
-                    stored_on: None,
+                // A proof belongs to this code if the code opens it.
+                (None, None) => match came_along.iter().find(|c| seal::open(&segment.marker.secret, &c.sealed).is_ok()) {
+                    Some(carried) => {
+                        proof_came_with_message = true;
+                        Fetched {
+                            sealed: Some(carried.sealed.clone()),
+                            state: "found",
+                            stored_on: carried
+                                .receipt
+                                .as_ref()
+                                .and_then(|receipt| receipt_date(receipt, &lookup_id, &carried.sealed, &policy)),
+                        }
+                    }
+                    None => Fetched {
+                        sealed: None,
+                        state: "not_found",
+                        stored_on: None,
+                    },
                 },
             };
             let source = match (fetched.state, &fetched.sealed) {
@@ -872,11 +969,28 @@ impl Wallet {
                 stored_on: fetched.stored_on,
                 expected_context: expected_context.clone(),
             };
-            let v = verify_marked(segment.content, &segment.marker, source, &policy, &ctx);
-            let (headline, detail) = describe(&v);
+            let mut v = verify_marked(segment.content, &segment.marker, source, &policy, &ctx);
+            let mut content = segment.content.to_owned();
+            // A proof that travelled with an earlier message is no part of this one. If the
+            // text only matches without it, it was sitting in between.
+            if !v.integrity && segment.content.contains(CARRIED_OPEN) {
+                let stripped = without_carried(segment.content);
+                let again = verify_marked(&stripped, &segment.marker, source, &policy, &ctx);
+                if again.integrity {
+                    v = again;
+                    content = stripped;
+                }
+            }
+            let (headline, mut detail) = describe(&v);
+            if proof_came_with_message {
+                detail.push_str(" The proof came with the message.");
+            } else if state.servers.is_none() && fetched.state == "not_found" {
+                // The built-in demo has no proof store, so say what would help.
+                detail = "No proof came with this message, and the built-in demo has no proof store to ask. Ask the sender to send the message together with its proof. This does not mean the message is fake.".to_owned();
+            }
             results.push(Checked {
                 marker: segment.marker.to_string(),
-                content: segment.content.trim().to_owned(),
+                content: content.trim().to_owned(),
                 status: name_of(&v.status),
                 reason: name_of(&v.reason),
                 headline,
@@ -887,9 +1001,20 @@ impl Wallet {
                 signed_on: v.signed_on.map(|d| d.to_string()),
                 tag: v.pseudonym.clone(),
                 lasting_tag: v.pseudonym_scope == Some(Scope::Context),
+                proof_came_with_message,
             });
         }
         Ok(results)
+    }
+
+    /// The proof behind one of this wallet's demo messages, as text to send along with
+    /// it. Nothing for a message whose proof is at a proof store, or that was withdrawn.
+    pub fn proof_to_send(&self, marker: String) -> Option<String> {
+        let parsed = Marker::parse(&marker).ok()?;
+        let state = self.lock();
+        let kept = state.kept.get(&seal::lookup_id(&parsed.secret))?;
+        let receipt = Receipt::from_json(kept.receipt.as_bytes()).ok()?;
+        Some(carried_text(&b64::decode(&kept.sealed).ok()?, &receipt))
     }
 
     /// The messages this wallet has signed, newest first.

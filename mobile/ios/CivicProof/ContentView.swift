@@ -31,7 +31,7 @@ struct ContentView: View {
                 Unreadable()
             } else {
                 TabView(selection: $screen) {
-                    WriteView(openWallet: { screen = .wallet })
+                    WriteView()
                         .tabItem { Label("Write", systemImage: "square.and.pencil") }
                         .tag(Screen.write)
                     CheckView()

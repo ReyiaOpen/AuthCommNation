@@ -76,6 +76,9 @@ class ScreensTest {
 
         screen.onNodeWithText("Signed. Post the text with its code:").performScrollTo().assertIsDisplayed()
         val signed = assertNotNull(model.state.value.signed)
+        // In the demo the message can be handed over together with its proof.
+        screen.onNodeWithText("Copy with proof").performScrollTo().assertIsDisplayed()
+        screen.onNodeWithText("Share with proof").assertIsDisplayed()
         picture("4-signed")
 
         // The same message, checked.
@@ -95,6 +98,34 @@ class ScreensTest {
         screen.onNodeWithText("Messages you signed").assertIsDisplayed()
         screen.onNodeWithText("Withdraw the proof").performScrollTo().assertIsDisplayed()
         picture("7-wallet")
+    }
+
+    @Test
+    fun `a message from another phone is checked when its proof came with it`() {
+        fun phone() = WalletModel(Memory(), policy = { "{}" }, io = Dispatchers.Unconfined, today = { "2026-12-05" })
+        // One phone signs.
+        val signer = phone()
+        val signed = kotlinx.coroutines.runBlocking {
+            signer.enrollDemo()
+            signer.sign(text)
+            assertNotNull(signer.state.value.signed)
+        }
+
+        // Another phone, with the app just installed, gets the message shared to it: first the code alone.
+        val incoming = MutableStateFlow<Incoming?>(Incoming.TextToCheck(signed.text))
+        screen.setContent {
+            CivicProofApp(phone(), incoming, onIncomingHandled = { incoming.value = null }, eraseWallet = {})
+        }
+        screen.onNodeWithText("Cannot be checked").performScrollTo().assertIsDisplayed()
+        screen.onNodeWithText("Ask the sender to send the message together with its proof.", substring = true).performScrollTo().assertIsDisplayed()
+        picture("9-from-another-phone-without-proof")
+
+        // Then the message with its proof.
+        incoming.value = Incoming.TextToCheck(assertNotNull(signed.textWithProof))
+        screen.onNodeWithText("Verified").performScrollTo().assertIsDisplayed()
+        screen.onNodeWithText("DEMO").assertIsDisplayed()
+        screen.onNodeWithText("The proof came with the message.", substring = true).performScrollTo().assertIsDisplayed()
+        picture("10-from-another-phone")
     }
 
     @Test

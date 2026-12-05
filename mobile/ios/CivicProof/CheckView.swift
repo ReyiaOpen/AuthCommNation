@@ -24,6 +24,9 @@ struct CheckView: View {
                     }
                     .buttonStyle(.bordered)
                 }
+                Text("A message from another phone in the built-in demo can be checked if its proof came with it.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
 
                 if let results = model.checked {
                     if results.isEmpty {

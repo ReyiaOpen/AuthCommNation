@@ -17,15 +17,15 @@ are part of a research prototype, and nothing in them is connected to MitID.
   storage, in Kotlin on Android and in Swift on iPhone.
 * The apps work with any other app, without that app's help.
 * **They can be tried without any server.** A built-in demo hands out demo
-  credentials inside the app. What it signs can then be checked on that phone
-  only.
+  credentials inside the app. Another phone with the app can check what it
+  signs, if the message is sent together with its proof.
 
 ## What it looks like
 
 <p>
 <img src="images/android/approve.png" width="30%" alt="The Android app asks: Sign exactly this text? It shows the text, and the buttons Cancel and Approve and sign">
-<img src="images/android/signed.png" width="30%" alt="The Android app shows the signed message with its code, and the buttons Copy and Share">
-<img src="images/android/verified.png" width="30%" alt="The Android app shows a checked message as Verified, marked DEMO, with the issuer, the day and the tag">
+<img src="images/android/signed.png" width="30%" alt="The Android app shows the signed message with its code, the buttons Copy and Share, and for the demo the buttons Copy with proof and Share with proof">
+<img src="images/android/verified.png" width="30%" alt="Another phone shows the message, which arrived with its proof, as Verified, marked DEMO, with the issuer, the day and the tag">
 </p>
 
 These are the Android app's real screens, drawn on a computer by the test that
@@ -38,6 +38,7 @@ taps through them. They are not photographs of a phone.
 | Write a message, see the exact text, approve, get it back with its code | Yes | Yes |
 | Copy or share the signed message into any app | Yes | Yes |
 | Check a pasted message | Yes | Yes |
+| In the demo: send a message together with its proof, and check one that arrived that way from another phone | Yes | Yes |
 | Check a post shared from another app | Yes | Not yet |
 | "Sign with Civic Proof" in the menu on selected text in other apps | Yes | Not possible in the same way. See below |
 | See the credential, the signed messages, and withdraw a proof | Yes | Yes |
@@ -76,9 +77,18 @@ wallet, and a thin model between them. On Android the app's own code is Kotlin.
 
 **The built-in demo** is what a new installation starts in. A stand-in issuer
 inside the app hands out demo credentials, and the sealed proofs stay on the
-phone. Nothing leaves the device. The stand-in issuer's key is published in the
-source code, so anyone can make its credentials: every result is marked DEMO,
-and nobody else's software accepts them.
+phone. The stand-in issuer's key is published in the source code, so anyone can
+make its credentials: every result is marked DEMO, and no other software
+accepts them.
+
+The demo has no proof store, so the code alone tells another phone nothing. To
+show a signed message to someone else, **send it together with its proof**: the
+app offers "Copy with proof" and "Share with proof". The proof is one long line
+of letters after the message, about 1,500 characters, so it suits a chat or a
+mail and not a short post. Any phone with the app in the built-in demo, even one
+that has never made a credential, then checks the message like any other:
+against the text, and against the demo issuer's key. A proof fits one message
+only, and it does not make an altered text pass.
 
 **Connected** to an issuer and a proof store somewhere, the wallet talks to them
 exactly as the browser extension and the command-line tool do. What it signs can
@@ -159,6 +169,9 @@ Three things limit what contributing would be worth:
   that inspects traffic on its phones would break the connection, not read it.
 * **The list of signed messages is kept in the wallet,** with the first words of
   each. Someone who opens the unlocked app can read it.
+* **A proof that was sent along cannot be taken back.** Withdrawing removes the
+  phone's own copy. Whoever received the message with its proof can go on
+  checking it.
 
 ## Building the apps
 
@@ -186,14 +199,15 @@ never been run.
 | | State |
 |---|---|
 | The shared wallet | Tested in Rust: the built-in demo, a month change, a restart, withdrawal, and a run against the real issuer and proof store in which the command-line tool checks the phone's message and the phone checks the tool's |
+| A demo message sent with its proof | Tested: a second wallet that never enrolled verifies it, refuses an altered text, and gets nothing from a proof that belongs to another message, is damaged, or is missing. A long line broken by a mail program still works. A connected wallet ignores such proofs |
 | The same wallet from Kotlin | Tested on a computer's JVM, on Linux and on a Mac, with the storage written in Kotlin |
 | The same wallet from Swift | Tested on Linux and on a Mac, with the storage written in Swift |
 | The Android app's model | Tested on a computer. This is the app without its screens |
-| The Android app's screens | Drawn and tapped on a computer by a test: get a credential, write, approve, sign, check, see an altered text refused, and sign text selected in another app. No phone or emulator is involved |
+| The Android app's screens | Drawn and tapped on a computer by tests: get a credential, write, approve, sign, check, see an altered text refused, check a message from another phone with and without its proof, and sign text selected in another app. No phone or emulator is involved |
 | The iPhone app's model | Tested on Linux and on a Mac. The same |
 | The shared core compiled for Android phones | Done, for three kinds of processor |
 | The Android app | Built into an installable file, and checked by Android's lint |
-| The Android app on an emulated phone | Run once, by hand, on an emulated Android 14 phone: it started, got a demo credential, signed a message, checked it as verified, still had its wallet after being stopped and started again, refused an altered post shared from outside, and signed text sent from the text menu. No crash was logged. The emulator had no hardware acceleration and was very slow, typing was cut short, and no picture of its screen could be taken: the screen was read as text. This is not a test in this repository |
+| The Android app on an emulated phone | Run once, by hand, before proofs could be sent along, on an emulated Android 14 phone: it started, got a demo credential, signed a message, checked it as verified, still had its wallet after being stopped and started again, refused an altered post shared from outside, and signed text sent from the text menu. No crash was logged. The emulator had no hardware acceleration and was very slow, typing was cut short, and no picture of its screen could be taken: the screen was read as text. This is not a test in this repository |
 | The shared core compiled for iPhone | Done on GitHub's Mac, for phones and for the simulator |
 | The iPhone app | Compiled and built for the simulator on GitHub's Mac, with Xcode 26.6 and no warnings from its code. **Never started**: no test opens it, and its screens and Keychain storage have never run |
 | Either app on a real phone | Not done |

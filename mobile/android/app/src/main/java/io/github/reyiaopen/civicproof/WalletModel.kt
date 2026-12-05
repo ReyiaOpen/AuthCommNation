@@ -102,6 +102,9 @@ class WalletModel(
 
     suspend fun withdraw(marker: String) = run { it.withdraw(marker) }
 
+    /** The proof behind one of this wallet's demo messages, as text to send along with it. */
+    fun proofToSend(marker: String): String? = wallet?.proofToSend(marker)
+
     suspend fun connect(issuerUrl: String, proofStoreUrl: String) = run { it.connect(issuerUrl, proofStoreUrl, policy()) }
 
     suspend fun useDemo() = run { it.useDemo() }

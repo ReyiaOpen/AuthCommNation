@@ -1,6 +1,7 @@
 import CivicProofCore
 import CivicProofKit
 import SwiftUI
+import UIKit
 
 /// The credential, the messages signed with it, and where the credential comes from.
 struct WalletView: View {
@@ -73,6 +74,14 @@ struct WalletView: View {
                 Text("Signed on \(entry.signedOn)")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                if model.status?.demo == true {
+                    // The proof of an earlier message, to send to someone who already has the message.
+                    Button("Copy its proof") {
+                        if let proof = model.proofToSend(entry.marker) {
+                            UIPasteboard.general.string = proof
+                        }
+                    }
+                }
                 Button("Withdraw the proof") {
                     Task { await model.withdraw(entry.marker) }
                 }
@@ -85,7 +94,7 @@ struct WalletView: View {
     private func source(_ status: WalletStatus) -> some View {
         Text("Where the credential comes from").font(.title3.bold())
         if status.demo {
-            Text("The built-in demo. A stand-in issuer inside this app hands out demo credentials, and proofs stay on this phone. To sign messages that others can check, connect to an issuer and a proof store.")
+            Text("The built-in demo. A stand-in issuer inside this app hands out demo credentials, and proofs stay on this phone unless you send one along with its message. Another phone with this app can then check it. To sign messages that anyone can check from the code alone, connect to an issuer and a proof store.")
                 .font(.footnote)
             TextField("Issuer address", text: $issuerAddress)
                 .textFieldStyle(.roundedBorder)

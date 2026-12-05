@@ -146,7 +146,7 @@ fun CivicProofApp(model: WalletModel, incoming: StateFlow<Incoming?>, onIncoming
                 state.error?.let { Notice(it, PaleRed, Red, action = "Dismiss", onAction = model::dismissError) }
                 when {
                     state.unreadable -> Unreadable(onStartOver = { scope.launch { model.startOver(eraseWallet) } })
-                    tab == 0 -> WriteScreen(state, model, draft, onDraft = { draft = it; model.clearSigned() }, onWallet = { tab = 2 })
+                    tab == 0 -> WriteScreen(state, model, draft, onDraft = { draft = it; model.clearSigned() })
                     tab == 1 -> CheckScreen(state, model, toCheck, onText = { toCheck = it; model.clearChecked() })
                     else -> WalletScreen(state, model)
                 }
@@ -225,7 +225,7 @@ private fun ApproveDialog(preview: SignPreview, onApprove: () -> Unit, onCancel:
 }
 
 @Composable
-private fun WriteScreen(state: UiState, model: WalletModel, draft: String, onDraft: (String) -> Unit, onWallet: () -> Unit) {
+private fun WriteScreen(state: UiState, model: WalletModel, draft: String, onDraft: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var approving by remember { mutableStateOf<SignPreview?>(null) }
@@ -236,6 +236,7 @@ private fun WriteScreen(state: UiState, model: WalletModel, draft: String, onDra
         onValueChange = onDraft,
         label = { Text("Your message") },
         minLines = 5,
+        maxLines = 12,
         modifier = Modifier.fillMaxWidth(),
     )
     Button(
@@ -263,12 +264,17 @@ private fun WriteScreen(state: UiState, model: WalletModel, draft: String, onDra
                     Button(onClick = { copyToClipboard(context, signed.text) }) { Text("Copy") }
                     OutlinedButton(onClick = { share(context, signed.text) }) { Text("Share") }
                 }
-                if (!signed.checkableByOthers) {
+                signed.textWithProof?.let { withProof ->
                     Text(
-                        "Built-in demo: the proof is kept on this phone, so only this phone can check this message. Connect the wallet to a proof store for others to check it.",
+                        "Built-in demo: there is no proof store, so the code alone cannot be checked by anyone else. " +
+                            "To let another phone with this app check the message, send it together with its proof. " +
+                            "The proof is a long line of letters, about 1,500 characters.",
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    TextButton(onClick = onWallet) { Text("Wallet settings") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { copyToClipboard(context, withProof) }) { Text("Copy with proof") }
+                        OutlinedButton(onClick = { share(context, withProof) }) { Text("Share with proof") }
+                    }
                 }
             }
         }
@@ -294,6 +300,8 @@ private fun CheckScreen(state: UiState, model: WalletModel, text: String, onText
         onValueChange = onText,
         label = { Text("A message with its code") },
         minLines = 5,
+        // A message that comes with its proof is long. The box scrolls instead of pushing the result away.
+        maxLines = 8,
         modifier = Modifier.fillMaxWidth(),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -304,7 +312,11 @@ private fun CheckScreen(state: UiState, model: WalletModel, text: String, onText
         ) { Text("Check") }
         OutlinedButton(onClick = { onText(clipboardText(context)) }) { Text("Paste") }
     }
-    Text("You can also share a post to Civic Proof from another app.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+    Text(
+        "You can also share a post to Civic Proof from another app. A message from another phone in the built-in demo can be checked if its proof came with it.",
+        style = MaterialTheme.typography.bodySmall,
+        color = Color.Gray,
+    )
 
     state.checked?.let { results ->
         if (results.isEmpty()) {
@@ -388,6 +400,10 @@ private fun WalletScreen(state: UiState, model: WalletModel) {
             Column(Modifier.padding(12.dp)) {
                 Text(entry.preview)
                 Text("Signed on ${entry.signedOn}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                if (status.demo) {
+                    // The proof of an earlier message, to send to someone who already has the message.
+                    TextButton(onClick = { model.proofToSend(entry.marker)?.let { copyToClipboard(context, it) } }) { Text("Copy its proof") }
+                }
                 TextButton(enabled = !state.busy, onClick = { scope.launch { model.withdraw(entry.marker) } }) { Text("Withdraw the proof") }
             }
         }
@@ -396,8 +412,9 @@ private fun WalletScreen(state: UiState, model: WalletModel) {
     Text("Where the credential comes from", style = MaterialTheme.typography.titleMedium)
     if (status.demo) {
         Text(
-            "The built-in demo. A stand-in issuer inside this app hands out demo credentials, and proofs stay on this phone. " +
-                "To sign messages that others can check, connect to an issuer and a proof store.",
+            "The built-in demo. A stand-in issuer inside this app hands out demo credentials, and proofs stay on this phone " +
+                "unless you send one along with its message. Another phone with this app can then check it. " +
+                "To sign messages that anyone can check from the code alone, connect to an issuer and a proof store.",
             style = MaterialTheme.typography.bodySmall,
         )
         OutlinedTextField(value = issuerUrl, onValueChange = { issuerUrl = it }, label = { Text("Issuer address") }, singleLine = true, modifier = Modifier.fillMaxWidth())

@@ -77,15 +77,16 @@ the records are anonymous in the legal sense.
 | The vector method in the shared core gives the same values as the JavaScript one | Core tests in `similar.rs`, with the same pinned values as the `analysis` tests |
 | A wallet works with nothing but the phone: a demo credential, a signature, a check, and a refusal of an altered text | Wallet test `the_built_in_demo_signs_and_checks_with_nothing_but_the_phone` |
 | It survives a restart, renews by itself in a new month, and what it signed last month still verifies | Wallet test `a_demo_wallet_survives_a_restart_and_renews_by_itself` |
+| A demo message sent together with its proof is checked on another phone, and only that message: an altered text, another message's proof, a damaged proof or none at all do not pass | Wallet test `a_demo_message_sent_with_its_proof_is_checked_on_another_phone`; the same from Kotlin and Swift; Android screen test *a message from another phone is checked when its proof came with it* |
 | A damaged wallet is never silently replaced by an empty one | Wallet test `withdrawing_starting_over_and_a_damaged_wallet`; the same in the tests of both apps' models |
 | A connected wallet signs in through the issuer's page and back to the app's address, stores its proof, and is checked by the command-line client, and the other way round | Wallet test `a_connected_wallet_works_with_the_real_issuer_proof_store_and_other_clients`, against the running issuer and proof store |
 | A code never exists without its stored proof | The same test: with the proof store gone, signing fails and nothing is recorded |
 | The issuer sends a phone back only to the app's own address | Issuer test `redirect_uri_allowlist` |
 | The same wallet works when driven from Kotlin and from Swift, with the storage written in that language | 6 Kotlin tests in `mobile/kotlin` and 6 Swift tests in `mobile/swift`, run by `scripts/test-mobile-bindings.sh` against a running issuer and proof store |
 | Each app's model, which is the app without its screens, signs, checks, reopens and recovers | 4 tests in `mobile/android`, 4 in `mobile/swift` (`CivicProofKitTests`) |
-| The Android app's screens do what they should: nothing is signed before the exact text is approved, a signed message checks as verified and is marked as a demo, an altered one is refused | 2 tests in `mobile/android` (`ScreensTest`) that draw and tap the real screens on a computer |
+| The Android app's screens do what they should: nothing is signed before the exact text is approved, a signed message checks as verified and is marked as a demo, an altered one is refused | 3 tests in `mobile/android` (`ScreensTest`) that draw and tap the real screens on a computer |
 | The Android app builds, with the core for three kinds of phone processor inside | `scripts/build-android.sh`: lint without findings and an installable file |
-| The Android app runs on Android: the core loads, the wallet is kept under the Keystore across a restart, and the ways in from other apps work | One run by hand on an emulated Android 14 phone, driven through `adb`. Not an automated test |
+| The Android app runs on Android: the core loads, the wallet is kept under the Keystore across a restart, and the ways in from other apps work | One run by hand on an emulated Android 14 phone, driven through `adb`, before proofs could be sent along. Not an automated test |
 | The iPhone app builds, with the core for phones and the simulator inside | The GitHub workflow *Phone apps*, on a Mac: `scripts/build-ios.sh` builds the app for the simulator |
 | All of the above also holds on machines other than the one it was written on | The same workflow runs the Kotlin and Swift tests on Linux and on a Mac |
 

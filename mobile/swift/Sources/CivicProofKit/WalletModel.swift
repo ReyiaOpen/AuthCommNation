@@ -135,6 +135,11 @@ public final class WalletModel {
         await run { try $0.withdraw(marker: marker) }
     }
 
+    /// The proof behind one of this wallet's demo messages, as text to send along with it.
+    public func proofToSend(_ marker: String) -> String? {
+        wallet?.proofToSend(marker: marker)
+    }
+
     public func connect(issuerUrl: String, proofStoreUrl: String) async {
         let policy = self.policy
         await run { try $0.connect(issuerUrl: issuerUrl, proofStoreUrl: proofStoreUrl, policyJson: policy()) }

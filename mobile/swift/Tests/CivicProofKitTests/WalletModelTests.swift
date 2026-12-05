@@ -71,6 +71,15 @@ final class WalletModelTests: XCTestCase {
         await model.check("A message nobody signed.")
         XCTAssertEqual(model.checked, [])
 
+        // Another phone, where the app was just installed, checks the message when its proof came along.
+        let otherPhone = self.model(Memory())
+        await otherPhone.check(try XCTUnwrap(signed.textWithProof))
+        XCTAssertEqual(otherPhone.checked?.first?.status, "verified")
+        XCTAssertEqual(otherPhone.checked?.first?.proofCameWithMessage, true)
+        await otherPhone.check(signed.text)
+        XCTAssertEqual(otherPhone.checked?.first?.status, "unavailable")
+        XCTAssertEqual(model.proofToSend(signed.marker).map { signed.text + "\n" + $0 }, signed.textWithProof)
+
         await model.withdraw(signed.marker)
         XCTAssertTrue(model.history.isEmpty)
     }

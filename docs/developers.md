@@ -176,7 +176,7 @@ scripts/test.sh --no-e2e   # without the browser test
 
 | Suite | What it shows |
 |---|---|
-| `cargo test --workspace` | 80 tests: protocol behaviour, the published vectors, property tests, the issuer's rules on pseudonyms and renewal, resolver rules, the vector method, and the wallet the phone apps drive, one of them against a running issuer and proof store |
+| `cargo test --workspace` | 81 tests: protocol behaviour, the published vectors, property tests, the issuer's rules on pseudonyms and renewal, resolver rules, the vector method, and the wallet the phone apps drive, one of them against a running issuer and proof store |
 | `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 170 vectors |
 | `npm test` in `extension/` | The WebAssembly build agrees on the same vectors |
 | `e2e/demo.test.mjs` | 18 scenarios in Chromium with the real extension, issuer and resolver |
@@ -185,7 +185,7 @@ scripts/test.sh --no-e2e   # without the browser test
 | `npm test` in `analysis/` | 21 tests of the similar-comment analysis and the research records |
 | `npm test` in `reddit-devvit/` | 11 tests of the Devvit app, against stand-ins for Devvit's clients |
 | `scripts/test-mobile-bindings.sh` | Drives the shared wallet from Kotlin (6 tests, on the JVM) and from Swift (10 tests, 4 of them of the iPhone app's model), against a stand-in issuer and against a running issuer and proof store. Needs Gradle, and a Swift toolchain for the Swift part |
-| `scripts/build-android.sh` | 6 tests of the Android app: 4 of its model and 2 that draw and tap its screens on this computer. Then Android's lint, and the app built into an installable file. Needs the Android SDK and NDK |
+| `scripts/build-android.sh` | 7 tests of the Android app: 4 of its model and 3 that draw and tap its screens on this computer. Then Android's lint, and the app built into an installable file. Needs the Android SDK and NDK |
 | `scripts/build-ios.sh` | Builds the iPhone app for the simulator. Needs a Mac |
 
 The browser tests need Playwright (`npm install` in `e2e/`, then

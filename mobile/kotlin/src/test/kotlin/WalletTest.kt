@@ -58,6 +58,16 @@ class WalletTest {
         assertTrue(wallet.check(text, day, null).isEmpty())
         assertEquals(signed.marker, wallet.history().single().marker)
 
+        // Another phone in the demo checks the message when its proof is sent along, and not from the code alone.
+        val otherPhone = Wallet.open(Memory())
+        val withProof = signed.textWithProof!!
+        val elsewhere = otherPhone.check(withProof, day, null).single()
+        assertEquals("verified", elsewhere.status)
+        assertTrue(elsewhere.demo && elsewhere.proofCameWithMessage)
+        assertEquals("proof_not_found", otherPhone.check(signed.text, day, null).single().reason)
+        assertEquals("content_mismatch", otherPhone.check(withProof.replace("broader", "narrower"), day, null).single().reason)
+        assertEquals(withProof, signed.text + "\n" + wallet.proofToSend(signed.marker))
+
         // The app is closed and opened again, a month later: the wallet Kotlin kept still works.
         val reopened = Wallet.open(store)
         assertTrue(reopened.status("2027-01-10").canSign)
