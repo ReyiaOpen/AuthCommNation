@@ -99,6 +99,8 @@ bodies get the same numbers from the same text ([how](../analysis/README.md)).
 | A platform matches a record to an account | The database never receives accounts | The platform that supplied a comment knows which account posted it. That is true today, with or without this |
 | The database is used to find and watch dissent | Independent operator. No text, no identity, nothing past a day. Published rules and published access logs | Who operates it is a political decision, and the wrong answer makes the rest worthless |
 | The secret leaks | It is kept like a signing key. A leak allows matching one day's records to public proofs, nothing more | That is still a loss, and the day's records would have to be treated as exposed |
+| A device sends a false vector for its own message | The proof that comes with it limits one person to one voice a day. Records from devices are counted apart | Nobody can check a vector for a text that is not public |
+| Sending a record shows where the phone is on the network | Off by default. Sent later and through a relay | Not built. Until it is, contributing from a phone tells the receiver more than the record does |
 | Records are flooded to mislead | Signed and unsigned are always counted apart | Unsigned floods will distort any total that mixes the two |
 
 **The legal question is open.** Records without names can still count as personal
@@ -134,8 +136,26 @@ On the side, by whoever already sees the comments:
   moderators ([bot](../reddit-bot/README.md)).
 * **An authority** does it for the responses to its own consultation.
 * **A researcher** does it from public posts.
+* **A person's own phone or browser** can do it for a message they sign, so the
+  text passes through nobody else on its way to a record
+  ([phone apps](mobile-apps.md)).
 
-Because the method is fixed, records from all four can be compared.
+Because the method is fixed, records from all five can be compared.
+
+Records made on a person's own device are different in three ways, and the
+design has to say so:
+
+* **They cover only people who sign,** and only those who choose to take part.
+  The unsigned side of a debate still has to be recorded by someone who sees it.
+* **The device vouches for its own vector.** For a public post anyone can
+  recompute it. For anything else it is the sender's word, so such a record is
+  marked as coming from the writer and counted apart.
+* **It cannot be used to look like many people.** The record comes with the
+  proof for the message. The proof shows that a registered person signed some
+  text that day, without showing the text, and a person has one tag a day.
+
+It must stay a choice. An app computes a vector only for a message its owner
+decided to sign and post, and sends it only if they have switched that on.
 
 ## What exists and what does not
 
@@ -145,6 +165,8 @@ Because the method is fixed, records from all four can be compared.
 | Grouping similar comments and counting the people behind each group | Built, for a file of comments and for comments as they arrive |
 | The anonymous record format, with scrambled tags | Built (`analysis/src/research.mjs`), tested |
 | An optional moderator alert in the Reddit bot | Built, off by default, never run on Reddit |
+| The same vector method in the shared core, for phones and browsers | Built. Called from Kotlin in a test, with the same pinned values |
+| Contributing a record from a person's own device, with its proof | Not built |
 | The database, its operator and its access rules | Not built |
 | Leaving out small groups from published totals | Not built |
 | A data-protection assessment | Not done |

@@ -146,6 +146,10 @@ happens beside the protocol ([protocol, section 12](protocol.md),
 | R10 | The moderator alert becomes a way to act against a view | Open | It is off by default and reports only. What moderators do with a report is theirs to decide. |
 | R11 | The platform that supplies records links them to accounts | Out of scope | A platform already knows which account posted what. The records add nothing to that, and the database receives no accounts. |
 | R12 | Records without names are still personal data | Open | Comments on politics reveal opinions, and European law protects those specially for as long as a record can be linked to a person. No assessment has been made. |
+| R13 | A device sends a false vector for its own message, to hide it from a group or to push it into one | Reduced | Addressed for public posts, where anyone can recompute the vector from the text. Where the text is not shared, nobody can check. A record from a device can carry the proof for the message, so one person still counts as one person, whatever vectors they send. Marking such records as coming from the writer is designed and not built. |
+| R14 | Contributing a record from a phone shows the receiver the phone's network address, close to the time of posting | Open | Contribution is the holder's choice and off by default. Sending later, and through a relay, is designed and not built. No phone app exists yet. |
+| R15 | Computing vectors on the device grows into examining everything a person writes | Addressed in the rules, open in practice | A wallet computes a vector only for a text its holder chose to sign and post, and sends one nowhere without the holder's choice ([protocol, section 12](protocol.md)). Nothing technical stops a different app from doing more. That is a matter for law and for review of the apps. |
+| R16 | A proof store that receives vectors groups the sealed proofs it holds by subject | Addressed | A vector is never sent to a proof store. The store sees sealed data and a lookup id, as before. |
 
 ## 8. Not done, and needed before any real deployment
 
@@ -153,6 +157,7 @@ happens beside the protocol ([protocol, section 12](protocol.md),
 * Integration with an authorized eID broker under its terms, replacing the mock.
 * Protection of issuer keys, key ceremonies, and a governed, signed trust policy.
 * Hardware-backed or passphrase-protected credential storage, user presence, recovery.
+* The phone apps. The shared core has an interface for them and has been called from Kotlin on a computer. It has never been compiled for a phone or run on one.
 * Network privacy toward the resolver, and resolver operations: retention, abuse limits, deletion duties.
 * Independent evidence of time for receipts, such as a transparency log, and a plan for keeping old proofs sound as algorithms age.
 * A rule for naming contexts, so that a lasting identity belongs to one platform.

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs every test suite: Rust (unit, protocol, vectors, properties), the Python
 # reference check of the vectors, the WebAssembly vector test, the Reddit bot and
-# Devvit app, and the browser tests of the demo and of the playground page.
+# Devvit app, the bindings for phone apps, and the browser tests of the demo and
+# of the playground page.
 #
 #   scripts/test.sh            everything
 #   scripts/test.sh --no-e2e   skip the browser tests (they need Playwright and Chromium)
@@ -27,6 +28,9 @@ echo "== Similar-comment analysis =="
 
 echo "== Devvit app: type-check against the SDK, build, tests with stand-ins =="
 (cd reddit-devvit && { [ -d node_modules ] || npm ci; } && npm run --silent build && npm run --silent typecheck && npm test --silent)
+
+echo "== Bindings for phone apps: written for Swift and Kotlin, Kotlin run on the JVM =="
+scripts/test-mobile-bindings.sh
 
 if [ "${1:-}" != "--no-e2e" ]; then
   echo "== Browser end-to-end =="

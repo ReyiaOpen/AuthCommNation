@@ -1,0 +1,28 @@
+[package]
+name = "civic-proof-mobile"
+description = "The Civic Proof core for iOS and Android apps: signing, checking and comment vectors on the device"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "civic_proof_mobile"
+# A static library for iOS, a shared one for Android, and a normal one for tests.
+crate-type = ["staticlib", "cdylib", "lib"]
+
+[features]
+# Builds the tool that writes the Swift and Kotlin sources (scripts/build-mobile-bindings.sh).
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+civic-proof-core.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uniffi = "0.33"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]

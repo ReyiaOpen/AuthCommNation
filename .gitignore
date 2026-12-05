@@ -10,3 +10,7 @@ __pycache__/
 /playground/dist/
 /reddit-bot/config.json
 /reddit-bot/state.json*
+/mobile/generated/
+/mobile/kotlin/.gradle/
+/mobile/kotlin/build/
+/mobile/kotlin/.kotlin/

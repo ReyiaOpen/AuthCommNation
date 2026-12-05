@@ -60,6 +60,12 @@ implementation can check that it agrees. Two comments are compared by the cosine
 of the angle between their vectors: 1 means the same wording, 0 means nothing in
 common.
 
+There are two implementations, tested against the same pinned values: this one
+in JavaScript, and one in the shared Rust core
+(`crates/civic-proof-core/src/similar.rs`). The second is what a phone app
+calls, so that a vector can be made on the device a comment is written on
+([phone apps](../docs/mobile-apps.md)).
+
 ## What it catches and what it misses
 
 It sees shared words, not shared meaning.

@@ -21,11 +21,14 @@ repository. For what Civic Proof is and why, start with the
 | [`docs/acceptance.md`](acceptance.md) | The paper's prototype acceptance criteria and the evidence for each |
 | [`docs/society.md`](society.md) | What it could and could not do for public debate, and the risks it brings |
 | [`docs/research-database.md`](research-database.md) | A shared, anonymous record of public debate for government and researchers: the design and its limits |
+| [`docs/mobile-apps.md`](mobile-apps.md) | The plan for iPhone and Android apps that sign and make vectors on the device, and what exists of it |
 | [`docs/other-countries.md`](other-countries.md) | What another country would bring, what it could reuse, and where to hesitate |
 | [`docs/mitid-integration.md`](mitid-integration.md) | What connecting to MitID would take, what sign-ins cost, and why one sign-in a year is enough |
 | [`test-vectors/`](../test-vectors/) | Vectors and an independent Python reference implementation |
 | `crates/civic-proof-core` | The protocol in Rust; no network I/O |
 | `crates/civic-proof-wasm` | The same code as WebAssembly |
+| `crates/civic-proof-mobile` | The same code for iOS and Android apps, with Swift and Kotlin bindings generated from it. No app exists yet ([plan](mobile-apps.md)) |
+| `mobile/kotlin` | A Gradle project that compiles the generated Kotlin and runs it against the core on the JVM |
 | `crates/civic-proof-cli` | `civic-proof`: sign, verify, renew, keep a proof, withdraw, from a terminal |
 | `crates/civic-proof-issuer` | Credential issuer with a **mock** identity broker; renews credentials monthly |
 | `crates/civic-proof-resolver` | Stores sealed proofs so markers can stay short, and signs a receipt for the day |
@@ -170,7 +173,7 @@ scripts/test.sh --no-e2e   # without the browser test
 
 | Suite | What it shows |
 |---|---|
-| `cargo test --workspace` | 69 tests: protocol behaviour, the published vectors, property tests, the issuer's rules on pseudonyms and renewal, resolver rules |
+| `cargo test --workspace` | 76 tests: protocol behaviour, the published vectors, property tests, the issuer's rules on pseudonyms and renewal, resolver rules, the vector method, the interface for phone apps |
 | `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 170 vectors |
 | `npm test` in `extension/` | The WebAssembly build agrees on the same vectors |
 | `e2e/demo.test.mjs` | 18 scenarios in Chromium with the real extension, issuer and resolver |
@@ -178,6 +181,7 @@ scripts/test.sh --no-e2e   # without the browser test
 | `npm test` in `reddit-bot/` | 48 tests of the Reddit bot, against a local stand-in for Reddit's API |
 | `npm test` in `analysis/` | 21 tests of the similar-comment analysis and the research records |
 | `npm test` in `reddit-devvit/` | 11 tests of the Devvit app, against stand-ins for Devvit's clients |
+| `scripts/test-mobile-bindings.sh` | Writes the Swift and Kotlin bindings, then 4 Kotlin tests that sign, check and make vectors through them on the JVM. Needs Gradle. The Swift bindings are not compiled |
 
 The browser tests need Playwright (`npm install` in `e2e/`, then
 `npx playwright install chromium`).
@@ -212,4 +216,5 @@ matter most:
   Platforms that rewrite text, for example by shortening links, will break
   verification by design.
 * Only text is covered: no images, attachments or link targets.
-* No mobile keyboard yet.
+* No phone apps yet. The shared core has an interface for them, which has been
+  called from Kotlin on a computer and never compiled for a phone.

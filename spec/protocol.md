@@ -769,8 +769,11 @@ verified.
 
 A proof says who stands behind a text. It does not say which other texts
 resemble it. That comparison is made beside the protocol, by whoever sees the
-texts: a platform, a moderator's tool, an authority running a consultation or a
-researcher. The reference implementation is in [`analysis/`](../analysis/).
+texts: a platform, a moderator's tool, an authority running a consultation, a
+researcher, or the writer's own device. There are two implementations that give
+the same values: one in JavaScript in [`analysis/`](../analysis/), and one in
+the shared core (`crates/civic-proof-core/src/similar.rs`), which phone apps and
+browsers can call.
 
 **Three levels of "the same".**
 
@@ -811,6 +814,24 @@ time: each new comment joins the group it most resembles or starts a new one.
 Doing so needs a vector per group and, per comment, whether it was signed and
 under which tag. It needs neither the text nor the author, and a conforming
 tool keeps neither.
+
+**On the device.** The method needs no model and no service, so the device a
+text is written on can compute its vector: a browser, or a phone through the
+shared core ([phone apps](../docs/mobile-apps.md)). Four rules follow.
+
+1. A wallet computes a vector only for a text its holder has chosen to sign and
+   post. It does not compute vectors for drafts, for private messages or for
+   anything else typed on the device. A tool that examined everything a person
+   writes would be a scanner, whatever it was built for.
+2. A vector leaves the device only if its holder has chosen that, and never to a
+   proof store. A proof store that received vectors could group the sealed proofs
+   it holds by subject, which it must not be able to do (section 7).
+3. A vector supplied by a device is that device's word. For a public post anyone
+   can recompute it from the text. Where the text is not shared, nobody can check
+   it, and a record built on it has to say that it came from the writer.
+4. A record a device contributes can carry the proof for the same message. The
+   proof shows that a registered person signed some text that day, without the
+   text, so false vectors cannot be used to appear as more than one person.
 
 **Records for research.** A record made for a shared database
 ([design](../docs/research-database.md)) holds the day, the place, whether the

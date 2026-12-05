@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 384" role="img" aria-labelledby="t d">
   <title id="t">The code is ordinary text, so it works on any platform without the platform's help</title>
-  <desc id="d">A signed message is ordinary text and goes wherever text can be posted. There are four ways to sign and check it, none built by the platform: a browser extension, copy and check, a phone keyboard, and a moderator bot. The browser extension and copy and check are built. The phone keyboard is not built yet. The moderator bot is built but has never run live.</desc>
+  <desc id="d">A signed message is ordinary text and goes wherever text can be posted. There are four ways to sign and check it, none built by the platform: a browser extension, copy and check, a phone app, and a moderator bot. The browser extension and copy and check are built. The phone app is not built yet. The moderator bot is built but has never run live.</desc>
   <style>
     text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
     .lead { font-size: 16.5px; font-weight: 700; }
@@ -47,10 +47,10 @@
   <text class="state" x="303.5" y="312.5" text-anchor="middle" style="fill:#0b6b47">Built</text>
 
   <rect class="card" x="406" y="164" width="181" height="170" rx="12"/>
-  <text class="title" x="420" y="192">Phone keyboard</text>
-  <text class="line" x="420" y="216">A keyboard with a Sign</text>
-  <text class="line" x="420" y="235">button, to reach the</text>
-  <text class="line" x="420" y="254">apps on a phone.</text>
+  <text class="title" x="420" y="192">Phone app</text>
+  <text class="line" x="420" y="216">Signs and checks on</text>
+  <text class="line" x="420" y="235">the phone itself, for</text>
+  <text class="line" x="420" y="254">use in any other app.</text>
   <rect x="420" y="296" width="153" height="24" rx="12" fill="#f6ebc6"/>
   <text class="state" x="496.5" y="312.5" text-anchor="middle" style="fill:#765600">Not built yet</text>
 

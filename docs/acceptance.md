@@ -70,6 +70,21 @@ than a test does. The built-in vector compares words, and a test states that it
 misses a true paraphrase. No database exists, and no one has assessed whether
 the records are anonymous in the legal sense.
 
+## Added since: the shared core for phone apps
+
+| Property | Evidence |
+|---|---|
+| The vector method in the shared core gives the same values as the JavaScript one | Core tests in `similar.rs`, with the same pinned values as the `analysis` tests |
+| An app can enroll, sign, check and prepare a renewal through the phone interface alone | `civic-proof-mobile` test `a_phone_can_enroll_sign_and_check_through_this_interface_alone` |
+| The generated Kotlin really calls the core: a message is signed and checked, a mistake arrives as an exception, and the vector has the pinned values | Four Kotlin tests in `mobile/kotlin`, run on a computer's JVM by `scripts/test-mobile-bindings.sh` |
+| Swift sources are generated with the same functions | The same script checks that they are written and name the functions |
+
+What this evidence does not show: no app exists. The Kotlin tests run on a
+computer, not on Android. The Swift sources have not been compiled at all,
+because no Swift compiler was available. The core has not been compiled for a
+phone. Nothing about storing the credential in a phone's secure hardware, the
+sign-in on a phone, the share button or a keyboard has been built or tried.
+
 ## What the evidence does not show
 
 **Criterion 1.** The credential holder is a fictional person at a mock identity
@@ -105,4 +120,5 @@ identify a signer is listed in the threat model, section 4.
 * The extension's *Turn on for this site* flow, which needs a browser permission
   prompt, and the keyboard shortcut for signing.
 * Any real website.
+* Anything on a phone.
 * Firefox. The extension is written against Manifest V3 as implemented in Chromium.
