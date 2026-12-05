@@ -221,6 +221,6 @@ matter most:
   Platforms that rewrite text, for example by shortening links, will break
   verification by design.
 * Only text is covered: no images, attachments or link targets.
-* The phone apps have never been run on a phone. The Android app is built; the
-  iPhone app's screens have never been compiled. Neither asks for a fingerprint
-  or a face before signing.
+* The phone apps have never been run on a real phone. Both build. The iPhone
+  app has never been started at all. Neither asks for a fingerprint or a face
+  before signing.

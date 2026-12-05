@@ -1,10 +1,10 @@
 # Phone apps: signing and vectors on the device
 
 **State, December 2026.** There is an Android app and an iPhone app. Both are
-screens on top of one shared wallet, which is tested. The Android app has been
-built into an installable file. Neither app has been run on a phone or an
-emulator, and nobody has reviewed them. They are part of a research prototype,
-and nothing in them is connected to MitID.
+screens on top of one shared wallet, which is tested. Both build. The Android
+app has been run once, on an emulated phone. The iPhone app has never been
+started. Neither has been on a real phone, and nobody has reviewed them. They
+are part of a research prototype, and nothing in them is connected to MitID.
 
 ## In short
 
@@ -175,7 +175,8 @@ installed on a phone that allows it. The iPhone script writes an Xcode project,
 `mobile/ios/CivicProof.xcodeproj`, to open and run on a phone.
 
 Two GitHub workflows do the same on GitHub's machines. **Phone apps** runs the
-tests and builds both apps whenever their code changes, and needs no secret.
+tests and builds both apps whenever their code changes, and needs no secret. It
+passes, and it keeps the built Android app as a download on each run.
 **iPhone app to TestFlight** signs the iPhone app and uploads it. It is started
 by hand, needs an Apple developer account's keys as repository secrets, and has
 never been run.
@@ -185,16 +186,17 @@ never been run.
 | | State |
 |---|---|
 | The shared wallet | Tested in Rust: the built-in demo, a month change, a restart, withdrawal, and a run against the real issuer and proof store in which the command-line tool checks the phone's message and the phone checks the tool's |
-| The same wallet from Kotlin | Tested on a computer's JVM, with the storage written in Kotlin |
-| The same wallet from Swift | Tested on Linux, with the storage written in Swift |
+| The same wallet from Kotlin | Tested on a computer's JVM, on Linux and on a Mac, with the storage written in Kotlin |
+| The same wallet from Swift | Tested on Linux and on a Mac, with the storage written in Swift |
 | The Android app's model | Tested on a computer. This is the app without its screens |
 | The Android app's screens | Drawn and tapped on a computer by a test: get a credential, write, approve, sign, check, see an altered text refused, and sign text selected in another app. No phone or emulator is involved |
-| The iPhone app's model | Tested on Linux. The same |
+| The iPhone app's model | Tested on Linux and on a Mac. The same |
 | The shared core compiled for Android phones | Done, for three kinds of processor |
-| The Android app | Built into an installable file, and checked by Android's lint. **Never started on a device** |
-| The shared core compiled for iPhone | Not done here. It needs a Mac |
-| The iPhone app's screens and Keychain storage | Written. **Never compiled**, because that needs a Mac |
-| Either app on a phone or an emulator | Not done |
+| The Android app | Built into an installable file, and checked by Android's lint |
+| The Android app on an emulated phone | Run once, by hand, on an emulated Android 14 phone: it started, got a demo credential, signed a message, checked it as verified, still had its wallet after being stopped and started again, refused an altered post shared from outside, and signed text sent from the text menu. No crash was logged. The emulator had no hardware acceleration and was very slow, typing was cut short, and no picture of its screen could be taken: the screen was read as text. This is not a test in this repository |
+| The shared core compiled for iPhone | Done on GitHub's Mac, for phones and for the simulator |
+| The iPhone app | Compiled and built for the simulator on GitHub's Mac, with Xcode 26.6 and no warnings from its code. **Never started**: no test opens it, and its screens and Keychain storage have never run |
+| Either app on a real phone | Not done |
 | The sign-in from a phone, in a real browser | Not done. The same steps are tested without a browser |
 | The TestFlight workflow | Never run |
 

@@ -167,7 +167,7 @@ share the core, so sections 3 to 6 apply to them. This is what differs.
 | P6 | A connected wallet is pointed at a hostile issuer or proof store | Reduced | The addresses are typed by the person. The wallet accepts a credential only if it verifies under the trust policy shipped with the app, so a hostile issuer cannot issue one. A hostile proof store can refuse, withhold or log, as any resolver can (section 4). |
 | P7 | Interception of a connected wallet's connections | Reduced | Connections are verified against a list of certificate authorities carried in the core, not the phone's own. An address beginning `http://` is accepted, for trying the apps against servers on one's own network, and is not protected at all. A real deployment has to refuse it. |
 | P8 | The list of signed messages on the phone is read | Open | The wallet keeps the first words of each signed message so that a proof can be withdrawn. Anyone who opens the unlocked app sees them. |
-| P9 | The apps themselves are altered or wrong | Open | Neither app has been reviewed, and neither has been run on a phone. Releases are not signed or reproducible. |
+| P9 | The apps themselves are altered or wrong | Open | Neither app has been reviewed, and neither has been run on a real phone. Releases are not signed or reproducible. |
 
 ## 9. Not done, and needed before any real deployment
 

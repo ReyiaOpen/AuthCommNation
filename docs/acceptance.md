@@ -85,15 +85,18 @@ the records are anonymous in the legal sense.
 | Each app's model, which is the app without its screens, signs, checks, reopens and recovers | 4 tests in `mobile/android`, 4 in `mobile/swift` (`CivicProofKitTests`) |
 | The Android app's screens do what they should: nothing is signed before the exact text is approved, a signed message checks as verified and is marked as a demo, an altered one is refused | 2 tests in `mobile/android` (`ScreensTest`) that draw and tap the real screens on a computer |
 | The Android app builds, with the core for three kinds of phone processor inside | `scripts/build-android.sh`: lint without findings and an installable file |
+| The Android app runs on Android: the core loads, the wallet is kept under the Keystore across a restart, and the ways in from other apps work | One run by hand on an emulated Android 14 phone, driven through `adb`. Not an automated test |
+| The iPhone app builds, with the core for phones and the simulator inside | The GitHub workflow *Phone apps*, on a Mac: `scripts/build-ios.sh` builds the app for the simulator |
+| All of the above also holds on machines other than the one it was written on | The same workflow runs the Kotlin and Swift tests on Linux and on a Mac |
 
-What this evidence does not show: **neither app has been started**, on a phone
-or on an emulator. The tests of the apps' models and of the Android screens run
-on a computer, with the phone's secure storage replaced by memory. The iPhone
-app's screens and its Keychain storage have never
-been compiled, because that needs a Mac. The Android Keystore storage has been
-compiled and never run. The sign-in has been tested without a browser. Nothing
-asks for a fingerprint or a face before signing. The TestFlight workflow has
-never been run.
+What this evidence does not show: **neither app has been on a real phone, and
+the iPhone app has never been started.** The tests of the apps' models and of
+the Android screens run on a computer, with the phone's secure storage replaced
+by memory. The one run on an emulated Android phone was done by hand, on a very
+slow emulator. The iPhone app's screens and its Keychain storage have been
+compiled and have never run. The sign-in has been tested without a browser.
+Nothing asks for a fingerprint or a face before signing. The TestFlight workflow
+has never been run.
 
 ## What the evidence does not show
 
