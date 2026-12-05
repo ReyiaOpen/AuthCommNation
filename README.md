@@ -37,7 +37,7 @@ person, or how many people are really speaking.
 | **Foreign influence campaigns.** States and paid operators pose as ordinary locals, to split a debate and wear it out. Romania's 2024 presidential election was annulled after reports of one. For Denmark the question is when, not whether: the intelligence services rate it highly likely that the country is a priority target. | A signed voice needs a real, registered person behind it. A campaign can no longer make a thousand local voices out of nothing. | Unsigned accounts remain. A campaign can still try to rent real people, one voice each. |
 | **Altered quotes.** Words are changed and passed on. | Change one word and the check fails. | Pictures, sound and video. |
 | **Fake reviews.** Banned in the EU and the US, and still common. | A site can hold everyone to one review per product. | A real person can still write a dishonest review. |
-| **People leaving the debate.** Danish studies find that many hold back because of the tone, young people and women most. | Those who run a debate can limit how much one person posts, and a ban holds. | It makes nobody kinder. |
+| **People leaving the debate.** Danish studies find that many hold back because of the tone, young people and women most. | Those who run a debate can give signed voices room, slow the accounts that do not sign, and make a ban hold. | It makes nobody kinder. |
 | **Flooded consultations.** Public hearings and inboxes filled with messages from no one. | An authority can count people instead of messages, without collecting names. | It shows only that the person has a CPR number. Never the number itself, and not citizenship or an address. |
 
 It never decides what is true. A registered person can be wrong, can lie, and
@@ -155,8 +155,14 @@ and it says nothing about who you are.
 * You sign in with MitID **once a year**. In between, your device renews the
   credential by itself every month.
 
-This lets a website say "at most three signed posts a day per person" without
-knowing who anyone is. A fresh start stays possible, but it is rationed.
+The aim is more signed posts, not fewer. A signed post is what a debate wants:
+one real person, counted once. So limits belong on the other side. A website can
+slow the accounts that do not sign, which is where fake crowds come from, and
+leave signed people free to post. It can do that without knowing who anyone is.
+
+Because each person has one pseudonym, a hundred signed posts from one person
+show up as one voice, not a hundred. A fresh start stays possible, but it is
+rationed.
 
 ## Two ways to sign
 
@@ -192,9 +198,10 @@ message can be checked years later, even with no service running.
 | | That a human typed it |
 | | That the account posting it belongs to the signer |
 
-Signing is voluntary. A message without a code is simply unverified, and that
-is not held against it. If something is out of service, a message shows as
-"could not check", never as fake.
+Signing is voluntary. A message without a code is simply unverified. It gets no
+warning label, and it is never shown as fake. A website may give accounts that
+do not sign less room, as many already do with new accounts. If something is out
+of service, a message shows as "could not check", never as fake.
 
 ## Who learns what
 
@@ -285,14 +292,16 @@ when you sign, and neither MitID nor the issuer can connect you to a message.
 
 **Can one person still flood a debate?**
 
-They can open many accounts, but they have one pseudonym. A website that limits
-signed posts per pseudonym limits them per person.
+They can open many accounts, but they have one pseudonym, so everything they
+sign shows up as one voice. A website can slow the accounts that do not sign,
+which is where a flood comes from.
 
 **What about people without a CPR number?**
 
-They cannot sign with this credential. Their messages stay as they are today:
-unsigned, and without any warning label. Other credentials, for example from
-other countries, could be added in the same way.
+They cannot sign with this credential. Their messages stay unsigned, without
+any warning label. Where a website gives unsigned accounts less room, that
+applies to them too. That is why other credentials matter, for example from
+other countries, and they can be added in the same way.
 
 **Does "verified" mean the message is true?**
 

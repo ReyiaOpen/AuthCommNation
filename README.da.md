@@ -39,7 +39,7 @@ rigtigt menneske, eller hvor mange mennesker der i virkeligheden taler.
 | **Påvirkningskampagner fra udlandet.** Stater og betalte aktører udgiver sig for at være almindelige borgere for at splitte en debat og køre den træt. Rumæniens præsidentvalg i 2024 blev annulleret efter rapporter om en sådan kampagne. For Danmark er spørgsmålet hvornår, ikke om: Efterretningstjenesterne vurderer det som meget sandsynligt, at landet er et prioriteret mål. | En underskrevet stemme kræver et rigtigt, registreret menneske. En kampagne kan ikke længere skabe tusind lokale stemmer ud af ingenting. | Konti uden underskrift findes stadig. En kampagne kan stadig forsøge at leje rigtige mennesker, én stemme ad gangen. |
 | **Forvanskede citater.** Ord bliver ændret og sendt videre. | Ændres ét ord, fejler kontrollen. | Billeder, lyd og video. |
 | **Falske anmeldelser.** Forbudt i EU og USA, og stadig udbredt. | En side kan holde alle til én anmeldelse pr. produkt. | En rigtig person kan stadig skrive en uærlig anmeldelse. |
-| **Folk, der forlader debatten.** Danske undersøgelser viser, at mange holder sig tilbage på grund af tonen, især unge og kvinder. | De, der står for en debat, kan begrænse, hvor meget én person skriver, og en udelukkelse holder. | Det gør ingen venligere. |
+| **Folk, der forlader debatten.** Danske undersøgelser viser, at mange holder sig tilbage på grund af tonen, især unge og kvinder. | De, der står for en debat, kan give underskrevne stemmer plads, bremse de konti, der ikke underskriver, og få en udelukkelse til at holde. | Det gør ingen venligere. |
 | **Oversvømmede høringer.** Høringer og indbakker, der fyldes med beskeder fra ingen. | En myndighed kan tælle mennesker i stedet for beskeder, uden at indsamle navne. | Det viser kun, at personen har et CPR-nummer. Aldrig selve nummeret, og ikke statsborgerskab eller adresse. |
 
 Det afgør aldrig, hvad der er sandt. En registreret person kan tage fejl, kan
@@ -162,9 +162,15 @@ intet om, hvem du er.
 * Du logger ind med MitID **én gang om året**. Ind imellem fornyer din enhed selv
   legitimationen hver måned.
 
-Det gør det muligt for en hjemmeside at sige "højst tre underskrevne indlæg om
-dagen pr. person" uden at vide, hvem nogen er. Man kan stadig begynde forfra,
-men kun et begrænset antal gange.
+Målet er flere underskrevne indlæg, ikke færre. Et underskrevet indlæg er det,
+en debat har brug for: ét rigtigt menneske, talt én gang. Derfor hører
+begrænsninger til på den anden side. En hjemmeside kan bremse de konti, der
+ikke underskriver, for det er dér, de falske flokke kommer fra, og lade dem,
+der underskriver, skrive frit. Det kan den gøre uden at vide, hvem nogen er.
+
+Fordi hver person har ét pseudonym, fremstår hundrede underskrevne indlæg fra
+én person som én stemme, ikke hundrede. Man kan stadig begynde forfra, men kun
+et begrænset antal gange.
 
 ## To måder at underskrive på
 
@@ -201,9 +207,11 @@ beskeden kontrolleres mange år senere, også uden at nogen tjeneste er i drift.
 | | At et menneske har skrevet den |
 | | At kontoen, der har lagt den op, tilhører underskriveren |
 
-Det er frivilligt at underskrive. En besked uden kode er blot ubekræftet, og det
-tæller ikke imod den. Hvis noget er ude af drift, vises en besked som "kunne
-ikke kontrolleres", aldrig som falsk.
+Det er frivilligt at underskrive. En besked uden kode er blot ubekræftet. Den
+får intet advarselsmærke, og den vises aldrig som falsk. En hjemmeside kan give
+konti, der ikke underskriver, mindre plads, som mange allerede gør med nye
+konti. Hvis noget er ude af drift, vises en besked som "kunne ikke
+kontrolleres", aldrig som falsk.
 
 ## Hvem får hvad at vide
 
@@ -297,15 +305,16 @@ dig til en besked.
 
 **Kan én person stadig oversvømme en debat?**
 
-Personen kan oprette mange konti, men har kun ét pseudonym. En hjemmeside, der
-begrænser antallet af underskrevne indlæg pr. pseudonym, begrænser dem pr.
-person.
+Personen kan oprette mange konti, men har kun ét pseudonym, så alt, hvad
+personen underskriver, fremstår som én stemme. En hjemmeside kan bremse de
+konti, der ikke underskriver, og det er dér, en oversvømmelse kommer fra.
 
 **Hvad med mennesker uden CPR-nummer?**
 
-De kan ikke underskrive med denne legitimation. Deres beskeder er, som de er i
-dag: uden underskrift og uden advarselsmærke. Andre legitimationer, for eksempel
-fra andre lande, kan tilføjes på samme måde.
+De kan ikke underskrive med denne legitimation. Deres beskeder forbliver uden
+underskrift og uden advarselsmærke. Hvor en hjemmeside giver konti uden
+underskrift mindre plads, gælder det også dem. Derfor er andre legitimationer
+vigtige, for eksempel fra andre lande, og de kan tilføjes på samme måde.
 
 **Betyder "bekræftet", at beskeden er sand?**
 
