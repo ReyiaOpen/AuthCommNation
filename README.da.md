@@ -176,6 +176,12 @@ et begrænset antal gange.
 underskrevet indlæg har sin egen kode, så en hjemmeside kan se, når det samme
 indlæg bliver sat ind igen og igen, uanset af hvem, og tælle det én gang.
 
+En kampagnes næste træk er at omformulere indlægget. Et [lille værktøj](analysis/)
+i dette projekt fanger det. Det samler de kommentarer, der siger omtrent det
+samme, og fortæller, hvor mange rigtige mennesker der står bag hver gruppe:
+"500 kommentarer, der ligner hinanden, fra 3 personer" læses meget anderledes
+end "500 kommentarer, der ligner hinanden, fra 480".
+
 ## To måder at underskrive på
 
 ![Et offentligt indlæg bærer et mærke for dagen. En besked, der er bundet til én hjemmeside, bærer et mærke, der varer dér](docs/images/two-ways.da.svg)
@@ -274,7 +280,8 @@ Kun den danske version findes, som prototype. Læs mere i
 
 **Bygget og afprøvet som prototype:** reglerne, en browserudvidelse, et
 kommandolinjeværktøj, en udsteder med en erstatning for MitID, et bevislager, en
-moderatorrobot til Reddit og en side, hvor man kan prøve det.
+moderatorrobot til Reddit, et værktøj, der samler kommentarer, som ligner
+hinanden, og en side, hvor man kan prøve det.
 
 **Åbent før enhver rigtig brug:**
 

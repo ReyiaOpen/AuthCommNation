@@ -168,6 +168,11 @@ One limit on signed posts does make sense: repeats. Every signed post carries
 its own code, so a website can tell when the same post is being pasted again and
 again, by anyone, and count it once.
 
+A campaign's next move is to reword the post. A [small tool](analysis/) in this
+repository catches that. It groups comments that say much the same thing and
+reports how many real people stand behind each group: "500 similar comments,
+from 3 people" reads very differently from "500 similar comments, from 480".
+
 ## Two ways to sign
 
 ![A public post carries a tag for the day. A message bound to one platform carries a tag that lasts there](docs/images/two-ways.svg)
@@ -262,7 +267,8 @@ Only the Danish version exists, as a prototype. More in
 
 **Built and tested as a prototype:** the rules, a browser extension, a
 command-line tool, an issuer with a stand-in for MitID, a proof store, a
-moderator bot for Reddit, and a page for trying it out.
+moderator bot for Reddit, a tool that groups similar comments, and a page for
+trying it out.
 
 **Open before any real use:**
 

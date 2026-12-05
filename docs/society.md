@@ -132,7 +132,9 @@ political question.
 consultation, citizens' proposal or inbox of a member of parliament.
 
 **What Civic Proof changes.** An authority can count registered people instead
-of messages, without collecting anyone's name. Where the law requires knowing
+of messages, without collecting anyone's name. It can also group the responses
+that say much the same thing and see how many different people are behind each
+view ([similar-comment analysis](../analysis/)). Where the law requires knowing
 exactly who signed, the ordinary eID is the right tool and this is not.
 
 **What stays unsolved.** A signature says the person has a CPR number. It does
@@ -346,6 +348,14 @@ ten thousand times by accounts that sign nothing, and every copy would verify.
 But every signed post carries its own code. A platform can recognise the copies
 by that code, count the post once, and cap how often it may be repeated. That
 limits amplification without limiting anyone's voice.
+
+The next move is to reword the post, so that no two copies are the same. A
+[tool in this repository](../analysis/) groups comments that say much the same
+thing and counts the signed people behind each group. "500 similar comments,
+from 3 people" and "500 similar comments, from 480 people" are different facts,
+and without signatures nobody can tell them apart. The tool compares words, not
+meaning, and similar comments are not proof of coordination: people agree with
+each other. It shows the pattern and leaves the judgement to a person.
 
 This choice has a cost, and it is the largest risk on this page: people who
 cannot sign get less room. Three safeguards go with it. A limit is a limit on

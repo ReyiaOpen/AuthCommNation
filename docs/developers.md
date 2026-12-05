@@ -32,6 +32,7 @@ repository. For what Civic Proof is and why, start with the
 | `extension/` | Browser extension: wallet, signing and in-page verification |
 | `playground/` | A single page that runs the whole flow in the browser, with an in-page mock issuer |
 | [`reddit-bot/`](../reddit-bot/) | Moderator bot that checks markers in a subreddit and replies with the result |
+| [`analysis/`](../analysis/) | Groups similar comments and counts the signed people behind each group |
 | [`reddit-devvit/`](../reddit-devvit/) | The same bot as an app for Devvit, Reddit's own app platform |
 | `e2e/` | End-to-end test in a real browser |
 
@@ -174,6 +175,7 @@ scripts/test.sh --no-e2e   # without the browser test
 | `e2e/demo.test.mjs` | 18 scenarios in Chromium with the real extension, issuer and resolver |
 | `e2e/playground.test.mjs` | 9 scenarios driving the playground page |
 | `npm test` in `reddit-bot/` | 43 tests of the Reddit bot, against a local stand-in for Reddit's API |
+| `npm test` in `analysis/` | 13 tests of the similar-comment analysis |
 | `npm test` in `reddit-devvit/` | 11 tests of the Devvit app, against stand-ins for Devvit's clients |
 
 The browser tests need Playwright (`npm install` in `e2e/`, then

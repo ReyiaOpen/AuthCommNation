@@ -1,0 +1,11 @@
+{
+  "name": "civic-proof-analysis",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Groups similar comments and counts the signed people behind each group",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "civic-proof-similar": "bin/civic-proof-similar.mjs" },
+  "scripts": { "test": "node --test \"test/*.test.mjs\"" },
+  "engines": { "node": ">=22" }
+}
