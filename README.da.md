@@ -36,7 +36,7 @@ rigtigt menneske, eller hvor mange mennesker der i virkeligheden taler.
 | Problem i dag | Hvad der ændrer sig | Hvad det ikke løser |
 |---|---|---|
 | **Falske flokke.** Én person, én virksomhed eller én stat styrer tusindvis af konti, og kunstig intelligens kan nu skrive for dem alle. I 2017 var næsten 18 af de 22 mio. høringssvar til en amerikansk myndighed falske. | En underskrevet besked kommer fra en registreret person, og hver person har ét pseudonym. Mange underskrevne stemmer er mange mennesker. | Falske konti kan stadig skrive uden underskrift. |
-| **Påvirkningskampagner fra udlandet.** Stater og betalte aktører udgiver sig for at være almindelige borgere for at splitte en debat og køre den træt. Rumæniens præsidentvalg i 2024 blev annulleret efter rapporter om en sådan kampagne. De danske efterretningstjenester advarede om dem før valget i 2026. | En underskrevet stemme kræver et rigtigt, registreret menneske. En kampagne kan ikke længere skabe tusind lokale stemmer ud af ingenting. | Konti uden underskrift findes stadig. En kampagne kan stadig forsøge at leje rigtige mennesker, én stemme ad gangen. |
+| **Påvirkningskampagner fra udlandet.** Stater og betalte aktører udgiver sig for at være almindelige borgere for at splitte en debat og køre den træt. Rumæniens præsidentvalg i 2024 blev annulleret efter rapporter om en sådan kampagne. For Danmark er spørgsmålet hvornår, ikke om: Efterretningstjenesterne vurderer det som meget sandsynligt, at landet er et prioriteret mål. | En underskrevet stemme kræver et rigtigt, registreret menneske. En kampagne kan ikke længere skabe tusind lokale stemmer ud af ingenting. | Konti uden underskrift findes stadig. En kampagne kan stadig forsøge at leje rigtige mennesker, én stemme ad gangen. |
 | **Forvanskede citater.** Ord bliver ændret og sendt videre. | Ændres ét ord, fejler kontrollen. | Billeder, lyd og video. |
 | **Falske anmeldelser.** Forbudt i EU og USA, og stadig udbredt. | En side kan holde alle til én anmeldelse pr. produkt. | En rigtig person kan stadig skrive en uærlig anmeldelse. |
 | **Folk, der forlader debatten.** Danske undersøgelser viser, at mange holder sig tilbage på grund af tonen, især unge og kvinder. | De, der står for en debat, kan begrænse, hvor meget én person skriver, og en udelukkelse holder. | Det gør ingen venligere. |
@@ -51,9 +51,13 @@ se mistænkelige ud, og at mennesker, der ikke kan underskrive, bliver skubbet
 ud. Læs mere i [Hvad det kan gøre for den offentlige debat](docs/society.md) (på
 engelsk).
 
-### Hvorfor de sociale medier selv bør ønske det
+### En trussel mod de sociale mediers eksistens
 
 ![Sådan slider falske stemmer en debat ned, og her bryder underskrevne beskeder kredsløbet](docs/images/trust-loop.da.svg)
+
+Påvirkningskampagner fra udlandet er ikke en risiko, der måske kommer. De kører
+nu, de bliver billigere for hvert år, og enhver stor, åben platform er et mål.
+For et land og for en platform er spørgsmålet hvornår, ikke om.
 
 Det, en platform tilbyder, er andre mennesker. Når læserne ikke længere kan se,
 om de andre er ægte, tror de mindre på det, de læser. Så skriver de mindre, og

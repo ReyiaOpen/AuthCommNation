@@ -12,6 +12,8 @@ any figure before quoting it. Sources are listed at the end.
   to a real person, or how many people are speaking**.
 * It does not help where the problem is **what real people choose to say**. It
   never decides what is true.
+* Foreign influence campaigns are a matter of **when, not whether**. They are
+  running now and getting cheaper.
 * It matters to the platforms as much as to society. A social network whose
   users stop believing that the others are real has nothing left to offer.
 * It brings risks of its own. The largest is that speech without a signature
@@ -159,14 +161,24 @@ locals in large numbers.
   over foreign interference on social media.
 * **Denmark, 2026.** A month before the general election in March 2026, the two
   Danish intelligence services warned that the campaign could be marked by
-  disinformation aimed at sowing division, and named Russia as the main threat.
-  After the election, the authorities reported no major foreign campaign, only
-  limited hostile activity at the margins. Both halves matter. The threat is
-  taken seriously at the highest level, and it does not always arrive.
+  disinformation aimed at sowing division. They rated it highly likely that
+  Denmark is a priority target for Russian influence activity. That election
+  saw hostile activity at the margins and no major campaign. The assessment
+  afterwards was that the threat is far from gone. A quiet election is time to
+  prepare. It is not proof of safety.
 * **The scale.** Meta reports removing 1.1 billion fake Facebook accounts in the
   last quarter of 2025 alone, and still estimates that 4 to 5 per cent of the
   people using Facebook each day are fake. A security firm that measures web
   traffic estimates that automated traffic overtook human traffic in 2024.
+
+### When, not whether
+
+These campaigns are not rare accidents. They are a standing activity of several
+states, documented regularly in the platforms' own threat reports, and AI has
+removed most of their cost. A country or a platform should plan for them the
+way it plans for cyberattacks: as something that will happen, where only the
+timing is unknown. The useful question is what the debate looks like on the day
+it does.
 
 ### Why it is the platforms' own problem
 
@@ -228,6 +240,9 @@ recruit or rent real residents, one for every voice it wants. That is possible.
 It is slow, costly and hard to keep secret, which is what it should be.
 
 ### What speaks against the argument
+
+None of the points below makes the campaigns less certain. They make the
+platforms' response less certain.
 
 * **"Existential" is a judgement about the long run.** Platforms have earned
   well through years of fake accounts, and fake activity still counts as
