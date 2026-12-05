@@ -272,6 +272,8 @@ test('subreddit settings map onto the bot\'s configuration', () => {
   const custom = toSettings({ replyVerified: false, replyOther: false, reportMismatch: false, removeMismatch: true, requireFlair: ' Signed ', requireAction: 'report', requireNotice: false, exempt: 'u/One, two ,', infoUrl: 'https://example.org/how' }, APP_USER);
   assert.deepEqual([custom.reply, custom.report, custom.remove, custom.require, custom.exempt, custom.infoUrl, custom.username],
     [{ verified: false, mismatch: false }, { mismatch: false }, { mismatch: true }, { postFlair: 'Signed', action: 'report', reply: false }, ['One', 'two'], 'https://example.org/how', APP_USER]);
+  // The alert on similar comments is off unless a whole number above zero is given.
+  assert.deepEqual([defaults.similarAlert, toSettings({ similarAlert: 25.9 }, APP_USER).similarAlert, toSettings({ similarAlert: -3 }, APP_USER).similarAlert], [0, 25, 0]);
   // A link that is not plain https never reaches a reply.
   assert.equal(toSettings({ infoUrl: 'javascript:alert(1)' }, APP_USER).infoUrl, null);
   assert.equal(toSettings({ infoUrl: 'https://example.org/a) [x](https://evil.example' }, APP_USER).infoUrl, null);

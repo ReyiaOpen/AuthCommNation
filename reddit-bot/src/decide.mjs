@@ -19,6 +19,9 @@ export const DEFAULTS = Object.freeze({
   require: null, // { postFlair: "Verified only", action: "remove" | "report", reply: true }
   dailyLimit: 0, // signed messages one pseudonym may post here per day; 0 for no limit
   overLimit: 'report', // or "remove"
+  similarAlert: 0, // tell the moderators when this many comments say much the same thing; 0 for never
+  similarThreshold: 0.5, // how alike comments have to be to count as saying the same thing
+  similarHours: 24, // a group of similar comments is forgotten when nothing joined it for this long
   exempt: ['AutoModerator'],
   distinguish: true,
   backfill: false,
@@ -112,6 +115,17 @@ export function replyText(check, settings) {
   if (notes.length) lines.push(notes.join(' '));
   lines.push(`*Automated check.*${settings.infoUrl ? ` [How this works](${settings.infoUrl})` : ''}`);
   return lines.join('\n\n');
+}
+
+/**
+ * What the moderators are told when many comments say much the same thing. It
+ * describes a pattern and blames nobody: people do agree with each other.
+ * @param {{ size: number, signed: number, unsigned: number, people: number }} seen
+ */
+export function similarReport(seen) {
+  const people = `${seen.people} ${seen.people === 1 ? 'person' : 'people'}`;
+  const signed = seen.signed ? `${seen.signed} signed by up to ${people}` : 'none signed';
+  return `Civic Proof: ${seen.size} similar comments (${signed}, ${seen.unsigned} not signed)`;
 }
 
 /** The notice left when a comment is removed from a thread that accepts only signed comments. */

@@ -22,6 +22,8 @@ any figure before quoting it. Sources are listed at the end.
   democracy in the western world.
 * It matters to the platforms too. A social network whose users stop believing
   that the others are real has little left to offer.
+* Records made on the side, as people post, could give government and
+  researchers a shared picture of public debate without knowing who anyone is.
 * It brings risks of its own. The largest is that speech without a signature
   starts to look suspect.
 
@@ -64,8 +66,8 @@ become.
 
 **What stays unsolved.** A real person can sign text that a machine wrote.
 "Verified" never means "written by hand". And the limit is one pseudonym per
-person, not one message per person: someone determined can still post a lot,
-within whatever daily limit a platform sets.
+person, not one message per person: someone determined can still post a lot.
+All of it shows up as one voice.
 
 ### 3. Words that were never said
 
@@ -104,9 +106,10 @@ public debate on social media since 2017. Its studies find that many people hold
 back from taking part because of the tone, young people and women most of all.
 
 **What Civic Proof changes.** Less than one might hope. It does not make anyone
-kinder. It gives the people who run a debate two tools they lack today: a limit
-on how much one person can post in a day, and a ban that holds. A pile-on by one
-person behind twenty accounts becomes one voice.
+kinder. It gives the people who run a debate tools they lack today. They can
+see that a pile-on from twenty accounts is one person. They can give signed
+voices room and slow the accounts that do not sign, which is where manufactured
+pile-ons come from. And a ban holds.
 
 **What stays unsolved.** Real people are also rude. And there is a risk in the
 other direction: if signing becomes expected, people who cannot or will not sign
@@ -131,7 +134,9 @@ political question.
 consultation, citizens' proposal or inbox of a member of parliament.
 
 **What Civic Proof changes.** An authority can count registered people instead
-of messages, without collecting anyone's name. Where the law requires knowing
+of messages, without collecting anyone's name. It can also group the responses
+that say much the same thing and see how many different people are behind each
+view ([similar-comment analysis](../analysis/)). Where the law requires knowing
 exactly who signed, the ordinary eID is the right tool and this is not.
 
 **What stays unsolved.** A signature says the person has a CPR number. It does
@@ -275,9 +280,11 @@ once its users conclude that nobody on it is real.
   behind a debate. The platform learns that number without collecting anyone's
   identity, so it has no register of identities to protect or to be forced to
   hand over.
-* **Something to rank and limit by.** Signed voices can be shown first or shown
-  on their own. A trend can be measured in people instead of accounts. A limit
-  per person and a ban that holds become possible.
+* **Somewhere to put the limits.** The aim is more signed posts, not fewer. A
+  platform can leave signed voices free and put its limits on the accounts that
+  do not sign, which is where a flood comes from. Signed voices can be shown
+  first or on their own, a trend can be measured in people instead of accounts,
+  and a ban holds.
 * **A "verified" that means something.** It is issued by an accountable body
   outside the platform, it cannot be bought, and its wording is fixed.
 * **A measure to show a regulator.** It reduces the risk the law names, and it
@@ -319,6 +326,71 @@ platforms' response less certain.
   real people sign, the signal is too weak to rank by.
 * **Nothing makes a platform adopt it.** Without the platforms, it reaches only
   readers who install something.
+
+## Where limits belong
+
+The goal is more signed posts. A signed post comes from one real person and
+counts once, which is what a healthy debate is made of. A design that led
+platforms to cap signed posts would punish the people doing the right thing.
+
+The cap belongs on the other side. A platform that has to slow a flood can slow
+the accounts that do not sign. That is where fake crowds live, and an unsigned
+account costs its owner nothing. Platforms already treat new and unverified
+accounts with more caution. The difference would be that the alternative to
+"unverified" is a real person, not a badge that can be bought.
+
+Counting per person still matters. Because each person has one pseudonym, a
+platform can see that two hundred signed posts in a day come from one person.
+It can treat that as one loud voice. It does not have to treat it as two
+hundred.
+
+One limit on signed posts is worth having: a limit on repeats. A signed post
+stays checkable wherever it is copied. So a single genuine post could be pasted
+ten thousand times by accounts that sign nothing, and every copy would verify.
+But every signed post carries its own code. A platform can recognise the copies
+by that code, count the post once, and cap how often it may be repeated. That
+limits amplification without limiting anyone's voice.
+
+The next move is to reword the post, so that no two copies are the same. A
+[tool in this repository](../analysis/) groups comments that say much the same
+thing and counts the signed people behind each group. "500 similar comments,
+from 3 people" and "500 similar comments, from 480 people" are different facts,
+and without signatures nobody can tell them apart. The tool compares words, not
+meaning, and similar comments are not proof of coordination: people agree with
+each other. It shows the pattern and leaves the judgement to a person.
+
+This choice has a cost, and it is the largest risk on this page: people who
+cannot sign get less room. Three safeguards go with it. A limit is a limit on
+volume, never a warning label. An unsigned post is never shown as fake. And
+credentials have to exist for people outside the main register. Without the
+last one, a limit on unsigned posts is a limit on those people.
+
+## A shared record for government and researchers
+
+Today nobody can say how many people are behind a debate. A platform sees
+accounts. A ministry sees a pile of consultation responses. A researcher sees
+whatever a platform chooses to share.
+
+Signed messages change what can be counted, and the counting can happen on the
+side, as people post. Each public comment becomes a small record: the day, the
+community, whether it was signed, and a vector of its wording. Collected in one
+place, the records answer questions that are out of reach today:
+
+* how many different people hold a view, not how many times it was posted;
+* whether a wave of comments is many people or a few accounts;
+* how much of a debate is carried by people who sign, and whether that grows.
+
+A record holds no text, no name, no account and no time of day. The tag on a
+signed comment is scrambled with a secret and with the day, so that nothing in
+the database follows a person for more than one day or can be matched to
+anything outside it.
+
+That makes it useful to an authority running a consultation, to researchers
+measuring influence campaigns without collecting personal data, and to the
+public, who could be shown the totals. It also makes it dangerous in the wrong
+hands, which is why who runs it matters more than how it is built. The full
+design, its safeguards and where they could fail are in
+[A shared record of public debate](research-database.md).
 
 ## What it does not do
 
@@ -365,8 +437,9 @@ These matter as much as the benefits, and several cannot be designed away.
 
 * **Two classes of speech.** If unsigned text comes to look suspect, people
   without a credential are pushed out. The tools here show nothing at all beside
-  unsigned text, and never show an outage as forgery. How platforms and readers
-  behave is beyond the design.
+  unsigned text, and never show an outage as forgery. But this page recommends
+  that platforms put their limits on unsigned accounts, not on signed ones.
+  That makes the risk real, not hypothetical: see "Where limits belong" above.
 * **Exclusion.** People without a CPR number, without MitID, or without a
   suitable device cannot sign. In Denmark that includes some of the people with
   the least voice already.
@@ -382,6 +455,11 @@ These matter as much as the benefits, and several cannot be designed away.
 * **"Registered here" used against outsiders.** A label that says "Danish civil
   registration" invites the reading "a real Dane". The label is worded to resist
   that. People may read it that way regardless.
+* **Counting becomes watching.** Tools that group similar comments, and a
+  database of records about them, can show how debate works. The same tools
+  could be turned on a view someone wants to suppress. The records hold no text
+  and no identity, and nothing past a day. Who runs them is not a technical
+  question.
 * **Platforms asking for more than they need.** A site can demand the lasting
   tag where a daily one would do, and so recognise a person for longer than its
   purpose requires.
@@ -395,7 +473,8 @@ platform:
 
 1. Do people who are offered signing use it, and who does not?
 2. Do readers understand what "verified" means, and what it does not mean?
-3. Does a limit per person change the tone or the volume of a debate?
+3. Does slowing unsigned accounts change the tone or the volume of a debate,
+   and whom does it shut out?
 4. Do unsigned participants get treated worse once signing exists?
 5. How many people ask for a new pseudonym, and why?
 

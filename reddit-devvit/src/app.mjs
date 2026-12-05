@@ -37,6 +37,7 @@ export function toSettings(/** @type {Record<string, unknown>} */ values, /** @t
     require: flair ? { postFlair: flair, action: values.requireAction === 'report' ? 'report' : 'remove', reply: values.requireNotice !== false } : null,
     dailyLimit: Math.max(0, Math.floor(Number(values.dailyLimit) || 0)),
     overLimit: values.overLimitAction === 'remove' ? 'remove' : 'report',
+    similarAlert: Math.max(0, Math.floor(Number(values.similarAlert) || 0)),
     exempt: String(values.exempt ?? 'AutoModerator').split(',').map((name) => name.trim().replace(/^u\//i, '')).filter(Boolean),
     infoUrl: /^https:\/\/[^\s()[\]<>"']+$/.test(String(values.infoUrl ?? '')) ? String(values.infoUrl) : null,
   });

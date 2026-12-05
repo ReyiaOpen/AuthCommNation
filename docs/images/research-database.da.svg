@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="da" viewBox="0 0 800 372" role="img" aria-labelledby="t d">
+  <title id="t">Et fælles register over den offentlige debat, der aldrig rummer, hvem der sagde hvad</title>
+  <desc id="d">Offentlige kommentarer på enhver platform, med eller uden underskrift, bliver hver til én post ved siden af. En post rummer dagen, fællesskabet, om kommentaren var underskrevet, et sløret endagsmærke og en vektor af ordlyden. Den kan svare på, hvor mange mennesker der har et synspunkt, om en bølge er mange mennesker eller få konti, og hvor meget af debatten der er underskrevet. Gemmes aldrig: teksten, navne, konti, CPR-numre, tidspunktet på dagen eller noget, der følger en person i mere end én dag.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .title { font-size: 16px; font-weight: 700; }
+    .line { font-size: 13.5px; }
+    .band { font-size: 14px; }
+    .card { fill: #ffffff; stroke: #cdd6d3; stroke-width: 1.5; }
+    .arrow { fill: none; stroke: #55655f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tick { fill: none; stroke: #0b6b47; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .bubble { fill: #eceff0; stroke: #9db0aa; stroke-width: 1.3; }
+  </style>
+  <rect width="800" height="372" rx="14" fill="#f3f6f5"/>
+
+  <rect class="card" x="24" y="24" width="232" height="212" rx="12"/>
+  <text class="title" x="44" y="56">Offentlige kommentarer</text>
+  <text class="line" x="44" y="80">på enhver platform,</text>
+  <text class="line" x="44" y="99">med eller uden underskrift</text>
+  <g class="bubble">
+    <rect x="44" y="122" width="150" height="24" rx="8"/><rect x="64" y="154" width="150" height="24" rx="8"/><rect x="44" y="186" width="150" height="24" rx="8"/>
+  </g>
+  <g stroke="#9db0aa" stroke-width="3" stroke-linecap="round"><path d="M56 134h96M76 166h70M56 198h110"/></g>
+  <path class="tick" d="M176 133.5l4 4l7-8M176 197.5l4 4l7-8"/>
+
+  <path class="arrow" d="M261 130h17m-6-6l6 6l-6 6"/>
+
+  <rect class="card" x="284" y="24" width="232" height="212" rx="12"/>
+  <text class="title" x="304" y="56">Én post pr. kommentar</text>
+  <g class="tick"><path d="M304 82l4 4l7-8"/><path d="M304 107l4 4l7-8"/><path d="M304 132l4 4l7-8"/><path d="M304 157l4 4l7-8"/><path d="M304 182l4 4l7-8"/></g>
+  <text class="line" x="326" y="87">dagen, den blev skrevet</text>
+  <text class="line" x="326" y="112">hvilket fællesskab</text>
+  <text class="line" x="326" y="137">underskrevet eller ej</text>
+  <text class="line" x="326" y="162">et sløret endagsmærke</text>
+  <text class="line" x="326" y="187">en vektor af ordlyden</text>
+  <text class="line" x="304" y="218" style="fill:#55655f">laves, mens folk skriver</text>
+
+  <path class="arrow" d="M521 130h17m-6-6l6 6l-6 6"/>
+
+  <rect class="card" x="544" y="24" width="232" height="212" rx="12"/>
+  <text class="title" x="564" y="56">Spørgsmål, det besvarer</text>
+  <text class="line" x="564" y="87">Hvor mange mennesker har</text>
+  <text class="line" x="564" y="106">dette synspunkt?</text>
+  <text class="line" x="564" y="137">Er bølgen mange mennesker</text>
+  <text class="line" x="564" y="156">eller få konti?</text>
+  <text class="line" x="564" y="187">Hvor meget af debatten</text>
+  <text class="line" x="564" y="206">er underskrevet?</text>
+
+  <rect x="24" y="256" width="752" height="92" rx="12" fill="#fae5e2"/>
+  <text class="band" x="400" y="287" text-anchor="middle" font-weight="700">Gemmes aldrig</text>
+  <text class="band" x="400" y="311" text-anchor="middle">Teksten. Navne og konti. CPR-numre. Tidspunktet på dagen.</text>
+  <text class="band" x="400" y="332" text-anchor="middle">Noget, der følger en person i mere end én dag.</text>
+</svg>

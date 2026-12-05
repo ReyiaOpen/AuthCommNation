@@ -22,6 +22,9 @@ echo "== Reddit bot, against a stand-in for Reddit's API =="
 cargo build
 (cd reddit-bot && npm test --silent)
 
+echo "== Similar-comment analysis =="
+(cd analysis && npm test --silent)
+
 echo "== Devvit app: type-check against the SDK, build, tests with stand-ins =="
 (cd reddit-devvit && { [ -d node_modules ] || npm ci; } && npm run --silent build && npm run --silent typecheck && npm test --silent)
 

@@ -395,6 +395,15 @@ day, such as an older statement quoted later, is still verified; it just is not
 one of that day's. A person has one valid pseudonym on any day, so a platform that
 allows *n* signed messages per pseudonym a day bounds one person at *n*.
 
+**Repeats.** A marker belongs to one act of signing. Copies of a signed message
+therefore carry the same marker wherever they are posted, and a platform can
+recognise them by it, count the message once, or limit how often one marker may
+appear. This matters because a signed message verifies wherever it is copied:
+without it, one genuine message could be multiplied by accounts that sign
+nothing. Signing the same text again produces a new marker. If the same
+pseudonym does so on the same day, the two proofs share both their digest and
+their tag.
+
 **Lasting identity.** A platform that wants one account per person, one review
 per person and product, or a ban that holds, names itself or the thing in
 question as a context and asks for lasting-tagged proofs. It then sees one tag
@@ -752,6 +761,70 @@ These are known gaps, not oversights to be discovered later.
 * **Resolver operation:** retention, deletion obligations, abuse limits and
   network-level privacy toward the resolver. Verifying after many years depends
   on someone keeping the sealed proof: the resolver, an archive, or the reader.
+
+## 12. Analysis beside the protocol
+
+This section is informative. Nothing in it changes what a proof is or how one is
+verified.
+
+A proof says who stands behind a text. It does not say which other texts
+resemble it. That comparison is made beside the protocol, by whoever sees the
+texts: a platform, a moderator's tool, an authority running a consultation or a
+researcher. The reference implementation is in [`analysis/`](../analysis/).
+
+**Three levels of "the same".**
+
+| Level | Recognised by |
+|---|---|
+| The same signed message, copied | Its marker (section 6, Repeats) |
+| Nearly the same text | A 64-bit fingerprint of the words |
+| Similar wording | A vector of the words, compared by the angle between vectors |
+
+**The vector is not part of a proof,** and must not be added to one. A vector
+supplied by the signer could be chosen to evade comparison, so a verifier would
+have to recompute it, and then it need not be supplied. Anyone who has the text
+can compute it. And a proof has to verify for years, while methods of comparison
+change.
+
+**The method** `civic-proof/lexical-256/v1` is fixed so that independent parties
+obtain the same numbers. The words of a text are its maximal runs of letters and
+digits after removing markers, applying Unicode NFKC and lower-casing. Each word,
+each pair of neighbouring words and each four-character piece of each word
+(padded with `^` and `$`) is hashed with 32-bit FNV-1a over its UTF-8 bytes,
+prefixed `w:`, `b:` and `c:`. The hash modulo 256 selects a position, and bit 16
+of the hash selects the sign (set means positive). Words and pairs add 1 and pieces add 0.5. Each
+position is then replaced by the signed square root of its sum, and the vector
+is scaled to unit length. Stored, each component is multiplied by 127, rounded
+and kept as one signed byte. The implementation pins test values.
+
+This method compares words. It finds reworded copies and misses a true
+paraphrase or a translation. A language model can be used in its place where
+meaning matters. That choice belongs to whoever runs the comparison.
+
+**Counting people.** Within a group of similar comments, the number of different
+people among the signed ones is the number of different day tags, counted per
+signing day. Across days the same person appears under unrelated tags, so a count
+over several days is an upper bound.
+
+**As comments arrive.** The comparison can run on the side, one comment at a
+time: each new comment joins the group it most resembles or starts a new one.
+Doing so needs a vector per group and, per comment, whether it was signed and
+under which tag. It needs neither the text nor the author, and a conforming
+tool keeps neither.
+
+**Records for research.** A record made for a shared database
+([design](../docs/research-database.md)) holds the day, the place, whether the
+comment was signed, the vector and the fingerprint. For a signed comment it also
+holds the tag and the marker, each replaced by a keyed hash under a secret that
+only the database holds, the tag hashed together with the day. Such a record
+cannot be matched to a proof outside the database, and nothing in it relates
+two days. This matters most for lasting tags (section 6), which would otherwise
+follow a person for months.
+
+**What analysis must not do.** Comparing what comments say is one thing.
+Comparing how people write, in order to link one person's comments across days,
+defeats the day tag (threat model, R2). A tool built on this protocol must not
+offer it.
 
 ## Appendix: relation to the concept paper's illustrative proof object
 

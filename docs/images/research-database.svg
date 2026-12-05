@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 372" role="img" aria-labelledby="t d">
+  <title id="t">A shared record of public debate that never holds who said what</title>
+  <desc id="d">Public comments on any platform, signed or unsigned, each become one record on the side. A record keeps the day, the community, whether the comment was signed, a scrambled one-day tag and a vector of the wording. It can answer how many people hold a view, whether a wave is many people or a few accounts, and how much of the debate is signed. Never kept: the text, names, accounts, CPR numbers, the time of day, or anything that follows a person for more than one day.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .title { font-size: 16px; font-weight: 700; }
+    .line { font-size: 13.5px; }
+    .band { font-size: 14px; }
+    .card { fill: #ffffff; stroke: #cdd6d3; stroke-width: 1.5; }
+    .arrow { fill: none; stroke: #55655f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tick { fill: none; stroke: #0b6b47; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .bubble { fill: #eceff0; stroke: #9db0aa; stroke-width: 1.3; }
+  </style>
+  <rect width="800" height="372" rx="14" fill="#f3f6f5"/>
+
+  <rect class="card" x="24" y="24" width="232" height="212" rx="12"/>
+  <text class="title" x="44" y="56">Public comments</text>
+  <text class="line" x="44" y="80">on any platform,</text>
+  <text class="line" x="44" y="99">signed or not</text>
+  <g class="bubble">
+    <rect x="44" y="122" width="150" height="24" rx="8"/><rect x="64" y="154" width="150" height="24" rx="8"/><rect x="44" y="186" width="150" height="24" rx="8"/>
+  </g>
+  <g stroke="#9db0aa" stroke-width="3" stroke-linecap="round"><path d="M56 134h96M76 166h70M56 198h110"/></g>
+  <path class="tick" d="M176 133.5l4 4l7-8M176 197.5l4 4l7-8"/>
+
+  <path class="arrow" d="M261 130h17m-6-6l6 6l-6 6"/>
+
+  <rect class="card" x="284" y="24" width="232" height="212" rx="12"/>
+  <text class="title" x="304" y="56">One record per comment</text>
+  <g class="tick"><path d="M304 82l4 4l7-8"/><path d="M304 107l4 4l7-8"/><path d="M304 132l4 4l7-8"/><path d="M304 157l4 4l7-8"/><path d="M304 182l4 4l7-8"/></g>
+  <text class="line" x="326" y="87">the day it was posted</text>
+  <text class="line" x="326" y="112">which community</text>
+  <text class="line" x="326" y="137">signed or not</text>
+  <text class="line" x="326" y="162">a scrambled one-day tag</text>
+  <text class="line" x="326" y="187">a vector of the wording</text>
+  <text class="line" x="304" y="218" style="fill:#55655f">made on the side, as people post</text>
+
+  <path class="arrow" d="M521 130h17m-6-6l6 6l-6 6"/>
+
+  <rect class="card" x="544" y="24" width="232" height="212" rx="12"/>
+  <text class="title" x="564" y="56">Questions it answers</text>
+  <text class="line" x="564" y="87">How many people hold</text>
+  <text class="line" x="564" y="106">this view?</text>
+  <text class="line" x="564" y="137">Is this wave many people,</text>
+  <text class="line" x="564" y="156">or a few accounts?</text>
+  <text class="line" x="564" y="187">How much of the debate</text>
+  <text class="line" x="564" y="206">is signed?</text>
+
+  <rect x="24" y="256" width="752" height="92" rx="12" fill="#fae5e2"/>
+  <text class="band" x="400" y="287" text-anchor="middle" font-weight="700">Never kept</text>
+  <text class="band" x="400" y="311" text-anchor="middle">The text. Names and accounts. CPR numbers. The time of day.</text>
+  <text class="band" x="400" y="332" text-anchor="middle">Anything that follows a person for more than one day.</text>
+</svg>
