@@ -40,7 +40,7 @@ rigtigt menneske, eller hvor mange mennesker der i virkeligheden taler.
 | **Forvanskede citater.** Ord bliver ændret og sendt videre. | Ændres ét ord, fejler kontrollen. | Billeder, lyd og video. |
 | **Falske anmeldelser.** Forbudt i EU og USA, og stadig udbredt. | En side kan holde alle til én anmeldelse pr. produkt. | En rigtig person kan stadig skrive en uærlig anmeldelse. |
 | **Folk, der forlader debatten.** Danske undersøgelser viser, at mange holder sig tilbage på grund af tonen, især unge og kvinder. | De, der står for en debat, kan begrænse, hvor meget én person skriver, og en udelukkelse holder. | Det gør ingen venligere. |
-| **Oversvømmede høringer.** Høringer og indbakker, der fyldes med beskeder fra ingen. | En myndighed kan tælle mennesker i stedet for beskeder, uden at indsamle navne. | Det viser et CPR-nummer, ikke statsborgerskab eller adresse. |
+| **Oversvømmede høringer.** Høringer og indbakker, der fyldes med beskeder fra ingen. | En myndighed kan tælle mennesker i stedet for beskeder, uden at indsamle navne. | Det viser kun, at personen har et CPR-nummer. Aldrig selve nummeret, og ikke statsborgerskab eller adresse. |
 
 Det afgør aldrig, hvad der er sandt. En registreret person kan tage fejl, kan
 lyve og kan underskrive tekst, som en maskine har skrevet. Det nye er, at et

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" lang="da" viewBox="0 0 800 408" role="img" aria-labelledby="t d">
   <title id="t">Hvert land kommer med sit eget login og sin egen oplysning. Alt andet er fælles</title>
-  <desc id="d">Fire eksempler på det nationale: Danmark med MitID og CPR-nummer, Sverige med BankID og personnummer, et EU-land med EU's digitale identitetstegnebog og ethvert land med en betroet eID og et register. Alle kobles til en fælles kerne: koden og hvordan den kontrolleres, værktøjerne og privatlivsreglerne. Hver kontrol har sin egen liste over de lande, den godtager. Kun den danske version findes, som prototype.</desc>
+  <desc id="d">Fire eksempler på det nationale: Danmark med MitID og det, at man har et CPR-nummer, Sverige med BankID og det, at man er registreret, et EU-land med EU's digitale identitetstegnebog og ethvert land med en betroet eID og et register. Alle kobles til en fælles kerne: koden og hvordan den kontrolleres, værktøjerne og privatlivsreglerne. Hver kontrol har sin egen liste over de lande, den godtager. Kun den danske version findes, som prototype.</desc>
   <style>
     text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
     .name { font-size: 16px; font-weight: 700; }
@@ -19,14 +19,14 @@
   <rect class="card" x="24" y="24" width="170" height="112" rx="12"/>
   <text class="name" x="38" y="50">Danmark</text>
   <text class="line" x="38" y="74">Login: MitID</text>
-  <text class="line" x="38" y="93">Fakta: CPR-nummer</text>
+  <text class="line" x="38" y="93">Fakta: har CPR-nummer</text>
   <rect x="38" y="104" width="142" height="22" rx="11" fill="#d9efe4"/>
   <text class="state" x="109" y="119" text-anchor="middle" style="fill:#0b6b47">prototype</text>
 
   <rect class="card" x="218" y="24" width="170" height="112" rx="12"/>
   <text class="name" x="232" y="50">Sverige</text>
   <text class="line" x="232" y="74">Login: BankID</text>
-  <text class="line" x="232" y="93">Fakta: personnummer</text>
+  <text class="line" x="232" y="93">Fakta: er registreret</text>
   <rect x="232" y="104" width="142" height="22" rx="11" fill="#eceff0"/>
   <text class="state" x="303" y="119" text-anchor="middle" style="fill:#55655f">ikke bygget</text>
 
