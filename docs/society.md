@@ -12,6 +12,8 @@ any figure before quoting it. Sources are listed at the end.
   to a real person, or how many people are speaking**.
 * It does not help where the problem is **what real people choose to say**. It
   never decides what is true.
+* It matters to the platforms as much as to society. A social network whose
+  users stop believing that the others are real has nothing left to offer.
 * It brings risks of its own. The largest is that speech without a signature
   starts to look suspect.
 
@@ -140,6 +142,108 @@ to that use is described in [the emergency document](../spec/emergency-integrati
 **What stays unsolved.** Almost all of it is still to be built. Credentials for
 organisations and roles do not exist yet.
 
+## Foreign influence campaigns, and why they threaten the platforms themselves
+
+![How fake voices wear a debate down, and where signed messages break the loop](images/trust-loop.svg)
+
+### The problem
+
+A foreign influence campaign rarely tries to win an argument. Its aim is to
+split people, to flood a debate and to tire everyone out, by posing as ordinary
+locals in large numbers.
+
+* **Romania, 2024.** The constitutional court annulled the first round of the
+  presidential election in December 2024, after intelligence reports described a
+  coordinated campaign on TikTok. The European Commission then opened
+  proceedings against TikTok. It was reported as the first election overturned
+  over foreign interference on social media.
+* **Denmark, 2026.** A month before the general election in March 2026, the two
+  Danish intelligence services warned that the campaign could be marked by
+  disinformation aimed at sowing division, and named Russia as the main threat.
+  After the election, the authorities reported no major foreign campaign, only
+  limited hostile activity at the margins. Both halves matter. The threat is
+  taken seriously at the highest level, and it does not always arrive.
+* **The scale.** Meta reports removing 1.1 billion fake Facebook accounts in the
+  last quarter of 2025 alone, and still estimates that 4 to 5 per cent of the
+  people using Facebook each day are fake. A security firm that measures web
+  traffic estimates that automated traffic overtook human traffic in 2024.
+
+### Why it is the platforms' own problem
+
+**What a platform offers is other people.** Nobody opens a social network for
+its software. They come for other people: to read them, answer them and be
+heard by them. When readers can no longer tell whether the others are real, a
+loop starts. They believe less, so they post less. The real voices thin out,
+the fake ones make up a larger share of what is left, and the next reader has
+even less reason to believe or to join in. What dies first is the healthy and
+interesting part of the debate, because that is the part that needs good faith.
+
+A campaign does not have to convince anyone to do this damage. It only has to
+make everyone doubt everyone else. Once any voice might be a paid troll or a
+machine, real people get dismissed as fakes too.
+
+**Removing fakes has not restored trust.** The platforms delete fake accounts by
+the billion. That is a count of how many get in, as much as of how many are
+caught. Small commercial surveys point the same way: about half of the
+respondents in one said social media had decayed because of misinformation,
+hostile users and bots, and in another, most said they could no longer tell
+real content from machine-made content.
+
+**"Verified" has lost its meaning.** In December 2025 the European Commission
+fined X 120 million euro, in part because its blue "verified" mark could be
+bought by anyone without any check of who they were. A badge the platform sells
+cannot tell a reader that a person is real.
+
+**It is now a legal duty.** Under the EU's Digital Services Act the largest
+platforms must assess and reduce the risks their services pose to public debate
+and to elections. Fines can reach 6 per cent of worldwide turnover.
+
+Taken together, this is why the threat can be called existential for social
+media. A platform can survive rudeness. It cannot survive its users concluding
+that nobody on it is real.
+
+### What Civic Proof offers a platform
+
+* **A signal it cannot make itself:** how many real, registered people stand
+  behind a debate. The platform learns that number without collecting anyone's
+  identity, so it has no register of identities to protect or to be forced to
+  hand over.
+* **Something to rank and limit by.** Signed voices can be shown first or shown
+  on their own. A trend can be measured in people instead of accounts. A limit
+  per person and a ban that holds become possible.
+* **A "verified" that means something.** It is issued by an accountable body
+  outside the platform, it cannot be bought, and its wording is fixed.
+* **A measure to show a regulator.** It reduces the risk the law names, and it
+  does so by collecting less personal data, not more. Whether a regulator would
+  accept it as such has not been asked.
+* **No waiting.** It works without the platform, through the browser extension.
+  It works far better with it.
+
+### What a campaign would have to do instead
+
+Today a fake local voice costs almost nothing, and a thousand cost little more.
+With signed messages, each signed voice needs a real person registered in the
+country, and each such person has one pseudonym. A campaign would have to
+recruit or rent real residents, one for every voice it wants. That is possible.
+It is slow, costly and hard to keep secret, which is what it should be.
+
+### What speaks against the argument
+
+* **"Existential" is a judgement about the long run.** Platforms have earned
+  well through years of fake accounts, and fake activity still counts as
+  activity in the short run. Their incentive to clean up is real and mixed.
+* **The evidence that people leave because of fakes is thin.** It comes from
+  small surveys paid for by companies. How far influence campaigns change what
+  people believe is disputed too.
+* **Foreign voices are not the problem.** People abroad, and people in Denmark
+  without a CPR number, have every right to take part. The problem is hidden,
+  coordinated voices that pretend to be many locals. A label that says
+  "registered in Denmark" must not become a way to wave everyone else away.
+* **It only counts where people sign.** Unsigned fake accounts remain. If few
+  real people sign, the signal is too weak to rank by.
+* **Nothing makes a platform adopt it.** Without the platforms, it reaches only
+  readers who install something.
+
 ## What it does not do
 
 * **It does not judge truth.** A registered person can be wrong, and can lie.
@@ -211,6 +315,21 @@ the primary pages line by line.
   <https://cdn.openai.com/pdf/96b559fa-c165-4575-805d-e636909e2f78/June-2026-Threat-Report.pdf>
 * Press report on influence campaigns run by AI agents (2026):
   <https://wjla.com/news/nation-world/fact-check-team-how-ai-agents-can-run-foreign-influence-campaigns-across-social-media-iran-china>
+* Romania's annulled election (December 2024):
+  <https://www.pbs.org/newshour/world/top-court-annuls-romanias-first-round-of-presidential-voting>
+* Danish intelligence services' warning before the March 2026 election:
+  <https://www.bloomberg.com/news/articles/2026-02-27/denmark-warns-of-interference-from-russia-us-in-march-election>
+  and assessments afterwards: <https://www.stopfake.org/?p=182302>,
+  <https://www.altinget.dk/forsvar/artikel/militaeranalytiker-rusland-holdt-lav-profil-under-valget-men-truslen-er-langtfra-vaek>
+* Meta, fake accounts on Facebook:
+  <https://transparency.meta.com/reports/community-standards-enforcement/fake-accounts/facebook/>
+* Imperva, *Bad Bot Report 2026*, on automated web traffic:
+  <https://www.imperva.com/blog/bad-bot-report-2026-bots-agentic-age/>
+* European Commission, fine against X under the Digital Services Act (December
+  2025): <https://digital-strategy.ec.europa.eu/en/news/commission-fines-x-eu120-million-under-digital-services-act>
+* Surveys on trust in social media, both small and commercial: Gartner, via
+  <https://telecoms.com/digital-ecosystem/misinformation-and-toxic-users-turn-people-off-social-media-gartner>,
+  and Malwarebytes, via <https://www.helpnetsecurity.com/2026/06/11/ai-scams-deepfakes-survey/>
 * US Federal Trade Commission, final rule banning fake reviews and testimonials
   (August 2024):
   <https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials>

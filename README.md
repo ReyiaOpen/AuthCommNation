@@ -34,6 +34,7 @@ person, or how many people are really speaking.
 | Problem today | What changes | What it does not fix |
 |---|---|---|
 | **Fake crowds.** One person, company or state runs thousands of accounts, and AI can now write for all of them. In 2017, nearly 18 of the 22 million comments sent to one US regulator were fake. | A signed message comes from a registered person, and each person has one pseudonym. A crowd of signed voices is a crowd of people. | Fake accounts can still post without a signature. |
+| **Foreign influence campaigns.** States and paid operators pose as ordinary locals, to split a debate and wear it out. Romania's 2024 presidential election was annulled after reports of one. Danish intelligence warned of them before the 2026 election. | A signed voice needs a real, registered person behind it. A campaign can no longer make a thousand local voices out of nothing. | Unsigned accounts remain. A campaign can still try to rent real people, one voice each. |
 | **Altered quotes.** Words are changed and passed on. | Change one word and the check fails. | Pictures, sound and video. |
 | **Fake reviews.** Banned in the EU and the US, and still common. | A site can hold everyone to one review per product. | A real person can still write a dishonest review. |
 | **People leaving the debate.** Danish studies find that many hold back because of the tone, young people and women most. | Those who run a debate can limit how much one person posts, and a ban holds. | It makes nobody kinder. |
@@ -46,6 +47,23 @@ behind the words, and that each person counts once.
 It also carries risks. The largest is that messages without a signature begin to
 look suspect, and that people who cannot sign are pushed out. More in
 [What it could do for public debate](docs/society.md).
+
+### Why social media companies should want this
+
+![How fake voices wear a debate down, and where signed messages break the loop](docs/images/trust-loop.svg)
+
+What a platform offers is other people. When readers can no longer tell whether
+the others are real, they believe less, so they post less, and the fake voices
+become a larger share of what is left. The healthy and interesting part of the
+debate dies first. A platform can survive rudeness. It cannot survive its users
+concluding that nobody on it is real.
+
+The platforms remove fake accounts by the billion, and that has not brought the
+trust back. A "verified" mark that a platform sells does not help either: in
+2025 the EU fined X because its mark could be bought without any check. Civic
+Proof gives platforms a signal they cannot make themselves: how many real,
+registered people stand behind a debate, without the platform collecting
+anyone's identity.
 
 ## How it works
 
