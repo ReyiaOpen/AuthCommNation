@@ -237,7 +237,7 @@ mod playground {
     use super::{err, parse_date};
     use civic_proof_core::renewal::verify_renewal_proof;
     use civic_proof_core::trust::{TrustPolicy, TrustedIssuer};
-    use civic_proof_core::{claims, IssuanceRequest, IssuerSigningKey, ProofObject};
+    use civic_proof_core::{b64, claims, IssuanceRequest, IssuerSigningKey, ProofObject, ReceiptSigningKey};
     use wasm_bindgen::prelude::*;
 
     const ISSUER: &str = "playground-issuer.civic-proof.example";
@@ -246,6 +246,11 @@ mod playground {
 
     fn key() -> Result<IssuerSigningKey, JsError> {
         IssuerSigningKey::from_seed(ISSUER, KID, INSECURE_SEED).map_err(err)
+    }
+
+    /// The key the in-page proof store signs its receipts with. As public as the issuer's.
+    fn receipt_key() -> Result<ReceiptSigningKey, JsError> {
+        ReceiptSigningKey::from_seed("playground-store-1", INSECURE_SEED).map_err(err)
     }
 
     /// The trust policy that accepts the playground issuer, as JSON.
@@ -262,7 +267,7 @@ mod playground {
                 keys: vec![key()?.public_key_entry()],
             }],
             resolvers: vec![],
-            receipt_keys: vec![],
+            receipt_keys: vec![receipt_key()?.public_key_entry()],
         };
         serde_json::to_string(&policy).map_err(err)
     }
@@ -284,6 +289,14 @@ mod playground {
         let request: IssuanceRequest = serde_json::from_str(request_json).map_err(err)?;
         let (from, until) = parse_date(day)?.month_period();
         serde_json::to_string(&key()?.reissue(&request, claims::DK_CPR_REGISTERED, from, until, nym_entropy).map_err(err)?).map_err(err)
+    }
+
+    /// The in-page proof store's signed receipt for having stored `sealed` (base64url)
+    /// under `lookup_id` on `day`, as JSON.
+    #[wasm_bindgen]
+    pub fn playground_receipt(lookup_id: &str, sealed: &str, day: &str) -> Result<String, JsError> {
+        let sealed = b64::decode(sealed).map_err(err)?;
+        Ok(receipt_key()?.sign(lookup_id, &sealed, parse_date(day)?).to_json())
     }
 
     /// Checks a renewal proof against `challenge` and returns the pseudonym's tag

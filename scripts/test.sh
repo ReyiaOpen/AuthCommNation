@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Runs every test suite: Rust (unit, protocol, vectors, properties), the Python
-# reference check of the vectors, the WebAssembly vector test, and the browser
-# end-to-end test.
+# reference check of the vectors, the WebAssembly vector test, the Reddit bot and
+# Devvit app, and the browser tests of the demo and of the playground page.
 #
 #   scripts/test.sh            everything
-#   scripts/test.sh --no-e2e   skip the browser test (needs Playwright and Chromium)
+#   scripts/test.sh --no-e2e   skip the browser tests (they need Playwright and Chromium)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -30,4 +30,8 @@ if [ "${1:-}" != "--no-e2e" ]; then
   cargo build
   (cd extension && node build.mjs)
   (cd e2e && node --test --test-timeout=120000 demo.test.mjs)
+
+  echo "== Playground page, in a browser =="
+  scripts/build-playground.sh >/dev/null
+  (cd e2e && node --test --test-timeout=180000 playground.test.mjs)
 fi

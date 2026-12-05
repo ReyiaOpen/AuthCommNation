@@ -125,6 +125,7 @@ textarea {
 }
 #published { min-height: 9rem; }
 label.field { font-size: 0.875rem; font-weight: 500; }
+label.field:has(select) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 button { font: inherit; }
 .btn {
   padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
@@ -231,7 +232,7 @@ td:first-child { width: 46%; }
 <main>
   <header>
     <h1>Civic Proof playground</h1>
-    <p class="lede">Sign a message with a demo credential, then change the text and watch the check fail. Sign a few more and watch the platform count them per pseudonym. The signing and checking below are the real protocol code, running in this page.</p>
+    <p class="lede">Sign a message with a demo credential, then change the text and watch the check fail. Skip a month and the credential renews itself. Jump ten years ahead and the proof still checks out. The signing and checking below are the real protocol code, running in this page.</p>
     <p class="notice"><strong>Demo only.</strong> <span>The issuer is a mock with fictional people and a public key.</span> <span>Nothing here is connected to MitID or CPR.</span></p>
     <p class="note" id="boot" role="status">Loading the protocol code…</p>
   </header>
@@ -242,10 +243,14 @@ td:first-child { width: 46%; }
 
       <div class="card">
         <div class="step"><b>1</b><h2>Get a credential</h2></div>
-        <p class="small">Sign in as a fictional person. The issuer checks eligibility, then signs a credential over a secret it never sees. Each credential is one pseudonym, and a person can hold five a year.</p>
+        <p class="small">Sign in as a fictional person. The issuer checks eligibility, then signs a credential over a secret it never sees. A credential lasts one calendar month and carries one pseudonym. The wallet renews it every month without a new sign-in. A person has one pseudonym at a time and may start three a year.</p>
         <div class="people" id="people"></div>
         <div class="note ok" id="wallet" hidden></div>
-        <div class="row"><button class="btn" id="another" type="button" hidden>Get another pseudonym</button></div>
+        <div class="row">
+          <button class="btn" id="change" type="button" hidden>Change pseudonym from next month</button>
+          <button class="btn" id="skip" type="button" hidden>Skip to next month</button>
+          <span class="small" id="clock"></span>
+        </div>
         <div class="note refused" id="enroll-result" role="status" hidden></div>
       </div>
 
@@ -253,6 +258,14 @@ td:first-child { width: 46%; }
         <div class="step"><b>2</b><h2>Write and sign</h2></div>
         <label class="field" for="compose">Your message</label>
         <textarea id="compose" spellcheck="false">I think Denmark needs a broader discussion about digital sovereignty.</textarea>
+        <label class="field" for="setting">Where it is going
+          <select id="setting">
+            <option value="public">A public post, anywhere</option>
+            <option value="dating">My profile on meet.example, a dating site</option>
+            <option value="review">A review of Café Norden on reviews.example</option>
+          </select>
+        </label>
+        <p class="small" id="setting-note"></p>
         <div class="row">
           <button class="btn primary" id="sign" type="button" disabled>Sign this text…</button>
           <span class="small" id="sign-status" role="status"></span>
@@ -261,6 +274,7 @@ td:first-child { width: 46%; }
           <h3>Exactly this text will be signed</h3>
           <pre class="exact" id="approval-text"></pre>
           <ul class="warnings" id="approval-warnings" hidden></ul>
+          <p class="small" id="approval-setting"></p>
           <p class="small">Extra spaces and blank lines are ignored. Any other change after signing, even one character, makes the check fail.</p>
           <div class="row">
             <button class="btn primary" id="approve" type="button">Sign and add marker</button>
@@ -276,8 +290,15 @@ td:first-child { width: 46%; }
       <div class="card">
         <div class="step"><b>3</b><h2>Check what arrived</h2></div>
         <label class="field" for="published">The message as it appears on some platform. Edit it and the check reruns.</label>
-        <p class="small">This platform allows <strong>3 signed messages per pseudonym a day</strong>. Sign more than that in step 2 to see it count.</p>
         <textarea id="published" spellcheck="false"></textarea>
+        <label class="field" for="checker">Checked by
+          <select id="checker">
+            <option value="public">A platform showing public posts</option>
+            <option value="dating">meet.example, the dating site</option>
+            <option value="review">reviews.example, on the page for Café Norden</option>
+          </select>
+        </label>
+        <p class="small" id="checker-note"></p>
         <div class="row" id="experiments">
           <button class="btn" type="button" data-try="word">Change a word</button>
           <button class="btn" type="button" data-try="reflow">Mangle the spacing</button>
@@ -288,7 +309,8 @@ td:first-child { width: 46%; }
         <div class="results" id="results" aria-live="polite"></div>
         <div class="conditions">
           <label><input type="checkbox" id="online" checked> Proof store reachable</label>
-          <label for="when">Check on <select id="when"><option value="0">today</option><option value="480">a day sixteen months from now</option></select></label>
+          <label for="when">Check on <select id="when"><option value="0">the page's date</option><option value="10">the same day ten years later</option></select></label>
+          <button class="btn" type="button" id="keep">Keep a copy (as reader)</button>
           <button class="btn" type="button" id="withdraw">Withdraw the proof (as signer)</button>
         </div>
       </div>
@@ -303,17 +325,17 @@ td:first-child { width: 46%; }
     <div class="holds">
       <div class="card">
         <h3>The proof</h3>
-        <p class="small">Readable by anyone who has the marker. Everyone who enrolled this year shows the same values, except <code>digest</code>, <code>proof</code> and <code>nym</code>. The <code>nym</code> tag is shared by this pseudonym's messages today and is different tomorrow.</p>
+        <p class="small">Readable by anyone who has the marker. Every proof made this month shows the same values, except <code>digest</code>, <code>proof</code> and <code>nym</code>. The <code>nym</code> tag is shared by this pseudonym's messages today and is different tomorrow. A proof bound to one platform carries a tag that lasts there instead.</p>
         <pre class="data" id="hold-proof">Nothing signed yet.</pre>
       </div>
       <div class="card">
         <h3>The proof store</h3>
-        <p class="small">Keeps the proof encrypted under a key derived from the marker, which it never receives. It records the day and nothing finer.</p>
+        <p class="small">Keeps the proof encrypted under a key derived from the marker, which it never receives. It records the day and nothing finer, and signs a receipt for it. The receipt is what lets a proof be checked after its credential has expired.</p>
         <div class="records" id="hold-store"><p class="small">Empty.</p></div>
       </div>
       <div class="card">
         <h3>The issuer</h3>
-        <p class="small">Knows who enrolled and how many pseudonyms each person has. It is not contacted when a message is signed or checked, and cannot tell which proofs came from which pseudonym.</p>
+        <p class="small">Knows who enrolled and how many pseudonyms each person has started this year, and hears from each wallet once a month. It is not contacted when a message is signed or checked, and cannot tell which proofs came from whom.</p>
         <div class="records" id="hold-issuer"><p class="small">No enrollments.</p></div>
       </div>
     </div>
@@ -326,7 +348,10 @@ td:first-child { width: 46%; }
       <li>It does not say the text is true, or that a human typed it.</li>
       <li>It does not say who the person is, or that they are a Danish citizen or live in Denmark.</li>
       <li>It does not say who posted it. A signed statement stays checkable wherever it is copied.</li>
-      <li>Messages one pseudonym signs on the same day share a tag, so a platform can count them and set a daily limit. Across days, and between a person's pseudonyms, nothing links them.</li>
+      <li>Messages one pseudonym signs on the same day share a tag, so a platform can count them and set a daily limit. Across days nothing links them.</li>
+      <li>A signer can bind a message to one platform. Those messages share a tag that lasts there, which is what a dating profile or one review per product needs. The tag means nothing anywhere else.</li>
+      <li>A person has one pseudonym at a time and may start three a year. A fresh start is possible, and it is not unlimited.</li>
+      <li>A proof stays checkable after its credential has expired, for as long as someone keeps the proof and the store's receipt. The date in the receipt is the store's word and nothing else vouches for it.</li>
       <li>Text with no marker is simply unverified. That is not a mark against it.</li>
       <li>In this page the issuer and the proof store are simulated in memory. In the full demo they are separate services.</li>
     </ul>
@@ -428,12 +453,12 @@ const ICONS = {
 // Status, short label and explanation for every reason the verifier can give.
 const REASONS = {
   ok: ['Verified', ''],
-  ok_historical: ['Verified, credential since expired', 'The proof store recorded this proof while the credential was valid. The credential has expired since then.'],
+  ok_historical: ['Verified, credential since expired', ''],
   content_mismatch: ['Does not match signed text', 'The text before this marker is not what was signed. It may have been edited, or the marker may have been copied from a different message.'],
   bad_proof: ['Proof is not valid', 'The proof behind this marker does not verify.'],
   signed_outside_validity: ['Proof is not valid', 'The stated signing date is outside the credential’s validity.'],
   claim_not_accredited: ['Proof is not valid', 'The issuer is not accredited for the stated claim.'],
-  context_mismatch: ['Made for a different setting', 'This proof was bound to another context and does not apply here.'],
+  context_mismatch: ['Made for a different setting', 'This proof was made for another place than the one checking it, so it does not count here. A public post is not a review, and a review of one product is not a review of another.'],
   credential_expired: ['Credential expired', 'The proof is genuine and matches the text, but the credential has expired and nothing shows the proof existed in time.'],
   key_revoked: ['Issuer key revoked', 'The proof is genuine, but the issuer key behind it has been revoked.'],
   proof_not_found: ['No proof found', 'No proof is stored for this marker. That says nothing against the text.'],
@@ -444,15 +469,40 @@ const REASONS = {
   unsupported: ['Not supported', 'The proof uses a version this checker does not support.'],
 };
 
-const today = new Date().toISOString().slice(0, 10);
-const store = new Map();      // lookup id -> { sealed, storedOn, withdrawn }
-const issuerLog = [];         // what the issuer keeps
-const feed = new Map();       // the platform's count: pseudonym tag -> lookup ids of messages posted today
-const PSEUDONYMS_PER_YEAR = 5;
-const DAILY_LIMIT = 3;
-const nth = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
-let core, policy, credential = null, credentialInfo = null, person = null;
-let lastPublished = '', lastSigned = null, pendingText = null;
+// Where a message can go. A public post carries a tag for the day. A message bound
+// to one platform carries a tag that lasts there, and verifies nowhere else.
+const SETTINGS = {
+  public: {
+    context: undefined,
+    limit: 3,
+    signNote: 'Verifies wherever the text is copied. It carries a tag for the day, so a platform can count one pseudonym’s messages. Tomorrow’s tag is unrelated.',
+    approve: 'A public post: it can be checked wherever it is copied.',
+    checkNote: 'This platform allows 3 signed messages per pseudonym a day. Sign more than that in step 2 to see it count.',
+  },
+  dating: {
+    context: 'meet.example',
+    signNote: 'Bound to meet.example: it verifies there and nowhere else. Everything you sign for that site shares one lasting tag, so you are one member there, and a ban holds until you change pseudonym.',
+    approve: 'Bound to meet.example. It will not verify anywhere else, and it shares a lasting tag with everything else you sign for that site.',
+    checkNote: 'This site wants one profile per person and bans that hold. It reads the lasting tag.',
+  },
+  review: {
+    context: 'reviews.example/cafe-norden',
+    limit: 1,
+    signNote: 'Bound to this one product on reviews.example. A second review of it from the same pseudonym carries the same tag. A review of another product would carry an unrelated one.',
+    approve: 'Bound to the page for Café Norden on reviews.example. It will not verify anywhere else, and a second review from you there carries the same tag.',
+    checkNote: 'This site allows one review per pseudonym per product. Sign a second review in step 2 to see it flagged.',
+  },
+};
+
+const PSEUDONYMS_PER_YEAR = 3;
+let now = new Date().toISOString().slice(0, 10); // the page's date; "Skip to next month" moves it
+const store = new Map();      // the proof store: lookup id -> { sealed, receipt, withdrawn }
+const kept = new Map();       // a reader's kept copies: lookup id -> { sealed, receipt }
+const issuer = new Map();     // what the issuer keeps: person id -> record
+const feed = new Map();       // a platform's count: pseudonym tag -> lookup ids of messages posted there
+const profileTags = new Map();
+let core, policy, wallet = null; // wallet: { person, credentials: [json], changeRequested }
+let lastPublished = '', lastSigned = null, pending = null;
 
 const el = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -465,53 +515,193 @@ const el = (tag, attrs = {}, ...children) => {
   return node;
 };
 const shorten = (text, keep = 28) => (text.length > keep * 2 + 3 ? `${text.slice(0, keep)}…${text.slice(-keep)}` : text);
-const addDays = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+const nth = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 
-// ---- Step 1: enrollment -------------------------------------------------------
+// Calendar arithmetic on ISO dates.
+const iso = (date) => date.toISOString().slice(0, 10);
+const parts = (day) => day.split('-').map(Number);
+const monthStart = (day) => `${day.slice(0, 8)}01`;
+const nextMonth = (day) => { const [y, m] = parts(day); return iso(new Date(Date.UTC(y, m, 1))); };
+const yearOf = (day) => Number(day.slice(0, 4));
+const yearsLater = (day, years) => { const [y, m, d] = parts(day); return iso(new Date(Date.UTC(y + years, m - 1, d))); };
+const monthName = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+// A sign-in covers the rest of the calendar year and the first quarter of the next.
+const enrollmentEnd = (day) => `${yearOf(day) + 1}-03-31`;
+const randomToken = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, '-').replace(/\//g, '_');
+
+// ---- The issuer, simulated in the page with the rules of the issuer service ----
+
+/** A person signed in with a wallet that holds none of their pseudonyms: a new one starts. */
+function issuerEnroll(who, requestJson) {
+  const thisMonth = monthStart(now);
+  const known = issuer.get(who.id);
+  // Never two valid at once: if this month's credential is out already, the new pseudonym starts next month.
+  const starts = known && known.lastMonth >= thisMonth ? nextMonth(known.lastMonth) : thisMonth;
+  const used = known && known.year === yearOf(starts) ? known.used : 0;
+  if (used >= PSEUDONYMS_PER_YEAR) return { refused: 'pseudonym_limit' };
+  const response = core.playground_issue(requestJson, starts);
+  issuer.set(who.id, {
+    who: who.name, year: yearOf(starts), used: used + 1, entropy: JSON.parse(response).nym_entropy, tag: null,
+    lastMonth: starts, signedIn: now, eligibleUntil: enrollmentEnd(now),
+  });
+  return { response };
+}
+
+/** The monthly renewal: no sign-in, a proof made with the latest credential instead. */
+function issuerRenew(record, challenge, proofJson, requestJson, change) {
+  // The tag is the same at every renewal for as long as the pseudonym is.
+  const tag = core.playground_renewal_tag(challenge, proofJson);
+  const thisMonth = monthStart(now);
+  const target = record.lastMonth < thisMonth ? thisMonth : nextMonth(record.lastMonth);
+  if (target > nextMonth(thisMonth)) return { refused: 'up_to_date' };
+  if (target > record.eligibleUntil) return { refused: 'sign_in_again' };
+  let { year, used } = record;
+  // A wallet that changed pseudonym without asking shows a different tag. That counts too.
+  if (record.tag && record.tag !== tag) {
+    if (used >= PSEUDONYMS_PER_YEAR) return { refused: 'pseudonym_limit' };
+    used += 1;
+  }
+  if (yearOf(target) !== year) { year = yearOf(target); used = 0; }
+  if (change) {
+    if (used >= PSEUDONYMS_PER_YEAR) return { refused: 'pseudonym_limit' };
+    used += 1;
+  } else used = Math.max(used, 1);
+  // Same pseudonym: the issuer reuses its part of the secret. New pseudonym: a fresh part.
+  const response = change ? core.playground_issue(requestJson, target) : core.playground_reissue(requestJson, target, record.entropy);
+  Object.assign(record, { year, used, tag: change ? null : tag, entropy: JSON.parse(response).nym_entropy, lastMonth: target });
+  return { response };
+}
+
+// ---- Step 1: the wallet ---------------------------------------------------------
+
+const credentialFor = (day) => wallet?.credentials.find((json) => { const c = JSON.parse(json); return c.valid_from <= day && day <= c.valid_until; });
+
+/** The pseudonym's lasting tag on the dating site, to show that it carries on or changes. */
+function profileTag(credentialJson) {
+  if (!profileTags.has(credentialJson)) {
+    const day = JSON.parse(credentialJson).valid_from;
+    profileTags.set(credentialJson, JSON.parse(core.authorize_lasting('tag', credentialJson, policy, day, SETTINGS.dating.context)).proof.nym);
+  }
+  return profileTags.get(credentialJson);
+}
+
+/** Fetches the credential for the page's month. Returns what happened. */
+function walletRenew() {
+  const record = issuer.get(wallet.person.id);
+  const latest = wallet.credentials.at(-1);
+  const attempt = (change) => {
+    const challenge = randomToken();
+    const proof = core.renewal_proof(challenge, latest, policy);
+    // Continuing a pseudonym means committing to the same secret again; changing it, to a new one.
+    const { request, state } = JSON.parse(change ? core.begin_issuance() : core.begin_renewal(latest));
+    const answer = issuerRenew(record, challenge, proof, JSON.stringify(request), change);
+    return answer.refused ? answer : { credential: core.finish_issuance(JSON.stringify(state), answer.response, policy) };
+  };
+  let changed = wallet.changeRequested;
+  let outcome = attempt(changed);
+  let note = '';
+  if (outcome.refused === 'pseudonym_limit' && changed) {
+    note = ` No new pseudonym: ${wallet.person.name} has started all ${PSEUDONYMS_PER_YEAR} allowed in ${yearOf(now)}. The current one carries on.`;
+    changed = false;
+    outcome = attempt(false);
+  }
+  if (outcome.refused) return { refused: outcome.refused };
+  wallet.credentials.push(outcome.credential);
+  wallet.changeRequested = false;
+  return { changed, note };
+}
+
+function say(text, kind = '') {
+  const out = $('enroll-result');
+  out.hidden = !text;
+  out.className = `note ${kind}`.trim();
+  out.textContent = text;
+}
 
 function renderPeople() {
   $('people').replaceChildren(...PEOPLE.map((p) => {
-    const button = el('button', { class: 'person', type: 'button', 'aria-pressed': String(person?.id === p.id) }, el('strong', {}, p.name), el('span', {}, p.note));
-    button.addEventListener('click', () => enroll(p));
+    const button = el('button', { class: 'person', type: 'button', 'aria-pressed': String(wallet?.person.id === p.id) }, el('strong', {}, p.name), el('span', {}, p.note));
+    button.addEventListener('click', () => signIn(p));
     return button;
   }));
 }
 
-function enroll(who) {
-  const out = $('enroll-result');
+function signIn(who) {
   // The identity broker's part: is this person eligible for the claim?
-  out.hidden = false;
   if (who.assurance === 'low') {
-    out.textContent = `Refused. ${who.name} authenticated at assurance level "low"; "substantial" or higher is required. The wallet is unchanged.`;
+    say(`Refused. ${who.name} authenticated at assurance level "low"; "substantial" or higher is required. The wallet is unchanged.`, 'refused');
     return;
   }
   if (!who.hasCpr) {
-    out.textContent = `Refused. The identity source did not attest a CPR number for ${who.name}, so this claim cannot be issued. The wallet is unchanged.`;
+    say(`Refused. The identity source did not attest a CPR number for ${who.name}, so this claim cannot be issued. The wallet is unchanged.`, 'refused');
     return;
   }
-  // The issuer's limit: each credential is one pseudonym, and a person gets five a year.
-  const held = issuerLog.filter((entry) => entry.who === who.name).length;
-  if (held >= PSEUDONYMS_PER_YEAR) {
-    out.textContent = `Refused. ${who.name} already holds ${PSEUDONYMS_PER_YEAR} pseudonyms for this year. The wallet is unchanged.`;
+  if (wallet?.person.id === who.id) {
+    // The wallet still holds this person's pseudonym. The sign-in starts a new
+    // enrollment period and issues nothing; the wallet then renews as usual.
+    const record = issuer.get(who.id);
+    Object.assign(record, { signedIn: now, eligibleUntil: enrollmentEnd(now) });
+    if (!credentialFor(now)) walletRenew();
+    say(`Signed in again. A sign-in does not start a new pseudonym: this one carries on, and the wallet renews by itself until ${record.eligibleUntil}.`);
+  } else {
+    // Blind issuance: the holder commits to a secret, the issuer adds its own part and signs.
+    const { request, state } = JSON.parse(core.begin_issuance());
+    const answer = issuerEnroll(who, JSON.stringify(request));
+    if (answer.refused) {
+      say(`Refused. ${who.name} has started all ${PSEUDONYMS_PER_YEAR} pseudonyms allowed this year. The wallet is unchanged.`, 'refused');
+      return;
+    }
+    wallet = { person: who, credentials: [core.finish_issuance(JSON.stringify(state), answer.response, policy)], changeRequested: false };
+    say('');
+  }
+  renderPeople();
+  renderWallet();
+  renderHolds();
+  if (lastSigned) check();
+}
+
+function skipMonth() {
+  now = nextMonth(now);
+  if (wallet && !credentialFor(now)) {
+    const record = issuer.get(wallet.person.id);
+    const outcome = walletRenew();
+    if (outcome.refused) {
+      say(`${monthName(now)}. The issuer did not renew: the enrollment period ended on ${record.eligibleUntil}. Sign in again above. The pseudonym will carry on.`, 'refused');
+    } else {
+      say(`${monthName(now)}. The wallet renewed with the issuer, without a sign-in. ${outcome.changed
+        ? 'This credential starts a new pseudonym. Its tags are unrelated to last month’s, on every platform.'
+        : 'Same pseudonym, new credential.'}${outcome.note}`);
+    }
+  }
+  renderWallet();
+  renderHolds();
+  check();
+}
+
+function renderWallet() {
+  $('clock').textContent = `Page date: ${now}`;
+  if (!wallet) return;
+  const record = issuer.get(wallet.person.id);
+  const current = credentialFor(now);
+  $('wallet').hidden = $('change').hidden = $('skip').hidden = false;
+  $('change').disabled = !current;
+  $('change').textContent = wallet.changeRequested ? 'Keep this pseudonym after all' : 'Change pseudonym from next month';
+  if (!current) {
+    $('wallet').className = 'note refused';
+    $('wallet').replaceChildren(el('strong', {}, `No credential for ${monthName(now)}. `),
+      `The enrollment period ended on ${record.eligibleUntil}. Sign in again above to carry on with the same pseudonym.`);
     return;
   }
-  // Blind issuance: the holder commits to a secret, the issuer adds its own part and signs.
-  const { request, state } = JSON.parse(core.begin_issuance());
-  const response = core.playground_issue(JSON.stringify(request), today);
-  credential = core.finish_issuance(JSON.stringify(state), response, policy);
-  credentialInfo = JSON.parse(response);
-  person = who;
-  issuerLog.push({ who: who.name, commitment: request.commitment });
-  out.hidden = true;
-  $('wallet').hidden = false;
+  const credential = JSON.parse(current);
+  $('wallet').className = 'note ok';
   $('wallet').replaceChildren(
     el('strong', {}, 'Credential in your wallet: '), 'Danish civil registration verified ', el('span', { class: 'chip' }, 'DEMO'),
-    el('br'), `Valid ${credentialInfo.valid_from} to ${credentialInfo.valid_until}, the same dates as everyone who enrolls this year.`,
-    el('br'), `This is pseudonym ${held + 1} of the ${PSEUDONYMS_PER_YEAR} that ${who.name} may hold this year.`,
+    el('br'), `Valid ${credential.valid_from} to ${credential.valid_until}, the same dates as everyone’s this month.`,
+    el('br'), `Pseudonym ${record.used} of the ${PSEUDONYMS_PER_YEAR} that ${wallet.person.name} may start in ${record.year}. Its lasting tag on meet.example: `,
+    el('span', { class: 'mono', id: 'profile-tag' }, `${profileTag(current).slice(0, 12)}…`),
+    el('br'), `Renews by itself each month until ${record.eligibleUntil}. Then a new sign-in is due.`,
+    ...(wallet.changeRequested ? [el('br'), el('strong', {}, `A new pseudonym starts on ${nextMonth(now)}. `), 'Until then this one stays in use.'] : []),
   );
-  $('another').hidden = false;
-  renderPeople();
-  renderHolds();
 }
 
 // ---- Step 2: signing ----------------------------------------------------------
@@ -520,12 +710,14 @@ function askToSign() {
   const text = $('compose').value;
   const status = $('sign-status');
   status.textContent = '';
-  if (!credential) { status.textContent = 'Get a credential first.'; return; }
+  if (!wallet) { status.textContent = 'Get a credential first.'; return; }
+  if (!credentialFor(now)) { status.textContent = 'There is no credential for this month. Sign in again in step 1.'; return; }
   if (JSON.parse(core.signed_segments(text)).length) { status.textContent = 'This text already contains a marker. Remove it, or write something new.'; return; }
   const canonical = core.canonicalize(text);
   if (!canonical) { status.textContent = 'Write something first.'; return; }
-  pendingText = text;
+  pending = { text, setting: $('setting').value };
   $('approval-text').textContent = canonical;
+  $('approval-setting').textContent = SETTINGS[pending.setting].approve;
   const warnings = JSON.parse(core.lint_text(text));
   $('approval-warnings').hidden = !warnings.length;
   $('approval-warnings').replaceChildren(...warnings.map((w) => el('li', {}, w.message)));
@@ -535,18 +727,24 @@ function askToSign() {
 
 function closeApproval() {
   $('approval').hidden = true;
-  pendingText = null;
+  pending = null;
 }
 
-function sign(text) {
-  const auth = JSON.parse(core.authorize(text, credential, policy, today, undefined));
-  // Publish the sealed proof. The store gets ciphertext and an opaque identifier.
-  store.set(auth.lookup_id, { sealed: auth.sealed, storedOn: today, withdrawn: false });
-  // The platform notes the message under its pseudonym tag for the day.
+function sign(text, settingId) {
+  const { context } = SETTINGS[settingId];
+  const credential = credentialFor(now);
+  const auth = JSON.parse(context
+    ? core.authorize_lasting(text, credential, policy, now, context)
+    : core.authorize(text, credential, policy, now, undefined));
+  // Publish the sealed proof. The store gets ciphertext and an opaque identifier,
+  // and answers with a signed receipt for the day.
+  store.set(auth.lookup_id, { sealed: auth.sealed, receipt: core.playground_receipt(auth.lookup_id, auth.sealed, now), withdrawn: false });
+  // The platform it is posted on notes the message under its pseudonym tag.
   feed.set(auth.proof.nym, [...(feed.get(auth.proof.nym) ?? []), auth.lookup_id]);
   lastSigned = auth;
   lastPublished = `${text.trimEnd()}\n\n${auth.marker}`;
   $('published').value = lastPublished;
+  $('checker').value = settingId;
   $('sign-status').textContent = 'Signed. The message and its marker are on the reader’s side.';
   check();
   renderHolds();
@@ -554,14 +752,48 @@ function sign(text) {
 
 // ---- Step 3: checking ---------------------------------------------------------
 
-function verifySegment(segment) {
-  const entry = store.get(segment.lookup_id);
-  const source = !$('online').checked ? 'unreachable' : !entry ? 'not_found' : entry.withdrawn ? 'withdrawn' : 'found';
-  const on = addDays(today, Number($('when').value));
-  return JSON.parse(core.verify(segment.content, segment.marker, source, source === 'found' ? entry.sealed : undefined, policy, on, entry?.storedOn, undefined));
+const checkDay = () => yearsLater(now, Number($('when').value));
+
+/** Asks the proof store, and falls back on a copy the reader kept. */
+function fetchProof(lookupId) {
+  const entry = store.get(lookupId);
+  const state = !$('online').checked ? 'unreachable' : !entry ? 'not_found' : entry.withdrawn ? 'withdrawn' : 'found';
+  if (state === 'found') return { source: 'found', sealed: entry.sealed, receipt: entry.receipt };
+  const copy = kept.get(lookupId);
+  return copy ? { source: 'found', sealed: copy.sealed, receipt: copy.receipt, storeSaid: state } : { source: state };
 }
 
-function resultCard(segment, v) {
+function verifySegment(segment) {
+  const got = fetchProof(segment.lookup_id);
+  // The storage day counts only if the receipt is genuine and about exactly this proof.
+  const storedOn = got.source === 'found' ? core.receipt_date(got.receipt, segment.lookup_id, got.sealed, policy) : undefined;
+  const v = JSON.parse(core.verify(segment.content, segment.marker, got.source, got.sealed, policy, checkDay(), storedOn ?? undefined, SETTINGS[$('checker').value].context));
+  return { v, storeSaid: got.storeSaid };
+}
+
+/** What the platform makes of the pseudonym tag on a verified message. */
+function tagNote(segment, v) {
+  const setting = SETTINGS[$('checker').value];
+  const ordinal = (feed.get(v.pseudonym) ?? []).indexOf(segment.lookup_id) + 1;
+  const over = Boolean(setting.limit) && ordinal > setting.limit;
+  let title, count;
+  if (v.pseudonym_scope !== 'context') {
+    title = `Pseudonym tag for ${v.signed_on}: `;
+    count = `This pseudonym’s ${nth(ordinal)} signed message on this platform that day.${over ? ` That is over the limit of ${setting.limit} a day.` : ''}`;
+  } else if (setting === SETTINGS.review) {
+    title = 'Lasting tag for this product: ';
+    count = over ? `This pseudonym’s ${nth(ordinal)} review of Café Norden. This site allows one.` : 'This pseudonym’s first review of Café Norden.';
+  } else {
+    title = 'Lasting tag on meet.example: ';
+    count = ordinal > 1
+      ? `The same member as ${ordinal - 1} earlier ${ordinal === 2 ? 'message' : 'messages'} here.`
+      : 'The first message from this member. Later ones carry the same tag, month after month, until the person changes pseudonym.';
+  }
+  return el('p', { class: `note ${over ? 'refused' : ''}`.trim(), 'data-ordinal': String(ordinal), 'data-over': String(over), 'data-tag': v.pseudonym },
+    el('strong', {}, title), el('span', { class: 'mono' }, `${v.pseudonym.slice(0, 12)}…`), el('br'), count);
+}
+
+function resultCard(segment, { v, storeSaid }) {
   const [label, explanation] = REASONS[v.reason] ?? [v.status, ''];
   const icon = v.status === 'verified' ? ICONS.check : v.status === 'invalid' || v.status === 'revoked' ? ICONS.cross : ICONS.dash;
   const head = el('div', { class: 'result-head' }, el('span', { class: 'pill', html: `${icon}<span></span>` }));
@@ -579,7 +811,14 @@ function resultCard(segment, v) {
       el('li', {}, 'Legal identity not disclosed by this proof.'),
     );
   }
+  if (v.reason === 'ok_historical') {
+    facts.append(el('li', {}, `The credential expired on ${v.valid_until}, as every credential does at the end of its month. The proof store’s signed receipt shows this proof was stored on ${v.stored_on}, while the credential was valid, so the proof still counts.`));
+  }
   if (explanation) facts.append(el('li', {}, explanation));
+  if (storeSaid) {
+    const why = { unreachable: 'could not be reached', withdrawn: 'reports that the signer withdrew this proof', not_found: 'no longer has this proof' }[storeSaid];
+    facts.append(el('li', { 'data-from-copy': storeSaid }, `Checked from your kept copy. The proof store ${why}.`));
+  }
   for (const warning of v.warnings) facts.append(el('li', {}, warning));
   if (facts.children.length) card.append(facts);
   const covered = core.canonicalize(segment.content);
@@ -587,12 +826,9 @@ function resultCard(segment, v) {
   if (v.integrity) {
     card.append(el('p', { class: 'small' }, `${v.issuer_name}. Signing date stated by the signer: ${v.signed_on}. ${v.claim_not_implied}`));
   }
-  if (v.status === 'verified' && v.pseudonym) {
-    const ordinal = (feed.get(v.pseudonym) ?? []).indexOf(segment.lookup_id) + 1;
-    const over = ordinal > DAILY_LIMIT;
-    const count = ordinal ? `This pseudonym's ${nth(ordinal)} signed message on this platform today.${over ? ` That is over the limit of ${DAILY_LIMIT} a day.` : ''}` : '';
-    card.append(el('p', { class: `note ${over ? 'refused' : ''}`.trim(), 'data-ordinal': String(ordinal), 'data-over': String(over) },
-      el('strong', {}, `Pseudonym tag for ${v.signed_on}: `), el('span', { class: 'mono' }, `${v.pseudonym.slice(0, 12)}…`), el('br'), count));
+  if (v.status === 'verified' && v.pseudonym) card.append(tagNote(segment, v));
+  if (kept.has(segment.lookup_id) && !storeSaid) {
+    card.append(el('p', { class: 'small' }, 'You hold a copy of this proof and its receipt. It can be checked again with no service running.'));
   }
   card.append(el('p', { class: 'small mono' }, segment.marker));
   return card;
@@ -610,7 +846,18 @@ function check() {
   const tail = core.canonicalize(core.unsigned_tail(text));
   if (segments.length && tail) cards.push(el('p', { class: 'tail' }, `Not covered by any marker: “${tail}”`));
   $('results').replaceChildren(...cards);
+  $('checker-note').textContent = SETTINGS[$('checker').value].checkNote;
   $('withdraw').disabled = !lastSigned || store.get(lastSigned.lookup_id)?.withdrawn;
+  // A copy can be taken while the store still hands the proof out.
+  $('keep').disabled = !$('online').checked || !segments.some((s) => !kept.has(s.lookup_id) && store.get(s.lookup_id) && !store.get(s.lookup_id).withdrawn);
+}
+
+function keepCopies() {
+  for (const segment of JSON.parse(core.signed_segments($('published').value))) {
+    const entry = store.get(segment.lookup_id);
+    if (entry && !entry.withdrawn) kept.set(segment.lookup_id, { sealed: entry.sealed, receipt: entry.receipt });
+  }
+  check();
 }
 
 function tryExperiment(kind) {
@@ -643,14 +890,18 @@ function renderHolds() {
   }
   const records = (target, items, empty) => $(target).replaceChildren(...(items.length ? items.map((pairs) =>
     el('dl', { class: 'kv' }, ...pairs.flatMap(([key, value]) => [el('dt', {}, key), el('dd', {}, value)]))) : [el('p', { class: 'small' }, empty)]));
-  records('hold-store', [...store].map(([id, entry]) => entry.withdrawn
-    ? [['id', id], ['state', 'withdrawn; the identifier stays reserved']]
-    : [['id', id], ['stored on', entry.storedOn], ['ciphertext', shorten(entry.sealed, 22)]]), 'Empty.');
-  records('hold-issuer', issuerLog.map((entry) => [
-    ['person', entry.who],
-    ['pseudonym', `${issuerLog.filter((other, i) => other.who === entry.who && i <= issuerLog.indexOf(entry)).length} of ${PSEUDONYMS_PER_YEAR} this year`],
-    ['saw', `a blind commitment, ${shorten(entry.commitment, 12)}`],
-    ['never saw', 'the pseudonym secret, the finished credential, or any message'],
+  records('hold-store', [...store].map(([id, entry]) => {
+    if (entry.withdrawn) return [['id', id], ['state', 'withdrawn; the identifier stays reserved']];
+    const receipt = JSON.parse(entry.receipt);
+    return [['id', id], ['stored on', receipt.stored_on], ['receipt', `signed with ${receipt.kid}: ${shorten(receipt.sig, 10)}`], ['ciphertext', shorten(entry.sealed, 22)]];
+  }), 'Empty.');
+  records('hold-issuer', [...issuer.values()].map((record) => [
+    ['person', record.who],
+    ['signed in', `${record.signedIn}; renews without a sign-in until ${record.eligibleUntil}`],
+    ['pseudonyms', `${record.used} of ${PSEUDONYMS_PER_YEAR} started in ${record.year}`],
+    ['last issued', `the credential for ${monthName(record.lastMonth)}`],
+    ['renewal tag', record.tag ? `${shorten(record.tag, 10)}, shown by the wallet at its last renewal. It matches no tag shown anywhere else.` : 'not shown yet'],
+    ['never saw', 'the pseudonym secret, a finished credential, or any message'],
   ]), 'No enrollments.');
 }
 
@@ -672,26 +923,34 @@ async function boot() {
   $('sign').disabled = false;
   $('sign').addEventListener('click', askToSign);
   $('cancel').addEventListener('click', closeApproval);
-  $('another').addEventListener('click', () => person && enroll(person));
-  $('approve').addEventListener('click', () => {
-    const text = pendingText;
-    closeApproval();
-    try { sign(text); } catch (error) { $('sign-status').textContent = `Could not sign: ${error?.message ?? error}`; }
+  $('change').addEventListener('click', () => {
+    wallet.changeRequested = !wallet.changeRequested;
+    say('');
+    renderWallet();
   });
+  $('skip').addEventListener('click', skipMonth);
+  $('approve').addEventListener('click', () => {
+    const { text, setting } = pending;
+    closeApproval();
+    try { sign(text, setting); } catch (error) { $('sign-status').textContent = `Could not sign: ${error?.message ?? error}`; }
+  });
+  const settingNote = () => { $('setting-note').textContent = SETTINGS[$('setting').value].signNote; };
+  $('setting').addEventListener('change', settingNote);
+  settingNote();
   let timer;
   $('published').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(check, 120); });
   $('experiments').addEventListener('click', (event) => { const kind = event.target.closest('button')?.dataset.try; if (kind) tryExperiment(kind); });
-  $('online').addEventListener('change', check);
-  $('when').addEventListener('change', check);
+  for (const id of ['online', 'when', 'checker']) $(id).addEventListener('change', check);
+  $('keep').addEventListener('click', keepCopies);
   $('withdraw').addEventListener('click', () => {
     const entry = lastSigned && store.get(lastSigned.lookup_id);
-    if (entry) { entry.withdrawn = true; entry.sealed = ''; }
+    if (entry) { entry.withdrawn = true; entry.sealed = ''; entry.receipt = ''; }
     check();
     renderHolds();
   });
   // Open in a working state: one person enrolled, one message signed and checked.
-  enroll(PEOPLE[0]);
-  sign($('compose').value);
+  signIn(PEOPLE[0]);
+  sign($('compose').value, 'public');
   $('sign-status').textContent = '';
 }
 boot();

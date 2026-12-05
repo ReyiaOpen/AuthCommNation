@@ -102,6 +102,17 @@ pub struct Issued {
     pub eligible_until: Date,
 }
 
+/// Where a person stands after signing in again with a wallet that kept its pseudonym.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Standing {
+    /// Pseudonyms the person has started this calendar year, including the current one.
+    pub pseudonyms_used: u32,
+    /// Pseudonyms a person may start per calendar year.
+    pub pseudonyms_max: u32,
+    /// Last day of the new enrollment period.
+    pub eligible_until: Date,
+}
+
 struct Person {
     year: u16,
     pseudonyms: u32,
@@ -147,8 +158,10 @@ impl Ledger {
     /// A person has signed in with the identity provider and is eligible. Starts a
     /// new pseudonym for them and returns its first credential and a renewal token.
     ///
-    /// A sign-in always starts a new pseudonym: the previous wallet may be lost, and
-    /// its part of the old pseudonym's secret with it. If a credential was already
+    /// This is the sign-in of a wallet that holds no pseudonym of this person: a
+    /// first enrollment, or a new device after the old one was lost, and its part of
+    /// the old pseudonym's secret with it. A wallet that still has its pseudonym
+    /// uses [`Ledger::extend`] instead. If a credential was already
     /// issued for the current month, the new pseudonym begins next month, so that
     /// the person never holds two valid ones.
     pub fn enroll(&mut self, subject: [u8; 32], request: &IssuanceRequest, today: Date, key: &IssuerSigningKey) -> Result<(Issued, String), Refusal> {
@@ -200,6 +213,29 @@ impl Ledger {
             eligible_until,
         };
         Ok((issued, token))
+    }
+
+    /// A person has signed in again, and their wallet still holds its pseudonym:
+    /// the enrollment period starts afresh and nothing is issued. The wallet goes on
+    /// renewing as before, so a pseudonym outlives the yearly sign-in and does not
+    /// count again.
+    ///
+    /// `token` has to be the renewal token of this very person's current wallet.
+    /// Anything else is [`Refusal::UnknownToken`], and the caller falls back to
+    /// [`Ledger::enroll`], which starts a new pseudonym.
+    pub fn extend(&mut self, subject: [u8; 32], token: &str, today: Date) -> Result<Standing, Refusal> {
+        if self.by_token.get(&hash(token)) != Some(&subject) {
+            return Err(Refusal::UnknownToken);
+        }
+        let max = self.max_per_year;
+        let person = self.people.get_mut(&subject).ok_or(Refusal::UnknownToken)?;
+        person.eligible_until = today.yearly_period().1;
+        Ok(Standing {
+            // Carried into a new calendar year, the pseudonym is that year's first.
+            pseudonyms_used: if person.year == today.year() { person.pseudonyms } else { 1 },
+            pseudonyms_max: max,
+            eligible_until: person.eligible_until,
+        })
     }
 
     /// Hands a wallet a fresh challenge to make its renewal proof over.
@@ -258,15 +294,11 @@ impl Ledger {
             return Err(Refusal::SignInAgain);
         }
 
-        // A new calendar year starts a new count. The pseudonym carried into it is its first.
         let mut year = person.year;
         let mut used = person.pseudonyms;
-        if target.year() != year {
-            year = target.year();
-            used = 1;
-        }
         // Is this still the pseudonym the wallet had at its last renewal? If not, it
-        // changed without asking, and that change counts like any other.
+        // changed without asking, and that change counts like any other, in the year
+        // it was made.
         let mut known_tag = Some(tag.clone());
         if person.tag.as_ref().is_some_and(|known| *known != tag) {
             if used >= max {
@@ -274,12 +306,20 @@ impl Ledger {
             }
             used += 1;
         }
+        // A new calendar year starts a new count. Its first pseudonym is the one
+        // carried into it, or the new one if the change falls on the turn of the year.
+        if target.year() != year {
+            year = target.year();
+            used = 0;
+        }
         if change_pseudonym {
             if used >= max {
                 return Err(Refusal::PseudonymLimit);
             }
             used += 1;
             known_tag = None; // the new pseudonym's tag shows at its first renewal
+        } else {
+            used = used.max(1);
         }
 
         let (from, until) = target.month_period();
@@ -477,6 +517,25 @@ mod tests {
     }
 
     #[test]
+    fn a_change_at_the_turn_of_the_year_is_the_new_years_first() {
+        let mut w = World::new();
+        let (mut anna, _) = w.enroll(ANNA, "2026-10-10").unwrap();
+        w.renew(&mut anna, "2026-10-20", true, true).unwrap();
+        assert_eq!(w.renew(&mut anna, "2026-11-20", true, true).unwrap().pseudonyms_used, 3);
+        // All three of 2026 are used. A change asked for in December starts in January, and
+        // the pseudonym it replaces never signs in 2027, so the new one is that year's first.
+        let january = w.renew(&mut anna, "2026-12-20", true, true).unwrap();
+        assert_eq!((january.response.valid_from, january.pseudonyms_used), (d("2027-01-01"), 1));
+        assert_eq!(w.renew(&mut anna, "2027-01-20", true, true).unwrap().pseudonyms_used, 2);
+        assert_eq!(w.renew(&mut anna, "2027-02-20", true, true).unwrap().pseudonyms_used, 3);
+        // April lies past the enrollment period, so Anna signs in again first.
+        assert_eq!(w.renew(&mut anna, "2027-03-20", true, true).unwrap_err(), Refusal::SignInAgain);
+        assert_eq!(w.ledger.extend(ANNA, &anna.token, d("2027-03-20")).unwrap().pseudonyms_used, 3);
+        assert_eq!(w.renew(&mut anna, "2027-03-20", true, true).unwrap_err(), Refusal::PseudonymLimit);
+        assert_eq!(w.renew(&mut anna, "2027-03-20", false, true).unwrap().pseudonyms_used, 3);
+    }
+
+    #[test]
     fn a_wallet_that_changes_pseudonym_without_asking_is_found_out_at_the_next_renewal() {
         let mut w = World::new();
         let (mut anna, _) = w.enroll(ANNA, "2027-01-10").unwrap();
@@ -493,6 +552,40 @@ mod tests {
         // ... and a further one gets a single month before the wallet is cut off for the year.
         w.renew(&mut anna, "2027-06-20", false, false).unwrap();
         assert_eq!(w.renew(&mut anna, "2027-07-20", false, true).unwrap_err(), Refusal::PseudonymLimit);
+    }
+
+    #[test]
+    fn a_pseudonym_outlives_the_yearly_sign_in() {
+        let mut w = World::new();
+        let (mut anna, _) = w.enroll(ANNA, "2026-12-04").unwrap();
+        let profile = w.profile(&anna.credentials[0]);
+        for day in ["2026-12-28", "2027-01-28", "2027-02-27"] {
+            w.renew(&mut anna, day, false, true).unwrap();
+        }
+        // The enrollment period ends with March. Nothing more is issued ...
+        assert_eq!(w.renew(&mut anna, "2027-03-28", false, true).unwrap_err(), Refusal::SignInAgain);
+        // ... until Anna signs in again. Her wallet shows its token, and nothing is issued for that.
+        let standing = w.ledger.extend(ANNA, &anna.token, d("2027-04-03")).unwrap();
+        assert_eq!(
+            standing,
+            Standing {
+                pseudonyms_used: 1,
+                pseudonyms_max: 3,
+                eligible_until: d("2028-03-31")
+            }
+        );
+        // The same wallet renews as before: same pseudonym, still the year's first.
+        let april = w.renew(&mut anna, "2027-04-03", false, true).unwrap();
+        assert_eq!((april.response.valid_from, april.pseudonyms_used), (d("2027-04-01"), 1));
+        assert_eq!(w.profile(anna.credentials.last().unwrap()), profile);
+
+        // The token works only for the person it belongs to, and only while it is current.
+        let (dana, _) = w.enroll(DANA, "2027-04-03").unwrap();
+        assert_eq!(w.ledger.extend(ANNA, &dana.token, d("2027-04-03")).unwrap_err(), Refusal::UnknownToken);
+        assert_eq!(w.ledger.extend(DANA, "no-such-token", d("2027-04-03")).unwrap_err(), Refusal::UnknownToken);
+        let old_token = anna.token.clone();
+        w.enroll(ANNA, "2027-04-10").unwrap(); // a new device replaces the wallet
+        assert_eq!(w.ledger.extend(ANNA, &old_token, d("2027-04-11")).unwrap_err(), Refusal::UnknownToken);
     }
 
     #[test]

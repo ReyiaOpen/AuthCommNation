@@ -98,6 +98,8 @@ interface Wallet {
 interface Issued {
   response: unknown;
   renewal_token?: string;
+  /** Set when a sign-in extended the enrollment instead of starting a new pseudonym. */
+  extended?: boolean;
   pseudonyms_used: number;
   pseudonyms_max: number;
   eligible_until: string;
@@ -129,9 +131,16 @@ async function issuerPost(path: string, body: unknown): Promise<Issued & { chall
   } catch {
     throw new Error('The issuer could not be reached.');
   }
-  const answer = (await response.json().catch(() => ({}))) as Issued & { challenge?: string };
-  if (!response.ok) throw new Error(answer.message ?? 'The issuer refused the request.');
+  const answer = (await response.json().catch(() => ({}))) as Issued & { challenge?: string; error?: string };
+  if (!response.ok) throw new IssuerRefusal(answer.error ?? 'refused', answer.message ?? 'The issuer refused the request.');
   return answer;
+}
+
+/** The issuer said no; `code` is its stable reason. */
+class IssuerRefusal extends Error {
+  constructor(readonly code: string, message: string) {
+    super(message);
+  }
 }
 
 let renewing: Promise<Wallet> | undefined;
@@ -150,13 +159,22 @@ function renew(): Promise<Wallet> {
     const change = wallet.changePseudonym === true;
     // Continuing a pseudonym means committing to the same secret again; changing it, to a new one.
     const { request, state } = JSON.parse(change ? core.begin_issuance() : core.begin_renewal(latest)) as { request: unknown; state: unknown };
-    const issued = await issuerPost('/renewal', {
-      token: wallet.renewalToken,
-      challenge,
-      proof: JSON.parse(core.renewal_proof(challenge, latest, TRUST_POLICY_JSON)),
-      request,
-      change_pseudonym: change,
-    });
+    let issued: Issued;
+    try {
+      issued = await issuerPost('/renewal', {
+        token: wallet.renewalToken,
+        challenge,
+        proof: JSON.parse(core.renewal_proof(challenge, latest, TRUST_POLICY_JSON)),
+        request,
+        change_pseudonym: change,
+      });
+    } catch (error) {
+      if (!(change && error instanceof IssuerRefusal && error.code === 'pseudonym_limit')) throw error;
+      // No pseudonym left this year: drop the request and carry on with the current one.
+      await chrome.storage.local.set({ wallet: { ...wallet, changePseudonym: false } });
+      renewing = undefined;
+      return renew();
+    }
     const credential = core.finish_issuance(JSON.stringify(state), JSON.stringify(issued.response), TRUST_POLICY_JSON);
     const next: Wallet = {
       ...wallet,
@@ -483,10 +501,22 @@ async function withdraw(marker: string): Promise<void> {
 
 async function enroll(code: string, codeVerifier: string): Promise<CredentialSummary> {
   const { request, state } = JSON.parse(core.begin_issuance()) as { request: unknown; state: unknown };
-  const issued = await issuerPost('/credential', { code, code_verifier: codeVerifier, request });
+  const held = await getWallet();
+  // A wallet that already holds a pseudonym shows its token, so that the sign-in
+  // extends the enrollment and the pseudonym carries on.
+  const renewalToken = held.credentials.length > 0 ? held.renewalToken : undefined;
+  const issued = await issuerPost('/credential', { code, code_verifier: codeVerifier, request, ...(renewalToken ? { renewal_token: renewalToken } : {}) });
+  if (issued.extended) {
+    const extended: Wallet = { ...held, pseudonymsUsed: issued.pseudonyms_used, pseudonymsMax: issued.pseudonyms_max, eligibleUntil: issued.eligible_until };
+    await chrome.storage.local.set({ wallet: extended });
+    // Fetch this month's credential now if the old enrollment had run out.
+    const current = (await getCredentialJson()) ?? latestOf(await getWallet());
+    if (!current) throw new Error('The wallet holds no credential.');
+    return summarize(current, await getWallet());
+  }
   // Verifies the issuer's signature against the bundled trust policy before storing.
   const credentialJson = core.finish_issuance(JSON.stringify(state), JSON.stringify(issued.response), TRUST_POLICY_JSON);
-  // A sign-in starts a new pseudonym; credentials of the previous one are dropped.
+  // This sign-in started a new pseudonym; credentials of the previous one are dropped.
   const wallet: Wallet = {
     credentials: [credentialJson],
     renewalToken: issued.renewal_token,

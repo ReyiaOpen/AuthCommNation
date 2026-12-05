@@ -162,6 +162,15 @@ struct Issued {
     eligible_until: Date,
 }
 
+/// What the issuer returns when a sign-in extended the enrollment of a wallet that
+/// kept its pseudonym.
+#[derive(Deserialize)]
+struct Standing {
+    pseudonyms_used: u32,
+    pseudonyms_max: u32,
+    eligible_until: Date,
+}
+
 /// Everything needed to verify one marker without the resolver.
 #[derive(Serialize, Deserialize)]
 struct Bundle {
@@ -350,10 +359,20 @@ fn renew(wallet: &mut Wallet, policy: &TrustPolicy) -> CliResult<Date> {
     let proof = create_renewal_proof(challenge, latest, policy).map_err(|e| e.to_string())?;
     let change = wallet.change_pseudonym;
     let (request, state) = if change { begin_issuance() } else { begin_renewal(latest) }.map_err(|e| e.to_string())?;
-    let response = agent
+    let mut response = agent
         .post(&format!("{issuer}/renewal"))
         .send_json(json!({ "token": token, "challenge": challenge, "proof": proof, "request": request, "change_pseudonym": change }))
         .map_err(unreachable)?;
+    if change && response.status().as_u16() == 429 {
+        // No pseudonym left this year. Drop the request and carry on with the current one.
+        let body: serde_json::Value = response.body_mut().read_json().unwrap_or_default();
+        eprintln!(
+            "note: no new pseudonym: {} The current one carries on.",
+            body["message"].as_str().unwrap_or("the yearly limit is reached.")
+        );
+        wallet.change_pseudonym = false;
+        return renew(wallet, policy);
+    }
     let issued = read_issued(response, "the renewal")?;
     let credential = finish_issuance(&state, &issued.response, policy).map_err(|e| format!("the issuer's response was not accepted: {e}"))?;
     let starts = credential.valid_from;
@@ -492,11 +511,47 @@ fn run(cli: Cli) -> CliResult<ExitCode> {
                 .ok_or_else(|| format!("mock sign-in refused: {}", login_body["message"].as_str().unwrap_or("unknown error")))?;
 
             let (request, state) = begin_issuance().map_err(|e| e.to_string())?;
-            let response = agent
+            let mut wallet = load_wallet(&cli.wallet)?;
+            // A wallet that already holds a pseudonym from this issuer shows its token,
+            // so that the sign-in extends the enrollment and the pseudonym carries on.
+            let token = wallet
+                .renewal_token
+                .clone()
+                .filter(|_| wallet.issuer.as_deref() == Some(issuer) && !wallet.credentials.is_empty());
+            let mut body = json!({ "code": code, "code_verifier": verifier, "request": request });
+            if let Some(token) = token {
+                body["renewal_token"] = token.into();
+            }
+            let mut response = agent
                 .post(&format!("{issuer}/credential"))
-                .send_json(json!({ "code": code, "code_verifier": verifier, "request": request }))
+                .send_json(body)
                 .map_err(|e| format!("cannot reach issuer at {issuer}: {e}"))?;
-            let issued = read_issued(response, "to issue a credential")?;
+            if response.status().as_u16() != 200 {
+                let body: serde_json::Value = response.body_mut().read_json().unwrap_or_default();
+                return Err(format!(
+                    "the issuer refused to issue a credential: {}",
+                    body["message"].as_str().unwrap_or("unknown reason")
+                ));
+            }
+            let answer: serde_json::Value = response.body_mut().read_json().map_err(|e| format!("issuer answered unexpectedly: {e}"))?;
+            if answer["extended"] == true {
+                let standing: Standing = serde_json::from_value(answer).map_err(|e| format!("issuer answered unexpectedly: {e}"))?;
+                wallet.pseudonyms = Some((standing.pseudonyms_used, standing.pseudonyms_max));
+                wallet.eligible_until = Some(standing.eligible_until);
+                save_wallet(&cli.wallet, &wallet)?;
+                println!(
+                    "Signed in. Your pseudonym carries on and renews by itself each month until {}.",
+                    standing.eligible_until
+                );
+                println!(
+                    "  pseudonym {} of the {} you may start this year",
+                    standing.pseudonyms_used, standing.pseudonyms_max
+                );
+                // Fetch this month's credential now if the old enrollment had run out.
+                keep_current(&mut wallet, &policy, Date::today_utc(), &cli.wallet)?;
+                return Ok(ExitCode::SUCCESS);
+            }
+            let issued: Issued = serde_json::from_value(answer).map_err(|e| format!("issuer answered unexpectedly: {e}"))?;
             let credential = finish_issuance(&state, &issued.response, &policy).map_err(|e| format!("the issuer's response was not accepted: {e}"))?;
 
             println!("Credential stored in {}", cli.wallet.display());
@@ -514,8 +569,7 @@ fn run(cli: Cli) -> CliResult<ExitCode> {
             if policy.issuer(&credential.issuer).is_some_and(|i| i.demo) {
                 println!("  DEMO credential from a mock identity broker: it proves nothing about a real person.");
             }
-            // A sign-in starts a new pseudonym. Earlier credentials belong to the old one.
-            let mut wallet = load_wallet(&cli.wallet)?;
+            // This sign-in started a new pseudonym. Earlier credentials belong to the old one.
             wallet.credentials = vec![credential];
             wallet.issuer = Some(issuer.to_owned());
             wallet.renewal_token = issued.renewal_token;

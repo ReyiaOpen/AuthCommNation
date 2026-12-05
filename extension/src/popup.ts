@@ -37,7 +37,9 @@ async function render(): Promise<void> {
         : '';
     $('change-note').textContent = note;
     $('change-note').hidden = !note;
-    $<HTMLButtonElement>('change').disabled = credential.changeRequested || Boolean(credential.startsOn) || (used !== undefined && max !== undefined && used >= max);
+    // The year's pseudonyms are used up, unless the change would start in January.
+    const noneLeft = used !== undefined && max !== undefined && used >= max && new Date().getUTCMonth() !== 11;
+    $<HTMLButtonElement>('change').disabled = credential.changeRequested || Boolean(credential.startsOn) || noneLeft;
     $('renew').hidden = !credential.expired;
   }
   $<HTMLInputElement>('auto-verify').checked = state.settings.autoVerify;

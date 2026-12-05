@@ -387,6 +387,10 @@ struct CredentialRequest {
     code: String,
     code_verifier: String,
     request: IssuanceRequest,
+    /// The renewal token of a wallet that already holds this person's pseudonym.
+    /// With it, the sign-in extends the enrollment and `request` is not used.
+    #[serde(default)]
+    renewal_token: Option<String>,
 }
 
 async fn credential(State(state): State<Arc<AppState>>, Json(body): Json<CredentialRequest>) -> Response {
@@ -429,7 +433,22 @@ async fn credential(State(state): State<Arc<AppState>>, Json(body): Json<Credent
         .chain_update(assertion.subject.as_bytes())
         .finalize()
         .into();
-    let enrolled = state.ledger.lock().expect("lock").enroll(subject, &body.request, Date::today_utc(), &state.key);
+    let today = Date::today_utc();
+    let mut ledger = state.ledger.lock().expect("lock");
+    // A wallet that still holds this person's pseudonym keeps it: the sign-in only
+    // starts a new enrollment period. Any other wallet starts a new pseudonym.
+    if let Some(Ok(standing)) = body.renewal_token.as_deref().map(|token| ledger.extend(subject, token, today)) {
+        eprintln!("enrollment extended to {}", standing.eligible_until);
+        return Json(json!({
+            "extended": true,
+            "pseudonyms_used": standing.pseudonyms_used,
+            "pseudonyms_max": standing.pseudonyms_max,
+            "eligible_until": standing.eligible_until,
+        }))
+        .into_response();
+    }
+    let enrolled = ledger.enroll(subject, &body.request, today, &state.key);
+    drop(ledger);
     match enrolled {
         Ok((issued, renewal_token)) => {
             eprintln!(
