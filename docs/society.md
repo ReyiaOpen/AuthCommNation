@@ -14,8 +14,11 @@ any figure before quoting it. Sources are listed at the end.
   never decides what is true.
 * Foreign influence campaigns are a matter of **when, not whether**. They are
   running now and getting cheaper.
-* It matters to the platforms as much as to society. A social network whose
-  users stop believing that the others are real has nothing left to offer.
+* What is at stake is a society's ability to govern itself. A society that
+  cannot debate cannot decide well, and bad governance reaches everything, down
+  to whether the power stays on.
+* It matters to the platforms too. A social network whose users stop believing
+  that the others are real has little left to offer.
 * It brings risks of its own. The largest is that speech without a signature
   starts to look suspect.
 
@@ -191,6 +194,33 @@ divisions within societies. The survey covers misinformation of every kind, not
 only foreign campaigns, and it records what experts fear, not what has been
 measured.
 
+### What is at stake: a society's ability to govern itself
+
+A society runs on decisions: how to keep the power on, how to run hospitals,
+how to defend itself, what to do in a crisis. Those decisions are only as good
+as the debate they come out of, and the debate only works if people can tell
+who is speaking and how many agree.
+
+When that fails, the damage does not stay inside politics. Bad governance
+reaches the power supply, the health service and everything else that has to
+work.
+
+Two recent cases show the short version of this, in a crisis:
+
+* **Spain and Portugal, April 2025.** When the power went out across the
+  Iberian peninsula, false explanations spread within hours: a cyberattack, a
+  statement the President of the European Commission never made, video reports
+  dressed up as known news channels. Fact-checkers traced many of the accounts
+  to known Russian networks. The Spanish government later put the blackout down
+  to technical failures and ruled out a cyberattack.
+* **The United States, October 2024.** After Hurricane Helene, the federal
+  emergency agency said that false rumours had significantly impeded its
+  response. Some recovery work in North Carolina was paused or changed after
+  threats against its staff.
+
+The long version is slower and harder to see: years of decisions taken on the
+strength of a public mood that was partly manufactured.
+
 ### Why it is the platforms' own problem
 
 **What a platform offers is other people.** Nobody opens a social network for
@@ -221,9 +251,8 @@ cannot tell a reader that a person is real.
 platforms must assess and reduce the risks their services pose to public debate
 and to elections. Fines can reach 6 per cent of worldwide turnover.
 
-Taken together, this is why the threat can be called existential for social
-media. A platform can survive rudeness. It cannot survive its users concluding
-that nobody on it is real.
+Taken together: a platform can live with rudeness. It has little left to offer
+once its users conclude that nobody on it is real.
 
 ### What Civic Proof offers a platform
 
@@ -255,7 +284,7 @@ It is slow, costly and hard to keep secret, which is what it should be.
 None of the points below makes the campaigns less certain. They make the
 platforms' response less certain.
 
-* **"Existential" is a judgement about the long run.** Platforms have earned
+* **The damage to platforms is a judgement about the long run.** Platforms have earned
   well through years of fake accounts, and fake activity still counts as
   activity in the short run. Their incentive to clean up is real and mixed.
 * **The evidence that people leave because of fakes is thin.** It comes from
@@ -345,6 +374,12 @@ the primary pages line by line.
   <https://www.weforum.org/press/2024/01/global-risks-report-2024-press-release/>;
   2025, <https://www.weforum.org/press/2025/01/global-risks-report-2025-conflict-environment-and-disinformation-top-threats/>;
   2026, <https://www.weforum.org/publications/global-risks-report-2026/>
+* The Iberian blackout and the false claims around it (April 2025):
+  <https://www.euronews.com/2025/04/29/iberian-peninsula-blackout-sparks-spread-of-false-theories-online>,
+  <https://edmo.eu/publications/disinformation-about-the-blackout-went-around-the-world-impersonated-media-rare-atmospheric-phenomenon-and-russian-networks/>
+* Hurricane Helene and the federal response (October 2024):
+  <https://www.pbs.org/newshour/nation/fema-adjusts-hurricane-recovery-efforts-in-north-carolina-after-workers-threatened>,
+  <https://www.axios.com/2024/10/14/fema-threats-hurricane-recovery-misinformation>
 * Romania's annulled election (December 2024):
   <https://www.pbs.org/newshour/world/top-court-annuls-romanias-first-round-of-presidential-voting>
 * Danish intelligence services' warning before the March 2026 election:

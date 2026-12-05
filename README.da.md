@@ -51,9 +51,7 @@ se mistænkelige ud, og at mennesker, der ikke kan underskrive, bliver skubbet
 ud. Læs mere i [Hvad det kan gøre for den offentlige debat](docs/society.md) (på
 engelsk).
 
-### En trussel mod de sociale mediers eksistens
-
-![Sådan slider falske stemmer en debat ned, og her bryder underskrevne beskeder kredsløbet](docs/images/trust-loop.da.svg)
+### En trussel mod et samfunds evne til at styre sig selv
 
 Påvirkningskampagner fra udlandet er ikke en risiko, der måske kommer. De kører
 nu, de bliver billigere for hvert år, og enhver stor, åben platform er et mål.
@@ -65,11 +63,21 @@ for, og offentliggør resultatet op til mødet i Davos. Misinformation og
 desinformation lå øverst blandt alle risici på to års sigt i 2024 og igen i
 2025, og som nummer to i 2026.
 
-Det, en platform tilbyder, er andre mennesker. Når læserne ikke længere kan se,
-om de andre er ægte, tror de mindre på det, de læser. Så skriver de mindre, og
-de falske stemmer kommer til at fylde mere i det, der er tilbage. Den sunde og
-interessante del af debatten dør først. En platform kan overleve en hård tone.
-Den kan ikke overleve, at brugerne konkluderer, at ingen på den er ægte.
+Grunden er enkel. Et samfund kører på beslutninger: om energi, sygehuse,
+forsvar og om, hvad man gør i en krise. Beslutningerne bliver ikke bedre end
+den debat, de bygger på. Når ingen kan se, hvem der er ægte, holder debatten op
+med at virke, og dårlige beslutninger følger efter. Dårlig regeringsførelse
+bliver ikke inde i politik. Den afgør, om der er strøm i stikkontakten, og om
+alt det andet i samfundet bliver ved med at fungere.
+
+![Sådan slider falske stemmer en debat ned, og her bryder underskrevne beskeder kredsløbet](docs/images/trust-loop.da.svg)
+
+**Det er også platformenes problem.** Det, en platform tilbyder, er andre
+mennesker. Når læserne ikke længere kan se, om de andre er ægte, tror de mindre
+på det, de læser. Så skriver de mindre, og de falske stemmer kommer til at
+fylde mere i det, der er tilbage. Den sunde og interessante del af debatten dør
+først. En platform kan leve med en hård tone. Den har ikke meget tilbage at
+tilbyde, når brugerne konkluderer, at ingen på den er ægte.
 
 Platformene fjerner falske konti i milliardvis, og det har ikke bragt tilliden
 tilbage. Et "verificeret"-mærke, som platformen selv sælger, hjælper heller

@@ -48,9 +48,7 @@ It also carries risks. The largest is that messages without a signature begin to
 look suspect, and that people who cannot sign are pushed out. More in
 [What it could do for public debate](docs/society.md).
 
-### An existential threat to social media
-
-![How fake voices wear a debate down, and where signed messages break the loop](docs/images/trust-loop.svg)
+### A threat to how a society governs itself
 
 Foreign influence campaigns are not a risk that may or may not arrive. They are
 running now, they get cheaper every year, and every large, open platform is a
@@ -62,11 +60,21 @@ leaders and experts to rank the risks facing the world, and publishes the result
 for its meeting in Davos. Misinformation and disinformation came first among all
 risks for the next two years in 2024 and again in 2025, and second in 2026.
 
-What a platform offers is other people. When readers can no longer tell whether
-the others are real, they believe less, so they post less, and the fake voices
-become a larger share of what is left. The healthy and interesting part of the
-debate dies first. A platform can survive rudeness. It cannot survive its users
-concluding that nobody on it is real.
+The reason is simple. A society runs on decisions: about energy, hospitals,
+defence, and what to do in a crisis. Those decisions are only as good as the
+debate behind them. When nobody can tell who is real, the debate stops working,
+and bad decisions follow. Bad governance does not stay inside politics. It
+decides whether the power stays on, and whether everything else in a society
+keeps working.
+
+![How fake voices wear a debate down, and where signed messages break the loop](docs/images/trust-loop.svg)
+
+**It is the platforms' problem too.** What a platform offers is other people.
+When readers can no longer tell whether the others are real, they believe less,
+so they post less, and the fake voices become a larger share of what is left.
+The healthy and interesting part of the debate dies first. A platform can live
+with rudeness. It has little left to offer once its users conclude that nobody
+on it is real.
 
 The platforms remove fake accounts by the billion, and that has not brought the
 trust back. A "verified" mark that a platform sells does not help either: in
