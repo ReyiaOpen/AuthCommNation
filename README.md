@@ -1,5 +1,7 @@
 # Civic Proof
 
+**English** · [Dansk](README.da.md)
+
 **Show that a message comes from a real, registered person, without saying who.**
 
 Online, nobody can tell whether a message was written by a real person, by a

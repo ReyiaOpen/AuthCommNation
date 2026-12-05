@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="da" viewBox="0 0 800 330" role="img" aria-labelledby="t d">
+  <title id="t">To måder at underskrive på: et offentligt indlæg eller bundet til én hjemmeside</title>
+  <desc id="d">Et offentligt indlæg bærer et mærke, som er det samme for én persons indlæg den dag og et andet næste dag. En besked, der er bundet til én hjemmeside, bærer et mærke, som er det samme på den hjemmeside måned efter måned og et andet på alle andre hjemmesider.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .title { font-size: 18px; font-weight: 700; }
+    .sub { font-size: 13px; fill: #55655f; }
+    .row { font-size: 13.5px; font-weight: 700; }
+    .chip { font-size: 13px; }
+    .tiny text { font-size: 11.5px; fill: #55655f; }
+    .cap { font-size: 14px; }
+    .panel { fill: #ffffff; stroke: #cdd6d3; stroke-width: 1.5; }
+  </style>
+  <rect width="800" height="330" rx="14" fill="#f3f6f5"/>
+
+  <rect class="panel" x="24" y="24" width="364" height="282" rx="12"/>
+  <text class="title" x="44" y="60">Et offentligt indlæg</text>
+  <text class="sub" x="44" y="80">kan kontrolleres, uanset hvor det kopieres hen</text>
+  <text class="row" x="44" y="124">Mandag</text>
+  <g fill="#d6e4f5" stroke="#1b4b8f" stroke-width="1.5">
+    <rect x="124" y="104" width="76" height="30" rx="15"/><rect x="208" y="104" width="76" height="30" rx="15"/><rect x="292" y="104" width="76" height="30" rx="15"/>
+  </g>
+  <g class="chip" text-anchor="middle"><text x="162" y="124">mærke 7F</text><text x="246" y="124">mærke 7F</text><text x="330" y="124">mærke 7F</text></g>
+  <text class="row" x="44" y="168">Tirsdag</text>
+  <g fill="#d9efe4" stroke="#0b6b47" stroke-width="1.5">
+    <rect x="124" y="148" width="76" height="30" rx="15"/><rect x="208" y="148" width="76" height="30" rx="15"/>
+  </g>
+  <g class="chip" text-anchor="middle"><text x="162" y="168">mærke C2</text><text x="246" y="168">mærke C2</text></g>
+  <text class="cap" x="44" y="214"><tspan font-weight="700">Samme dag, samme mærke:</tspan> en hjemmeside</text>
+  <text class="cap" x="44" y="234">kan begrænse, hvor meget én person skriver.</text>
+  <text class="cap" x="44" y="262"><tspan font-weight="700">Ny dag, nyt mærke:</tspan> ingen kan følge</text>
+  <text class="cap" x="44" y="282">en person over tid.</text>
+
+  <rect class="panel" x="412" y="24" width="364" height="282" rx="12"/>
+  <text class="title" x="432" y="60">Bundet til én hjemmeside</text>
+  <text class="sub" x="432" y="80">tæller kun på den hjemmeside</text>
+  <g class="tiny" text-anchor="middle"><text x="566" y="98">dec</text><text x="646" y="98">jan</text><text x="726" y="98">feb</text></g>
+  <text class="row" x="432" y="124">Datingside</text>
+  <g fill="#e6dcf5" stroke="#5b3a9a" stroke-width="1.5">
+    <rect x="530" y="104" width="72" height="30" rx="15"/><rect x="610" y="104" width="72" height="30" rx="15"/><rect x="690" y="104" width="72" height="30" rx="15"/>
+  </g>
+  <g class="chip" text-anchor="middle"><text x="566" y="124">mærke M4</text><text x="646" y="124">mærke M4</text><text x="726" y="124">mærke M4</text></g>
+  <text class="row" x="432" y="168">Anmeldelser</text>
+  <g fill="#f6ebc6" stroke="#765600" stroke-width="1.5">
+    <rect x="530" y="148" width="72" height="30" rx="15"/><rect x="610" y="148" width="72" height="30" rx="15"/><rect x="690" y="148" width="72" height="30" rx="15"/>
+  </g>
+  <g class="chip" text-anchor="middle"><text x="566" y="168">mærke X9</text><text x="646" y="168">mærke X9</text><text x="726" y="168">mærke X9</text></g>
+  <text class="cap" x="432" y="214"><tspan font-weight="700">Samme mærke hver måned:</tspan> én profil</text>
+  <text class="cap" x="432" y="234">pr. person og en udelukkelse, der holder.</text>
+  <text class="cap" x="432" y="262"><tspan font-weight="700">Nyt mærke på hver side:</tspan> to sider</text>
+  <text class="cap" x="432" y="282">kan ikke sammenligne deres brugere.</text>
+</svg>

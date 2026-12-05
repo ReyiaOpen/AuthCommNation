@@ -1,0 +1,198 @@
+# Civic Proof
+
+[English](README.md) · **Dansk**
+
+**Vis, at en besked kommer fra en rigtig, registreret person, uden at sige hvem.**
+
+På nettet kan ingen se, om en besked er skrevet af et rigtigt menneske, af en
+maskine eller af én person, der udgiver sig for at være tusind. Det sædvanlige
+svar er at kræve, at alle identificerer sig. Det er enden på anonymiteten.
+
+Civic Proof er en tredje vej. En person føjer en kort kode til en besked. Koden
+viser, at en person med dansk CPR-nummer har godkendt præcis den tekst. Den
+viser ikke hvem.
+
+```text
+Jeg synes, Danmark har brug for en bredere debat om digital suverænitet.
+
+[cp1:DK:7kF9mX2pQ8vL4sT6zR2AQA]
+```
+
+![En underskrevet besked, og hvad en læser ser, når den kontrolleres](docs/images/verified.png)
+
+*Prototypens skærmbilleder er på engelsk.*
+
+> **Dette er en forskningsprototype.** Den er ikke koblet til MitID eller CPR.
+> Login er en erstatning med opdigtede personer, og ingen uden for projektet har
+> gennemgået sikkerheden. Den viser, at idéen virker. Den er ikke klar til brug.
+
+## Sådan virker det
+
+![Tre trin: log ind én gang om året, underskriv en besked på din egen enhed, alle kan kontrollere den](docs/images/how-it-works.da.svg)
+
+1. **Log ind én gang om året.** Du logger ind med MitID. Udstederen får én ting
+   at vide: at du har et CPR-nummer. Den lægger en digital legitimation på din
+   egen enhed.
+2. **Underskriv en besked.** Når du selv vælger det, føjer din enhed en kort kode
+   til en besked, du har skrevet. Du ser den præcise tekst først, og du
+   godkender den.
+3. **Alle kan kontrollere.** En læser kan på enhver hjemmeside kontrollere to
+   ting: at teksten ikke er ændret, og at en registreret person har godkendt den.
+
+MitID og udstederen er kun med i trin 1. De bliver ikke kontaktet, når du
+skriver. De kan ikke se, hvad du underskriver, eller hvor.
+
+## Tre løfter
+
+| | Hvad det betyder |
+|---|---|
+| **Privat** | Beviset siger aldrig, hvem du er. Hverken til læserne, til hjemmesiden eller til staten. |
+| **Én person, én stemme** | En person har ét pseudonym ad gangen, så én person kan ikke optræde som en hel flok. |
+| **Holdbart** | En besked, der kan kontrolleres i dag, kan stadig kontrolleres om ti år. |
+
+## Én person, én stemme
+
+![Et år: ét login med MitID, en ny legitimation hver måned og ét pseudonym ad gangen](docs/images/one-year.da.svg)
+
+Et pseudonym er et dæknavn. Det er det samme fra besked til besked, og det siger
+intet om, hvem du er.
+
+* Du har **ét** pseudonym ad gangen.
+* Du kan skifte det ud med et nyt **tre gange om året**. Et skift gælder fra den
+  næste måned.
+* Du logger ind med MitID **én gang om året**. Ind imellem fornyer din enhed selv
+  legitimationen hver måned.
+
+Det gør det muligt for en hjemmeside at sige "højst tre underskrevne indlæg om
+dagen pr. person" uden at vide, hvem nogen er. Man kan stadig begynde forfra,
+men kun et begrænset antal gange.
+
+## To måder at underskrive på
+
+![Et offentligt indlæg bærer et mærke for dagen. En besked, der er bundet til én hjemmeside, bærer et mærke, der varer dér](docs/images/two-ways.da.svg)
+
+**Et offentligt indlæg** kan kontrolleres, uanset hvor det bliver kopieret hen.
+En hjemmeside kan tælle, hvor mange indlæg én person underskriver på en dag. Den
+kan ikke følge personen fra den ene dag til den næste.
+
+**En besked, der er bundet til én hjemmeside,** tæller kun dér. Hjemmesiden ser
+den samme person hver gang, måned efter måned. Det er det, der skal til for en
+datingprofil, for "én anmeldelse pr. kunde" og for en udelukkelse, der holder.
+Ingen anden hjemmeside kan genkende personen.
+
+## Kan kontrolleres om ti år
+
+![En besked, der er underskrevet i 2026, kan stadig kontrolleres i 2036 ud fra en gemt kopi](docs/images/ten-years.da.svg)
+
+En legitimation gælder én måned, men en underskrevet besked skal holde meget
+længere. Derfor bliver der gemt en dateret kvittering sammen med beviset, når en
+besked underskrives. Kvitteringen viser, at beviset fandtes, mens legitimationen
+var gyldig.
+
+Alle kan gemme beviset og kvitteringen som én lille fil. Med den fil kan
+beskeden kontrolleres mange år senere, også uden at nogen tjeneste er i drift.
+
+## Hvad "bekræftet" betyder
+
+| Det fortæller dig | Det fortæller dig ikke |
+|---|---|
+| At teksten er præcis den, der blev godkendt | At teksten er sand |
+| At den, der godkendte den, har et dansk CPR-nummer | Hvem personen er |
+| | At personen er dansk statsborger eller bor i Danmark |
+| | At et menneske har skrevet den |
+| | At kontoen, der har lagt den op, tilhører underskriveren |
+
+Det er frivilligt at underskrive. En besked uden kode er blot ubekræftet, og det
+tæller ikke imod den. Hvis noget er ude af drift, vises en besked som "kunne
+ikke kontrolleres", aldrig som falsk.
+
+## Hvem får hvad at vide
+
+| | Får at vide | Får aldrig at vide |
+|---|---|---|
+| **MitID** | At du har logget ind hos udstederen, én gang om året | Hvad du skriver |
+| **Udstederen** | At du har et CPR-nummer, og at din enhed fornyer hver måned | Hvad du underskriver, eller hvor |
+| **Bevislageret** | Et låst bevis, som det ikke kan læse, og datoen, det kom ind | Hvem der gemte det, eller hvad det siger |
+| **En hjemmeside** | Et mærke, så den kan tælle indlæg eller genkende et tilbagevendende medlem | Hvem du er |
+| **En læser** | At en registreret person har godkendt teksten | Hvem du er |
+
+## Hvad det ville koste
+
+Ét login med MitID pr. person om året. Med den engrospris, der er offentliggjort
+for MitID, er det ca. 0,19 kr. pr. person om året, eller omkring 280.000 kr. om
+året for 1,5 mio. personer.
+
+Tallene stammer fra offentlige prislister, der er fundet ved søgning. De er ikke
+bekræftet hos MitID. Se [vurderingen af MitID](docs/mitid-integration.md) (på
+engelsk).
+
+## Status
+
+**Bygget og afprøvet som prototype:** reglerne, en browserudvidelse, et
+kommandolinjeværktøj, en udsteder med en erstatning for MitID, et bevislager, en
+moderatorrobot til Reddit og en side, hvor man kan prøve det.
+
+**Åbent før enhver rigtig brug:**
+
+* **Tilladelse.** Ingen har bekræftet, at vilkårene for MitID tillader, at et
+  login bruges til at udstede en anonym legitimation, der kan genbruges. Det er
+  det første spørgsmål, der skal afklares.
+* **Gennemgang.** Der har ikke været en uafhængig sikkerhedsgennemgang.
+* **Stjålne enheder.** En kopieret legitimation virker til månedens udgang. Der
+  er brug for beskyttelse, som er indbygget i enheden.
+* **Udelukkelser.** En udelukket person kan vende tilbage under et nyt pseudonym,
+  op til tre gange om året. Om tre er det rigtige tal, er et politisk valg.
+* **Datoer.** Datoen på en kvittering er bevislagerets ord. Intet uafhængigt
+  bekræfter den endnu.
+* **Rigtige hjemmesider.** Det er afprøvet på to demonstrationssider, ikke på
+  eksisterende tjenester. Reddit-robotten har aldrig kørt på Reddit.
+* **Kun tekst.** Billeder, video og links er ikke omfattet.
+
+Den fulde liste står i [trusselsmodellen](spec/threat-model.md) (på engelsk).
+
+## Ofte stillede spørgsmål
+
+**Er det enden på anonymiteten på nettet?**
+
+Nej. Det er frivilligt at underskrive, og en underskrift siger aldrig, hvem du
+er. Den siger én ting: at du er registreret i Danmark.
+
+**Kan staten se, hvad jeg skriver?**
+
+Nej. MitID bruges én gang om året til at udlevere legitimationen. MitID bliver
+ikke kontaktet, når du underskriver, og hverken MitID eller udstederen kan koble
+dig til en besked.
+
+**Kan én person stadig oversvømme en debat?**
+
+Personen kan oprette mange konti, men har kun ét pseudonym. En hjemmeside, der
+begrænser antallet af underskrevne indlæg pr. pseudonym, begrænser dem pr.
+person.
+
+**Hvad med mennesker uden CPR-nummer?**
+
+De kan ikke underskrive med denne legitimation. Deres beskeder er, som de er i
+dag: uden underskrift og uden advarselsmærke. Andre legitimationer, for eksempel
+fra andre lande, kan tilføjes på samme måde.
+
+**Betyder "bekræftet", at beskeden er sand?**
+
+Nej. Det betyder, at en registreret person står bag præcis den tekst.
+
+## Læs mere
+
+De øvrige dokumenter er på engelsk.
+
+| | |
+|---|---|
+| Idéen i sin helhed | [Konceptpapir](docs/concept-paper.md) |
+| Hvad en kobling til MitID kræver | [Vurdering af MitID](docs/mitid-integration.md) |
+| Hvad der kan gå galt | [Trusselsmodel](spec/threat-model.md) |
+| Dokumentationen bag hver påstand | [Dokumentation for acceptkriterierne](docs/acceptance.md) |
+| Brug i nødsituationer | [Vejen til nødkommunikation](spec/emergency-integration.md) |
+| De præcise tekniske regler | [Protokol](spec/protocol.md) |
+| At bygge, køre og teste det | [For udviklere](docs/developers.md) |
+
+## Licens
+
+MIT. Se [`LICENSE`](LICENSE).
