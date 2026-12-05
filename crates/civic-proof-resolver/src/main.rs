@@ -11,13 +11,18 @@
 //!   stay reserved so nobody else can attach a different proof to an old marker.
 //! * It records the UTC day an entry was first stored and nothing finer. It writes no
 //!   access log and never records client addresses.
+//! * It signs a *receipt* for that day. A credential lasts a month, so nearly every
+//!   proof is checked after its credential expired; the receipt is the evidence that
+//!   the proof existed in time. Kept with a message, it lets the message be verified
+//!   years later, even without this resolver.
 //!
 //! API:
 //!
 //! * `PUT /v1/proofs/{lookup_id}` – body: sealed proof. Optional header
 //!   `X-Delete-Token-Hash: base64url(SHA-256(token))`. `201`, or `409` if taken.
-//! * `GET /v1/proofs/{lookup_id}` – `200` with the sealed proof and `X-Stored-On`,
-//!   `404` if unknown, `410` if withdrawn by the signer.
+//! * `GET /v1/proofs/{lookup_id}` – `200` with the sealed proof, `X-Stored-On` and
+//!   `X-Receipt` (the signed receipt as base64url JSON), `404` if unknown, `410` if
+//!   withdrawn by the signer.
 //! * `DELETE /v1/proofs/{lookup_id}` – header `X-Delete-Token: token`. `204`.
 
 use axum::body::Bytes;
@@ -27,8 +32,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use civic_proof_core::seal::{is_lookup_id, MAX_SEALED_BYTES};
-use civic_proof_core::{b64, Date};
-use clap::Parser;
+use civic_proof_core::{b64, Date, ReceiptSigningKey};
+use clap::{Parser, Subcommand};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -41,6 +46,11 @@ use subtle::ConstantTimeEq;
 use tower_http::cors::{Any, CorsLayer};
 
 const STORED_ON: HeaderName = HeaderName::from_static("x-stored-on");
+const RECEIPT: HeaderName = HeaderName::from_static("x-receipt");
+
+/// Key material of the demo resolver. Public on purpose, like the demo issuer's:
+/// anyone can sign "receipts" under this key, so they prove nothing outside demos.
+const INSECURE_DEMO_SEED: &[u8] = b"civic-proof DEMO resolver receipt key material - INSECURE - demos only";
 const DELETE_TOKEN: HeaderName = HeaderName::from_static("x-delete-token");
 const DELETE_TOKEN_HASH: HeaderName = HeaderName::from_static("x-delete-token-hash");
 
@@ -56,6 +66,29 @@ struct Cli {
     /// Maximum number of stored entries.
     #[arg(long, default_value_t = 1_000_000)]
     max_entries: usize,
+    /// Identifier of the receipt signing key.
+    #[arg(long, env = "CIVIC_PROOF_RESOLVER_KID", default_value = "demo-resolver-2026")]
+    kid: String,
+    /// File with secret key material for receipts (at least 32 bytes). Defaults to
+    /// the public, insecure demo seed.
+    #[arg(long, env = "CIVIC_PROOF_RESOLVER_SEED_FILE")]
+    seed_file: Option<PathBuf>,
+    #[command(subcommand)]
+    command: Option<Command>,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Print this resolver's receipt key as a trust-policy entry, then exit.
+    ReceiptKey,
+}
+
+fn receipt_key(cli: &Cli) -> Result<ReceiptSigningKey, String> {
+    let seed = match &cli.seed_file {
+        Some(path) => std::fs::read(path).map_err(|e| format!("cannot read seed file {}: {e}", path.display()))?,
+        None => INSECURE_DEMO_SEED.to_vec(),
+    };
+    ReceiptSigningKey::from_seed(&cli.kid, &seed).map_err(|e| format!("cannot derive receipt key: {e}"))
 }
 
 /// One line of the append-only data file.
@@ -125,7 +158,12 @@ impl Store {
     }
 }
 
-type Shared = Arc<Mutex<Store>>;
+struct AppState {
+    store: Mutex<Store>,
+    receipts: ReceiptSigningKey,
+}
+
+type Shared = Arc<AppState>;
 
 fn open_store(cli: &Cli) -> std::io::Result<Store> {
     let mut store = Store {
@@ -150,7 +188,7 @@ fn open_store(cli: &Cli) -> std::io::Result<Store> {
     Ok(store)
 }
 
-fn app(store: Shared) -> Router {
+fn app(state: Shared) -> Router {
     Router::new()
         .route("/", get(index))
         .route("/v1/proofs/{id}", get(fetch).put(publish).delete(withdraw))
@@ -160,14 +198,25 @@ fn app(store: Shared) -> Router {
                 .allow_origin(Any)
                 .allow_methods([Method::GET, Method::PUT, Method::DELETE])
                 .allow_headers([header::CONTENT_TYPE, DELETE_TOKEN, DELETE_TOKEN_HASH])
-                .expose_headers([STORED_ON]),
+                .expose_headers([STORED_ON, RECEIPT]),
         )
-        .with_state(store)
+        .with_state(state)
 }
 
 #[tokio::main]
 async fn main() {
     let cli = Cli::parse();
+    let receipts = receipt_key(&cli).unwrap_or_else(|e| {
+        eprintln!("{e}");
+        std::process::exit(2);
+    });
+    if let Some(Command::ReceiptKey) = cli.command {
+        println!("{}", serde_json::to_string_pretty(&receipts.public_key_entry()).expect("serializable"));
+        return;
+    }
+    if cli.seed_file.is_none() {
+        eprintln!("warning: using the public INSECURE demo key; receipts from this resolver prove nothing");
+    }
     let store = open_store(&cli).unwrap_or_else(|e| {
         eprintln!("cannot open data file: {e}");
         std::process::exit(2);
@@ -182,12 +231,18 @@ async fn main() {
         eprintln!("cannot listen on {}: {e}", cli.listen);
         std::process::exit(2);
     });
-    axum::serve(listener, app(Arc::new(Mutex::new(store))))
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await
-        .expect("server");
+    axum::serve(
+        listener,
+        app(Arc::new(AppState {
+            store: Mutex::new(store),
+            receipts,
+        })),
+    )
+    .with_graceful_shutdown(async {
+        let _ = tokio::signal::ctrl_c().await;
+    })
+    .await
+    .expect("server");
 }
 
 fn error(status: StatusCode, error: &str) -> Response {
@@ -202,11 +257,12 @@ async fn index() -> Json<serde_json::Value> {
     }))
 }
 
-async fn fetch(State(store): State<Shared>, Path(id): Path<String>) -> Response {
-    let store = store.lock().expect("lock");
+async fn fetch(State(state): State<Shared>, Path(id): Path<String>) -> Response {
+    let store = state.store.lock().expect("lock");
     match store.entries.get(&id) {
         Some(Entry::Stored { sealed, stored_on, .. }) => (
             [
+                (RECEIPT, receipt_header(&state.receipts, &id, sealed, *stored_on)),
                 (header::CONTENT_TYPE, HeaderValue::from_static("application/octet-stream")),
                 // Short-lived caching reduces repeat lookups without pinning withdrawn proofs for long.
                 (header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=600")),
@@ -220,7 +276,11 @@ async fn fetch(State(store): State<Shared>, Path(id): Path<String>) -> Response 
     }
 }
 
-async fn publish(State(store): State<Shared>, Path(id): Path<String>, headers: HeaderMap, body: Bytes) -> Response {
+fn receipt_header(key: &ReceiptSigningKey, id: &str, sealed: &[u8], stored_on: Date) -> HeaderValue {
+    HeaderValue::from_str(&b64::encode(key.sign(id, sealed, stored_on).to_json())).expect("base64url is ascii")
+}
+
+async fn publish(State(state): State<Shared>, Path(id): Path<String>, headers: HeaderMap, body: Bytes) -> Response {
     if !is_lookup_id(&id) || body.is_empty() || body.len() > MAX_SEALED_BYTES {
         return error(StatusCode::BAD_REQUEST, "invalid_request");
     }
@@ -231,7 +291,7 @@ async fn publish(State(store): State<Shared>, Path(id): Path<String>, headers: H
             None => return error(StatusCode::BAD_REQUEST, "invalid_delete_token_hash"),
         },
     };
-    let mut store = store.lock().expect("lock");
+    let mut store = state.store.lock().expect("lock");
     if store.entries.contains_key(&id) {
         return error(StatusCode::CONFLICT, "exists");
     }
@@ -248,6 +308,7 @@ async fn publish(State(store): State<Shared>, Path(id): Path<String>, headers: H
     if store.persist(&record).is_err() {
         return error(StatusCode::INTERNAL_SERVER_ERROR, "storage_failure");
     }
+    let receipt = state.receipts.sign(&id, &body, stored_on);
     store.entries.insert(
         id,
         Entry::Stored {
@@ -256,15 +317,15 @@ async fn publish(State(store): State<Shared>, Path(id): Path<String>, headers: H
             delete_hash,
         },
     );
-    (StatusCode::CREATED, Json(json!({ "stored_on": stored_on }))).into_response()
+    (StatusCode::CREATED, Json(json!({ "stored_on": stored_on, "receipt": receipt }))).into_response()
 }
 
-async fn withdraw(State(store): State<Shared>, Path(id): Path<String>, headers: HeaderMap) -> Response {
+async fn withdraw(State(state): State<Shared>, Path(id): Path<String>, headers: HeaderMap) -> Response {
     let Some(token) = headers.get(DELETE_TOKEN).and_then(|v| v.to_str().ok()) else {
         return error(StatusCode::FORBIDDEN, "delete_token_required");
     };
     let presented: [u8; 32] = Sha256::digest(token.as_bytes()).into();
-    let mut store = store.lock().expect("lock");
+    let mut store = state.store.lock().expect("lock");
     match store.entries.get(&id) {
         None => error(StatusCode::NOT_FOUND, "not_found"),
         Some(Entry::Withdrawn) => StatusCode::NO_CONTENT.into_response(),
@@ -292,12 +353,19 @@ mod tests {
     const ID: &str = "j3EHm65beAVu8jcRViNLjQ";
     const OTHER_ID: &str = "AAAAAAAAAAAAAAAAAAAAAA";
 
+    fn shared(store: Store) -> Shared {
+        Arc::new(AppState {
+            store: Mutex::new(store),
+            receipts: ReceiptSigningKey::from_seed("test-resolver", &[5u8; 32]).unwrap(),
+        })
+    }
+
     fn store(max_entries: usize, file: Option<std::fs::File>) -> Shared {
-        Arc::new(Mutex::new(Store {
+        shared(Store {
             entries: HashMap::new(),
             file,
             max_entries,
-        }))
+        })
     }
 
     fn token_hash(token: &str) -> String {
@@ -328,6 +396,36 @@ mod tests {
         // Write-once: a second upload cannot replace the proof.
         assert_eq!(call(&store, Method::PUT, ID, &[], b"something else").await.0, StatusCode::CONFLICT);
         assert_eq!(call(&store, Method::GET, ID, &[], b"").await.2, b"sealed bytes");
+    }
+
+    #[tokio::test]
+    async fn every_stored_proof_comes_with_a_signed_receipt() {
+        use civic_proof_core::trust::TrustPolicy;
+        use civic_proof_core::{receipt_date, Receipt};
+
+        let store = store(10, None);
+        let policy = TrustPolicy {
+            version: 1,
+            issuers: vec![],
+            resolvers: vec![],
+            receipt_keys: vec![ReceiptSigningKey::from_seed("test-resolver", &[5u8; 32]).unwrap().public_key_entry()],
+        };
+        let today = Date::today_utc();
+
+        // The uploader gets a receipt straight away ...
+        let (status, _, body) = call(&store, Method::PUT, ID, &[], b"sealed bytes").await;
+        assert_eq!(status, StatusCode::CREATED);
+        let answer: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        let receipt = Receipt::from_json(answer["receipt"].to_string().as_bytes()).unwrap();
+        assert_eq!(receipt_date(&receipt, ID, b"sealed bytes", &policy), Some(today));
+
+        // ... and so does every reader, with the proof.
+        let (_, headers, sealed) = call(&store, Method::GET, ID, &[], b"").await;
+        let receipt = Receipt::from_json(&b64::decode(headers[&RECEIPT].to_str().unwrap()).unwrap()).unwrap();
+        assert_eq!(receipt_date(&receipt, ID, &sealed, &policy), Some(today));
+        // It is about these bytes in this slot, and nothing else.
+        assert_eq!(receipt_date(&receipt, OTHER_ID, &sealed, &policy), None);
+        assert_eq!(receipt_date(&receipt, ID, b"other bytes", &policy), None);
     }
 
     #[tokio::test]
@@ -401,10 +499,13 @@ mod tests {
             listen: "127.0.0.1:0".parse().unwrap(),
             data_file: Some(path.clone()),
             max_entries: 10,
+            kid: "test-resolver".into(),
+            seed_file: None,
+            command: None,
         };
         let hash = token_hash("token");
         {
-            let store: Shared = Arc::new(Mutex::new(open_store(&cli).unwrap()));
+            let store: Shared = shared(open_store(&cli).unwrap());
             assert_eq!(
                 call(&store, Method::PUT, ID, &[(&DELETE_TOKEN_HASH, &hash)], b"kept").await.0,
                 StatusCode::CREATED
@@ -429,7 +530,7 @@ mod tests {
             assert!(keys == ["delete_hash", "id", "op", "sealed", "stored_on"] || keys == ["id", "op"], "{keys:?}");
         }
 
-        let store: Shared = Arc::new(Mutex::new(open_store(&cli).unwrap()));
+        let store: Shared = shared(open_store(&cli).unwrap());
         assert_eq!(call(&store, Method::GET, ID, &[], b"").await.2, b"kept");
         assert_eq!(call(&store, Method::GET, OTHER_ID, &[], b"").await.0, StatusCode::GONE);
         assert_eq!(

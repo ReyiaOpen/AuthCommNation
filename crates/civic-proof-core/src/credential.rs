@@ -132,6 +132,9 @@ pub struct Credential {
     pub valid_until: Date,
     pub(crate) signature: String,
     pub(crate) nym_secret: String,
+    /// The holder's part of the pseudonym secret, kept so that the next month's
+    /// credential can carry the same pseudonym.
+    pub(crate) prover_nym: String,
     pub(crate) prover_blind: String,
 }
 
@@ -151,6 +154,7 @@ impl Drop for Credential {
     fn drop(&mut self) {
         self.signature.zeroize();
         self.nym_secret.zeroize();
+        self.prover_nym.zeroize();
         self.prover_blind.zeroize();
     }
 }
@@ -176,9 +180,19 @@ impl Credential {
     }
 }
 
-/// Holder step 1: commit to a fresh, random part of the pseudonym secret.
+/// Holder step 1 for a new pseudonym: commit to a fresh, random part of its secret.
 pub fn begin_issuance() -> Result<(IssuanceRequest, IssuanceState), Error> {
-    let prover_nym = PseudonymSecret::random();
+    commit(PseudonymSecret::random())
+}
+
+/// Holder step 1 when renewing: commit again to the holder's part of the current
+/// pseudonym, so that next month's credential carries the same pseudonym. The
+/// commitment is freshly blinded and cannot be matched to the earlier one.
+pub fn begin_renewal(credential: &Credential) -> Result<(IssuanceRequest, IssuanceState), Error> {
+    commit(decode_scalar(&credential.prover_nym)?)
+}
+
+fn commit(prover_nym: PseudonymSecret) -> Result<(IssuanceRequest, IssuanceState), Error> {
     let (commitment, blind) = Commitment::<BbsBls12381Sha256>::commit_with_nym(None, vec![prover_nym.clone()])?;
     let state = IssuanceState {
         prover_nym: b64::encode(prover_nym.to_bytes()),
@@ -236,6 +250,7 @@ pub fn finish_issuance(state: &IssuanceState, response: &IssuanceResponse, polic
         valid_until: response.valid_until,
         signature: response.signature.clone(),
         nym_secret: b64::encode(nym_secret.to_bytes()),
+        prover_nym: state.prover_nym.clone(),
         prover_blind: state.prover_blind.clone(),
     })
 }
@@ -273,6 +288,10 @@ impl IssuerSigningKey {
         })
     }
 
+    pub(crate) fn public(&self) -> &BBSplusPublicKey {
+        &self.pk
+    }
+
     /// Issuer identifier.
     pub fn issuer(&self) -> &str {
         &self.issuer
@@ -290,14 +309,42 @@ impl IssuerSigningKey {
             alg: ALG_BBS_BLS12381_SHA256.to_owned(),
             public_key: b64::encode(self.pk.to_bytes()),
             status: crate::trust::KeyStatus::Active,
+            revoked_on: None,
         }
     }
 
-    /// Issues a credential for `claim` over the holder's commitment.
+    /// Issues a credential for a **new pseudonym** over the holder's commitment.
     ///
     /// The caller is responsible for having established the holder's eligibility
-    /// (eID authentication, assurance level, attribute check, issuance limits).
+    /// (eID authentication, assurance level, attribute check, pseudonym limits).
     pub fn issue(&self, request: &IssuanceRequest, claim: &str, valid_from: Date, valid_until: Date) -> Result<IssuanceResponse, Error> {
+        // The issuer's own random part. A fresh one makes this a new pseudonym.
+        self.sign(request, claim, valid_from, valid_until, PseudonymSecret::random())
+    }
+
+    /// Issues the next credential of an **existing pseudonym**: `nym_entropy` is the
+    /// issuer's part from that pseudonym's earlier [`IssuanceResponse`]. The result
+    /// carries the same pseudonym only if the holder also committed to the same part
+    /// as before; the issuer cannot see whether it did, and finds out from the tag
+    /// shown at the following renewal (see [`renewal`](crate::renewal)).
+    pub fn reissue(&self, request: &IssuanceRequest, claim: &str, valid_from: Date, valid_until: Date, nym_entropy: &str) -> Result<IssuanceResponse, Error> {
+        self.sign(
+            request,
+            claim,
+            valid_from,
+            valid_until,
+            decode_scalar(nym_entropy).map_err(|_| Error::IssuanceRequest)?,
+        )
+    }
+
+    fn sign(
+        &self,
+        request: &IssuanceRequest,
+        claim: &str,
+        valid_from: Date,
+        valid_until: Date,
+        nym_entropy: PseudonymSecret,
+    ) -> Result<IssuanceResponse, Error> {
         if claims::claim_info(claim).is_none() || valid_from > valid_until {
             return Err(Error::IssuanceRequest);
         }
@@ -307,8 +354,6 @@ impl IssuerSigningKey {
         if commitment.len() != COMMITMENT_BYTES {
             return Err(Error::IssuanceRequest);
         }
-        // The issuer's own random part. A fresh one makes every credential a new pseudonym.
-        let nym_entropy = PseudonymSecret::random();
         let signature = BlindSignature::<BbsBls12381Sha256>::blind_sign_with_nym(
             &self.sk,
             &self.pk,

@@ -189,12 +189,14 @@ fn main() {
             issuer(STRANGER, &[(&stranger, KeyStatus::Active)]),
         ],
         resolvers: vec![],
+        receipt_keys: vec![],
     };
     // ... and verifiers check against this policy.
     let policy = TrustPolicy {
         version: 1,
         issuers: vec![issuer(ISSUER, &[(&active, KeyStatus::Active), (&revoked, KeyStatus::Revoked)])],
         resolvers: vec![],
+        receipt_keys: vec![],
     };
 
     let holder = enroll(&active, &signing_policy);
