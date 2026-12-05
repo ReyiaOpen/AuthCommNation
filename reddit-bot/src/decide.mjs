@@ -68,7 +68,8 @@ function verdict(segment, which, settings) {
   switch (classify(segment)) {
     case 'verified': {
       const issuer = result.demo_issuer ? ' (demo issuer)' : '';
-      const since = result.reason === 'ok_historical' ? ' The credential has expired since then.' : '';
+      // Credentials last a month, so for any older message this is the normal case.
+      const since = result.reason === 'ok_historical' ? ` The proof was recorded on ${result.stored_on}, while its credential was valid.` : '';
       return `**Verified:** ${result.claim_label}${issuer}. The ${words(segment.words)} before ${which} are exactly what a credential holder signed.${since}${pseudonymNote(segment, settings)}`;
     }
     case 'unconfirmed':
@@ -83,7 +84,7 @@ function verdict(segment, which, settings) {
     case 'lapsed':
       return result.status === 'revoked'
         ? `**Revoked.** The proof behind ${which} matches the text, but the issuer's key has been revoked.`
-        : `**Expired.** The proof behind ${which} matches the text, but the credential has expired.`;
+        : `**Expired.** The proof behind ${which} matches the text, but its credential has expired and no record shows that the proof existed in time.`;
     default:
       return result.reason === 'proof_withdrawn'
         ? `**Withdrawn.** The signer withdrew the proof behind ${which}. That says nothing against the text.`

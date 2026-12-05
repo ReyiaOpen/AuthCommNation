@@ -132,6 +132,20 @@ platform has to state:
 The protocol already separates "verified" from "verified, credential since
 expired", which is the same distinction at the credential level.
 
+Two consequences of month-long credentials belong here.
+
+* **Signing across a month boundary.** A wallet needs a credential for the
+  current month, and gets it from the issuer. The reference clients fetch the
+  next month's in the last week of a month, so an outage that begins before that
+  and outlasts the month leaves wallets unable to sign until they reach the
+  issuer again. For claims that must work in a crisis, the issuer should hand out
+  credentials further ahead than the reference issuer's single month.
+* **Proving when a report was made.** A report older than a month was signed
+  with a credential that has since expired. On the public path a resolver's
+  receipt shows it existed in time ([protocol, section 7](protocol.md)). At
+  intake there is no resolver: the platform's own record of when it received the
+  report takes the receipt's place, and should be kept with the same care.
+
 ### Step 3 — Responder and organizational roles
 
 *Needs new claims, new issuers and a credential with more attributes.*
@@ -146,10 +160,14 @@ issuer: the organization, or an authority that accredits it.
   perhaps region), of which a proof discloses only those the situation needs. BBS
   supports this; version 1's fixed schema of four messages does not use it. This is
   a `civic-proof/credential/v2` schema and a matching proof object.
-* **Faster revocation.** Yearly expiry is acceptable for "has a CPR number". It
-  is not acceptable for "is an active duty officer". Role credentials need either
-  much shorter validity, renewed automatically, or a privacy-preserving status
-  check. This is the largest open design question on this path.
+* **Faster revocation.** Credentials now last a month and renew automatically,
+  but the reference issuer checks eligibility only at the yearly sign-in. That is
+  acceptable for "has a CPR number" and not for "is an active duty officer". The
+  monthly renewal is the natural place to check a role: an issuer that is told a
+  role has ended stops renewing, and the role lapses with the month. Whether a
+  month is short enough, or a role needs a weekly schedule or a
+  privacy-preserving status check, is the largest open design question on this
+  path.
 
 ### Step 4 — Calls and push-to-talk
 

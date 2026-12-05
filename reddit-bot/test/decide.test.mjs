@@ -30,6 +30,18 @@ test('a verified marker gets a reply and nothing else', () => {
   assert.deepEqual([d.report, d.remove, d.retry], [null, false, false]);
 });
 
+test('an older message is verified from the record of when its proof was stored', () => {
+  // Credentials last a month, so this is the usual result for anything older.
+  const older = { ...verified, reason: 'ok_historical', stored_on: '2026-11-20', valid_until: '2026-11-30' };
+  const d = run([segment(older)]);
+  assert.match(d.replyText, /\*\*Verified:\*\*/);
+  assert.match(d.replyText, /The proof was recorded on 2026-11-20, while its credential was valid\./);
+  assert.deepEqual([d.report, d.remove, d.retry], [null, false, false]);
+  // Without such a record there is nothing to show the proof existed in time.
+  const expired = replyText({ segments: [segment({ status: 'expired', reason: 'credential_expired', integrity: true })], unsignedWords: 0 }, settings);
+  assert.match(expired, /\*\*Expired\.\*\* .* no record shows that the proof existed in time/);
+});
+
 test('a marker that does not match is reported, not removed, and explained without blame', () => {
   const d = run([segment(mismatch)]);
   assert.match(d.replyText, /\*\*Does not match\.\*\*/);

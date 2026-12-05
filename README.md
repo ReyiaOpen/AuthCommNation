@@ -31,13 +31,13 @@ reference implementation and a working demo.
 | [`spec/threat-model.md`](spec/threat-model.md) | What is defended, what is not, and what is still open |
 | [`spec/emergency-integration.md`](spec/emergency-integration.md) | The path from this demonstrator to emergency communications (Reyia) |
 | [`docs/acceptance.md`](docs/acceptance.md) | The paper's prototype acceptance criteria and the evidence for each |
-| [`docs/mitid-integration.md`](docs/mitid-integration.md) | What connecting to MitID would take, what sign-ins cost, and why renewal is yearly |
+| [`docs/mitid-integration.md`](docs/mitid-integration.md) | What connecting to MitID would take, what sign-ins cost, and why one sign-in a year is enough |
 | [`test-vectors/`](test-vectors/) | Vectors and an independent Python reference implementation |
 | `crates/civic-proof-core` | The protocol in Rust; no network I/O |
 | `crates/civic-proof-wasm` | The same code as WebAssembly |
-| `crates/civic-proof-cli` | `civic-proof`: sign, verify, export, withdraw from a terminal |
-| `crates/civic-proof-issuer` | Credential issuer with a **mock** identity broker |
-| `crates/civic-proof-resolver` | Stores sealed proofs so markers can stay short |
+| `crates/civic-proof-cli` | `civic-proof`: sign, verify, renew, keep a proof, withdraw, from a terminal |
+| `crates/civic-proof-issuer` | Credential issuer with a **mock** identity broker; renews credentials monthly |
+| `crates/civic-proof-resolver` | Stores sealed proofs so markers can stay short, and signs a receipt for the day |
 | `crates/civic-proof-demo` | Two fictional platforms to post on: a microblog and a forum |
 | `extension/` | Browser extension: wallet, signing and in-page verification |
 | `playground/` | A single page that runs the whole flow in the browser, with an in-page mock issuer |
@@ -45,20 +45,38 @@ reference implementation and a working demo.
 | [`reddit-devvit/`](reddit-devvit/) | The same bot as an app for Devvit, Reddit's own app platform |
 | `e2e/` | End-to-end test in a real browser |
 
-## How it works, in one paragraph
+## How it works
 
-At enrollment the issuer checks the person's eligibility and signs a credential
-over a secret it never sees. The credential is renewed once a year. To sign a message, the wallet reduces the text to a
-canonical form, hashes it, and makes a zero-knowledge proof that it holds a valid
-credential, with the hash bound into that proof. The proof reveals the claim
-("Danish civil registration verified"), the issuer and the credential's validity
-period, and nothing about the holder. It also shows a tag that is the same for
-every message one pseudonym signs that day, so that platforms can count and limit
-them; a person can hold five pseudonyms a year, and across days nothing links
-their messages. The proof is encrypted under a random secret and stored
-at a resolver, and the secret becomes the marker. A verifier reads the marker,
-fetches and opens the proof, recomputes the hash from the text beside it, and
-checks the proof against the issuers it trusts.
+A person signs in with the identity provider once a year. The issuer checks their
+eligibility and signs a credential over a secret it never sees. A credential
+lasts one calendar month, and the wallet fetches the next one from the issuer by
+itself, without another sign-in.
+
+To sign a message, the wallet reduces the text to a canonical form, hashes it,
+and makes a zero-knowledge proof that it holds a valid credential, with the hash
+bound into that proof. The proof reveals the claim ("Danish civil registration
+verified"), the issuer and the month, and nothing about the holder. The proof is
+encrypted under a random secret and stored at a resolver, and the secret becomes
+the marker. A verifier reads the marker, fetches and opens the proof, recomputes
+the hash from the text beside it, and checks the proof against the issuers it
+trusts.
+
+**One pseudonym at a time.** A credential carries a pseudonym, and a person has
+exactly one. They can replace it from the start of the next month, three times a
+year. Every proof shows a tag derived from it:
+
+* On a public post the tag is the same for everything the pseudonym signs that
+  day, and unrelated the next day. A platform can count a person's signed
+  messages per day and limit them, and learns nothing more.
+* A message can instead be bound to one platform. Its tag then stays the same
+  there for as long as the pseudonym does, and means nothing anywhere else. That
+  is what a dating profile, one review per product, or a ban that holds needs.
+
+**Checkable for years.** A proof is made with a credential that expires within
+the month. The resolver signs a receipt for the day it stored the proof, and that
+receipt is what lets the proof verify afterwards. Anyone can keep the sealed
+proof and its receipt in one small file and verify from it offline, ten years on,
+with no service running.
 
 ## Run the demo
 
@@ -108,13 +126,44 @@ $ sed 's/public/private/' post.txt | civic-proof verify
 `civic-proof` is at `target/debug/civic-proof` after a build. Exit status is 0
 for verified, 1 for invalid, expired or revoked, 2 for unavailable or unsigned.
 
+The wallet renews by itself when it is used. To look at it, or to ask for a new
+pseudonym from next month:
+
+```console
+$ civic-proof status
+credential: 2026-12-01 to 2026-12-31
+pseudonym: 1 of the 3 allowed per calendar year
+renews by itself each month until 2027-03-31; after that, sign in again
+$ civic-proof renew --change-pseudonym
+Credential for 2027-01-01 to 2027-01-31 stored.
+It starts a new pseudonym. Until 2027-01-01 the current one stays in use.
+```
+
+A review bound to one product, with a tag that lasts there:
+
+```console
+$ echo "Good coffee, slow service." | civic-proof sign --lasting --context reviews.example/cafe-norden > review.txt
+$ civic-proof verify --context reviews.example/cafe-norden < review.txt
+```
+
+Keeping a proof, and checking it years later without the resolver:
+
+```console
+$ civic-proof export "[cp1:DK:…]" > bundle.json
+$ civic-proof verify-exported --bundle bundle.json --today 2036-12-05 < post.txt
+VERIFIED: Danish civil registration verified [DEMO issuer – not a real credential]; message integrity verified; the proof was recorded on 2026-12-05, while its credential (valid until 2026-12-31) was current
+```
+
 ## Playground
 
 `scripts/build-playground.sh` builds a self-contained page into `playground/dist/`
 that runs the whole flow in one browser tab: enrollment, signing, checking, and
-what each party ends up holding. The cryptography is the same core compiled to
-WebAssembly; the issuer and the proof store are simulated in the page. Serve the
-three files from any static web server.
+what each party ends up holding. Its date can be moved forward a month at a time
+to watch the credential renew and a pseudonym change, a message can be bound to
+a dating site or a review page, and a reader can keep a copy and check it ten
+years later. The cryptography is the same core compiled to WebAssembly; the
+issuer and the proof store are simulated in the page. Serve the three files from
+any static web server.
 
 ## Tests
 
@@ -125,14 +174,15 @@ scripts/test.sh --no-e2e   # without the browser test
 
 | Suite | What it shows |
 |---|---|
-| `cargo test --workspace` | 52 tests: protocol behaviour, the published vectors, property tests, resolver rules |
-| `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 138 vectors |
+| `cargo test --workspace` | 69 tests: protocol behaviour, the published vectors, property tests, the issuer's rules on pseudonyms and renewal, resolver rules |
+| `python3 test-vectors/reference.py check` | An implementation written from the specification agrees on all 170 vectors |
 | `npm test` in `extension/` | The WebAssembly build agrees on the same vectors |
-| `e2e/demo.test.mjs` | 16 scenarios in Chromium with the real extension, issuer and resolver |
-| `npm test` in `reddit-bot/` | 42 tests of the Reddit bot, against a local stand-in for Reddit's API |
+| `e2e/demo.test.mjs` | 18 scenarios in Chromium with the real extension, issuer and resolver |
+| `e2e/playground.test.mjs` | 9 scenarios driving the playground page |
+| `npm test` in `reddit-bot/` | 43 tests of the Reddit bot, against a local stand-in for Reddit's API |
 | `npm test` in `reddit-devvit/` | 11 tests of the Devvit app, against stand-ins for Devvit's clients |
 
-The browser test needs Playwright (`npm install` in `e2e/`, then
+The browser tests need Playwright (`npm install` in `e2e/`, then
 `npx playwright install chromium`).
 
 ## What a verified result means
@@ -144,6 +194,10 @@ It does not mean the text is true, that a human typed it, who the person is, tha
 they are a Danish citizen or live in Denmark, or that the account posting it is
 the person who signed it. A signed statement stays verifiable wherever it is
 copied, so the proof says nothing about who reposted it.
+
+Two messages with the same tag come from the same pseudonym. Two messages with
+different tags may still come from one person: on different days, on different
+platforms, or before and after a change of pseudonym.
 
 Text without a marker gets no badge at all. Unsigned is not suspicious, and a
 proof that cannot be fetched is reported as unavailable, never as invalid.
@@ -157,7 +211,20 @@ matter most:
 * No independent review of the protocol, the cryptographic library or the code.
 * A page can imitate the extension's badge. The extension's own popup has a
   paste-and-check that a page cannot draw into.
-* The credential is kept in extension storage without hardware protection.
+* The credential is kept in extension storage without hardware protection. A
+  copied credential works until the end of its month.
+* The issuer hears from every wallet once a month, and keeps its ledger in
+  memory: restarting the demo issuer forgets every enrollment.
+* A proof verifies years later only if someone kept it, and the day in its
+  receipt is the resolver's word. Neither the proofs nor the receipts would
+  survive a large quantum computer.
+* A person banned on a platform can come back under a new pseudonym, three times
+  a year.
+* Messages bound to one platform work in the core, the command-line client and
+  the playground. The browser extension and the Reddit bots only make and read
+  public posts so far.
+* Time is simulated in every test. Nothing has been run across a real month
+  boundary.
 * A resolver that chose to log could tie the network address that uploaded a
   proof to the public message. No proxying is implemented.
 * Tested only against the two demo platforms here, not against real services.

@@ -39,8 +39,9 @@ are not fully signed (see *Signed-only threads*).
 ### Counting per pseudonym
 
 Every proof carries a tag that is the same for all messages one pseudonym signs
-on the same day, and a person can hold at most five pseudonyms a year. The bot
-counts verified messages per tag in each community. From a pseudonym's second
+on the same day, and a person has one pseudonym at a time. The bot counts
+verified messages per tag in each community, so a daily limit per pseudonym is a
+daily limit per person. From a pseudonym's second
 message of the day its reply says which one it is ("this pseudonym's 3rd signed
 message here today"). With `dailyLimit` set, messages over the limit are reported
 to the moderators, or removed if you choose.

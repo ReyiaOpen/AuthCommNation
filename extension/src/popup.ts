@@ -28,7 +28,7 @@ async function render(): Promise<void> {
     $('valid-until').textContent = `${credential.validFrom} to ${credential.validUntil}`;
     $('expired').hidden = !credential.expired;
     const { pseudonymsUsed: used, pseudonymsMax: max } = credential;
-    $('pseudonym').textContent = used && max ? `${used} of the ${max} you may start this year` : 'one at a time';
+    $('pseudonym').textContent = used && max ? `${used} of the ${max} allowed per calendar year` : 'one at a time';
     $('renews').textContent = credential.eligibleUntil ? `Renews by itself each month until ${credential.eligibleUntil}.` : '';
     const note = credential.startsOn
       ? `Your new pseudonym starts on ${credential.startsOn}. Until then this wallet cannot sign.`

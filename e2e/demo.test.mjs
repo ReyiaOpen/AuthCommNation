@@ -266,6 +266,9 @@ test('ten years on, the archived bundle still verifies with no service running',
   assert.equal(intact.code, 0, intact.stdout);
   assert.match(intact.stdout, /^VERIFIED: Danish civil registration verified.*the proof was recorded on \d{4}-\d{2}-\d{2}, while its credential/);
   assert.equal((await check(STATEMENT.replace('broader', 'narrower'))).code, 1);
+  // The message as it was posted, marker and all, is accepted just the same.
+  assert.equal((await check(signedPost)).code, 0);
+  assert.equal((await check(signedPost.replace('broader', 'narrower'))).code, 1);
 
   // Without the receipt, or with its date changed, the old proof is only "expired".
   const bundle = JSON.parse(readFileSync(bundlePath, 'utf8'));

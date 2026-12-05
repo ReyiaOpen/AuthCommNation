@@ -544,7 +544,7 @@ fn run(cli: Cli) -> CliResult<ExitCode> {
                     standing.eligible_until
                 );
                 println!(
-                    "  pseudonym {} of the {} you may start this year",
+                    "  pseudonym {} of the {} allowed per calendar year",
                     standing.pseudonyms_used, standing.pseudonyms_max
                 );
                 // Fetch this month's credential now if the old enrollment had run out.
@@ -560,7 +560,7 @@ fn run(cli: Cli) -> CliResult<ExitCode> {
                 credential.claim, credential.issuer, credential.valid_from, credential.valid_until
             );
             println!(
-                "  pseudonym {} of the {} you may start this year; it renews by itself each month until {}",
+                "  pseudonym {} of the {} allowed per calendar year; it renews by itself each month until {}",
                 issued.pseudonyms_used, issued.pseudonyms_max, issued.eligible_until
             );
             if credential.valid_from > Date::today_utc() {
@@ -591,7 +591,7 @@ fn run(cli: Cli) -> CliResult<ExitCode> {
                 println!("credential: {} to {}", credential.valid_from, credential.valid_until);
             }
             if let Some((used, max)) = wallet.pseudonyms {
-                println!("pseudonym: {used} of the {max} you may start this year");
+                println!("pseudonym: {used} of the {max} allowed per calendar year");
             }
             if wallet.change_pseudonym {
                 println!("a new pseudonym is requested and starts with the next credential");
@@ -624,7 +624,7 @@ fn run(cli: Cli) -> CliResult<ExitCode> {
                 println!("It starts a new pseudonym. Until {starts} the current one stays in use.");
             }
             if let Some((used, max)) = wallet.pseudonyms {
-                println!("pseudonym {used} of the {max} you may start this year");
+                println!("pseudonym {used} of the {max} allowed per calendar year");
             }
             Ok(ExitCode::SUCCESS)
         }
@@ -751,7 +751,14 @@ fn run(cli: Cli) -> CliResult<ExitCode> {
                         stored_on: receipted,
                         expected_context: context.clone(),
                     };
-                    verify_marked(&content, &marker, ProofSource::Sealed(&sealed), &policy, &ctx)
+                    // The message as it was posted, marker included, or just the text it covers.
+                    let segments = signed_segments(&content);
+                    let covered = match segments.iter().find(|segment| segment.marker == marker) {
+                        Some(segment) => segment.content,
+                        None if segments.is_empty() => content.as_str(),
+                        None => return Err("the text carries other markers, but not the one this bundle is for".into()),
+                    };
+                    verify_marked(covered, &marker, ProofSource::Sealed(&sealed), &policy, &ctx)
                 }
                 Err(_) => {
                     let proof = ProofObject::from_json(&file_json).map_err(|e| format!("neither an archive bundle nor a proof object: {e}"))?;
