@@ -187,7 +187,7 @@ async fn shutdown() {
 // ---------------------------------------------------------------- HTML pages
 
 const PAGE_CSP: &str =
-    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' chrome-extension: moz-extension:; base-uri 'none'; frame-ancestors 'none'";
+    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' chrome-extension: moz-extension: civicproof:; base-uri 'none'; frame-ancestors 'none'";
 
 fn html_page(body: String) -> Response {
     let mut response = Html(body).into_response();
@@ -250,8 +250,17 @@ struct AuthorizeParams {
     code_challenge: String,
 }
 
-/// Only wallet pages of browser extensions may receive authorization codes.
+/// Where the phone apps receive their authorization code. Another app on the phone
+/// can claim the same address, which is why the code is useless without the code
+/// verifier that only the wallet that started the sign-in holds (PKCE).
+const PHONE_APP_REDIRECT: &str = "civicproof://wallet/enroll";
+
+/// Only wallets may receive authorization codes: the enrollment page of a browser
+/// extension, or the phone app.
 fn valid_redirect_uri(uri: &str) -> bool {
+    if uri == PHONE_APP_REDIRECT {
+        return true;
+    }
     let Some((scheme, rest)) = uri.split_once("://") else {
         return false;
     };
@@ -536,6 +545,7 @@ mod tests {
     fn redirect_uri_allowlist() {
         assert!(valid_redirect_uri("chrome-extension://abcdefghijklmnopabcdefghijklmnop/enroll.html"));
         assert!(valid_redirect_uri("moz-extension://3f1c6c1e-8a53-4c0b-9d3c-0d8f6f6a2b11/enroll.html"));
+        assert!(valid_redirect_uri("civicproof://wallet/enroll"));
         for bad in [
             "https://evil.example/enroll.html",
             "chrome-extension://abcdefghijklmnopabcdefghijklmnop/other.html",
@@ -543,6 +553,9 @@ mod tests {
             "chrome-extension://short/enroll.html",
             "chrome-extension://abcdefghijklmnopabcdefghijklmnop/enroll.html?x=1",
             "javascript://abcdefghijklmnopabcdefghijklmnop/enroll.html",
+            "civicproof://wallet/enroll?x=1",
+            "civicproof://wallet/enroll.html",
+            "civicproof://elsewhere/enroll",
             "",
         ] {
             assert!(!valid_redirect_uri(bad), "{bad}");

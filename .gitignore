@@ -14,3 +14,7 @@ __pycache__/
 /mobile/kotlin/.gradle/
 /mobile/kotlin/build/
 /mobile/kotlin/.kotlin/
+/mobile/swift/.build/
+/mobile/swift/Sources/civic_proof_mobileFFI/
+/mobile/swift/Sources/CivicProofCore/
+/mobile/swift/CivicProofFFI.xcframework/

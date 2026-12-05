@@ -521,9 +521,13 @@ name = "civic-proof-mobile"
 version = "0.1.0"
 dependencies = [
  "civic-proof-core",
+ "getrandom 0.4.3",
+ "serde",
  "serde_json",
+ "sha2 0.11.3",
  "thiserror",
  "uniffi",
+ "ureq",
 ]
 
 [[package]]

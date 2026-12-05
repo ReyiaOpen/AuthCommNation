@@ -6,9 +6,11 @@
 //! (`scripts/build-mobile-bindings.sh`), so the cryptography is written once, here
 //! in the shared core, and not again in each app.
 //!
-//! The interface mirrors the WebAssembly one: structured values cross the boundary
-//! as JSON text. No function performs network I/O. Talking to the issuer and the
-//! proof store is the app's job, as it is the browser extension's.
+//! There are two layers. The functions in this file mirror the WebAssembly
+//! interface: structured values cross the boundary as JSON text, and none of them
+//! performs network I/O. On top of them, [`wallet::Wallet`] is the whole wallet an
+//! app drives: it keeps the credential, talks to the issuer and the proof store,
+//! and has a built-in demo that needs neither.
 
 use civic_proof_core::credential::{begin_issuance, begin_renewal, finish_issuance};
 use civic_proof_core::marker::{self, Marker};
@@ -21,12 +23,22 @@ use serde_json::json;
 
 uniffi::setup_scaffolding!();
 
-/// Something the app passed in could not be used. The message says what.
+pub mod wallet;
+
+/// Why a call did not do what was asked. The message says what happened, in words
+/// an app can show.
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 #[uniffi(flat_error)]
 pub enum CivicProofError {
+    /// Something passed in could not be used, or the wallet is not in a state for this.
     #[error("{0}")]
     Invalid(String),
+    /// The issuer or the proof store could not be reached. Trying again later may work.
+    #[error("{0}")]
+    Unreachable(String),
+    /// The issuer or the proof store answered no.
+    #[error("{0}")]
+    Refused(String),
 }
 
 fn invalid(e: impl std::fmt::Display) -> CivicProofError {
@@ -348,7 +360,7 @@ mod tests {
                 None,
             ),
         ] {
-            let CivicProofError::Invalid(reason) = result.unwrap_err();
+            let reason = result.unwrap_err().to_string();
             assert!(!reason.is_empty());
         }
         assert_eq!(receipt_day("{}".into(), "x".into(), "x".into(), policy), None);

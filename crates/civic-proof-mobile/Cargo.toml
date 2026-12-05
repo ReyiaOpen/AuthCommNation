@@ -18,9 +18,14 @@ bindgen = ["uniffi/cli"]
 
 [dependencies]
 civic-proof-core.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 uniffi = "0.33"
+# The wallet's calls to the issuer and the proof store.
+ureq = { version = "3", features = ["json"] }
+sha2 = "0.11"
+getrandom = "0.4"
 
 [[bin]]
 name = "uniffi-bindgen"
