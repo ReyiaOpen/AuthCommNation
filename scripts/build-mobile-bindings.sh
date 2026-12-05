@@ -19,7 +19,8 @@ rm -rf mobile/generated
 mkdir -p mobile/generated/swift mobile/generated/kotlin
 for language in swift kotlin; do
   cargo run -q -p civic-proof-mobile --features bindgen --bin uniffi-bindgen -- \
-    generate --library "$lib" --language "$language" --no-format --out-dir "mobile/generated/$language"
+    generate --library "$lib" --config crates/civic-proof-mobile/uniffi.toml --language "$language" --no-format \
+    --out-dir "mobile/generated/$language"
 done
 
 # The Swift package (mobile/swift) is built from these sources. Its own folder has

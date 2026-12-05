@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Civic Proof</string>
+    <string name="sign_with_civic_proof">Sign with Civic Proof</string>
+    <string name="check_with_civic_proof">Check with Civic Proof</string>
+</resources>
