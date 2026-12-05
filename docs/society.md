@@ -180,6 +180,17 @@ way it plans for cyberattacks: as something that will happen, where only the
 timing is unknown. The useful question is what the debate looks like on the day
 it does.
 
+This view is held well beyond security services. Each year the World Economic
+Forum surveys global leaders and experts on the risks facing the world and
+publishes the result for its annual meeting in Davos. In 2024 misinformation
+and disinformation ranked first among all global risks for the following two
+years, ahead of extreme weather and armed conflict. In 2025 it ranked first
+again. In 2026 it ranked second, behind confrontation between economic powers.
+The report's reasoning is the one made here: it erodes trust and widens
+divisions within societies. The survey covers misinformation of every kind, not
+only foreign campaigns, and it records what experts fear, not what has been
+measured.
+
 ### Why it is the platforms' own problem
 
 **What a platform offers is other people.** Nobody opens a social network for
@@ -330,6 +341,10 @@ the primary pages line by line.
   <https://cdn.openai.com/pdf/96b559fa-c165-4575-805d-e636909e2f78/June-2026-Threat-Report.pdf>
 * Press report on influence campaigns run by AI agents (2026):
   <https://wjla.com/news/nation-world/fact-check-team-how-ai-agents-can-run-foreign-influence-campaigns-across-social-media-iran-china>
+* World Economic Forum, *Global Risks Report*: 2024,
+  <https://www.weforum.org/press/2024/01/global-risks-report-2024-press-release/>;
+  2025, <https://www.weforum.org/press/2025/01/global-risks-report-2025-conflict-environment-and-disinformation-top-threats/>;
+  2026, <https://www.weforum.org/publications/global-risks-report-2026/>
 * Romania's annulled election (December 2024):
   <https://www.pbs.org/newshour/world/top-court-annuls-romanias-first-round-of-presidential-voting>
 * Danish intelligence services' warning before the March 2026 election:

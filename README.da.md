@@ -59,6 +59,12 @@ Påvirkningskampagner fra udlandet er ikke en risiko, der måske kommer. De kør
 nu, de bliver billigere for hvert år, og enhver stor, åben platform er et mål.
 For et land og for en platform er spørgsmålet hvornår, ikke om.
 
+Det er ikke en bekymring fra yderkanten. Hvert år beder World Economic Forum
+ledere og eksperter fra hele verden om at rangordne de risici, verden står over
+for, og offentliggør resultatet op til mødet i Davos. Misinformation og
+desinformation lå øverst blandt alle risici på to års sigt i 2024 og igen i
+2025, og som nummer to i 2026.
+
 Det, en platform tilbyder, er andre mennesker. Når læserne ikke længere kan se,
 om de andre er ægte, tror de mindre på det, de læser. Så skriver de mindre, og
 de falske stemmer kommer til at fylde mere i det, der er tilbage. Den sunde og

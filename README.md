@@ -57,6 +57,11 @@ running now, they get cheaper every year, and every large, open platform is a
 target. For a country and for a platform alike, the question is when, not
 whether.
 
+This is not a fringe worry. Each year the World Economic Forum asks global
+leaders and experts to rank the risks facing the world, and publishes the result
+for its meeting in Davos. Misinformation and disinformation came first among all
+risks for the next two years in 2024 and again in 2025, and second in 2026.
+
 What a platform offers is other people. When readers can no longer tell whether
 the others are real, they believe less, so they post less, and the fake voices
 become a larger share of what is left. The healthy and interesting part of the
