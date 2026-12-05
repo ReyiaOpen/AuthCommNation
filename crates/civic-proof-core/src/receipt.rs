@@ -46,7 +46,7 @@ pub struct Receipt {
 impl Receipt {
     /// The bytes that are signed: a domain prefix and the RFC 8785 serialization of
     /// every member except `sig`.
-    fn signed_bytes(&self) -> Vec<u8> {
+    pub fn signed_bytes(&self) -> Vec<u8> {
         let stored_on = self.stored_on.to_string();
         let mut out = RECEIPT_DOMAIN.to_vec();
         out.push(b'{');

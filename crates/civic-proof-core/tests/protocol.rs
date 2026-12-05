@@ -588,12 +588,22 @@ fn the_issuer_sees_at_renewal_whether_the_pseudonym_is_still_the_same() {
     let proof = create_renewal_proof("challenge-1", &december, &policy).unwrap();
     assert_eq!(verify_renewal_proof("challenge-2", &proof, &key).unwrap_err(), Error::RenewalProof);
     assert_eq!(verify_renewal_proof("challenge-1", &proof, &issuer_key(2)).unwrap_err(), Error::RenewalProof);
-    let ordinary = create_proof("challenge-1", &december, &policy, d("2026-12-04"), Some(&renewal_context(ISSUER))).unwrap();
-    assert_eq!(verify_renewal_proof("challenge-1", &ordinary, &key).unwrap_err(), Error::RenewalProof);
     let public = create_proof("challenge-1", &december, &policy, d("2026-12-04"), None).unwrap();
     assert_eq!(verify_renewal_proof("challenge-1", &public, &key).unwrap_err(), Error::RenewalProof);
     // Nor can a renewal proof be shown anywhere as a message.
     assert_eq!(verify_proof("challenge-1", &proof, &policy, &ctx("2026-12-04")).reason, Reason::ContextMismatch);
+
+    // The context of renewal proofs is reserved. A platform that asked a wallet to sign
+    // under it would be shown the tag the issuer sees, and the issuer knows whose it is.
+    let reserved = renewal_context(ISSUER);
+    let day = d("2026-12-04");
+    assert_eq!(create_proof(TEXT, &december, &policy, day, Some(&reserved)).unwrap_err(), Error::Context);
+    assert_eq!(create_lasting_proof(TEXT, &december, &policy, day, &reserved).unwrap_err(), Error::Context);
+    assert_eq!(authorize_text(TEXT, &december, &policy, day, Some(&reserved)).unwrap_err(), Error::Context);
+    assert_eq!(
+        authorize_lasting(TEXT, &december, &policy, day, "civic-proof/anything").unwrap_err(),
+        Error::Context
+    );
 }
 
 #[test]

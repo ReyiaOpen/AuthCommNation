@@ -5,7 +5,9 @@
 //! `examples/make_proof_vectors.rs` and pin the behaviour of the verifier.
 
 use civic_proof_core::marker::{signed_segments, unsigned_tail};
-use civic_proof_core::{b64, canon, seal, verify_marked, verify_proof, Date, Marker, ProofObject, ProofSource, TrustPolicy, Verification, VerifyContext};
+use civic_proof_core::{
+    b64, canon, receipt_date, seal, verify_marked, verify_proof, Date, Marker, ProofObject, ProofSource, Receipt, TrustPolicy, Verification, VerifyContext,
+};
 use serde_json::Value;
 
 fn load(name: &str) -> Value {
@@ -116,6 +118,7 @@ fn check(name: &str, v: &Verification, expect: &Value) {
             "signed_on",
             "valid_until",
             "pseudonym",
+            "pseudonym_scope",
         ] {
             assert!(got.get(key).is_none(), "{name}: {key} reported without integrity");
         }
@@ -152,6 +155,11 @@ fn proof_vectors() {
     assert_ne!(tag("verified"), tag("pseudonym-next-day"));
     assert_ne!(tag("verified"), tag("pseudonym-other-credential"));
     assert_ne!(tag("verified"), tag("context-bound"));
+    // The lasting tag: same pseudonym and context, same tag, in whichever month.
+    assert_eq!(tag("lasting-tag"), tag("lasting-tag-next-month"));
+    assert_ne!(tag("lasting-tag"), tag("lasting-tag-other-context"));
+    assert_ne!(tag("lasting-tag"), tag("lasting-tag-other-pseudonym"));
+    assert_ne!(tag("lasting-tag"), tag("verified"));
     let mut reasons = std::collections::BTreeSet::new();
     for case in cases {
         let name = text(case, "name");
@@ -213,4 +221,30 @@ fn proof_vectors() {
         }
         check(name, &verify_proof(text(case, "content"), &proof, &policy, &context(case)), &case["expect"]);
     }
+}
+
+#[test]
+fn receipt_vectors() {
+    let vectors = load("proofs.json");
+    let policy = TrustPolicy::from_json(&vectors["policy"].to_string()).unwrap();
+    let cases = list(&vectors, "receipts");
+    assert!(cases.len() >= 10);
+    let mut accepted = 0;
+    for case in cases {
+        let name = text(case, "name");
+        let parsed = Receipt::from_json(case["receipt"].to_string().as_bytes());
+        if case["expect_error"].as_bool() == Some(true) {
+            assert!(parsed.is_err(), "{name}");
+            continue;
+        }
+        let receipt = parsed.unwrap_or_else(|e| panic!("{name}: {e}"));
+        if let Some(signed) = case["signed_bytes"].as_str() {
+            assert_eq!(String::from_utf8(receipt.signed_bytes()).unwrap(), signed, "{name}");
+        }
+        let sealed = b64::decode(text(case, "sealed")).unwrap();
+        let stored_on = receipt_date(&receipt, text(case, "lookup_id"), &sealed, &policy);
+        assert_eq!(stored_on.map(|day| day.to_string()).as_deref(), case["expect_stored_on"].as_str(), "{name}");
+        accepted += usize::from(stored_on.is_some());
+    }
+    assert_eq!(accepted, 2, "an active and a retired key");
 }

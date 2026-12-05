@@ -72,6 +72,16 @@ impl Scope {
     fn is_day(&self) -> bool {
         *self == Scope::Day
     }
+
+    /// Reads the `scope` member of a proof object. The member is either absent, for
+    /// the day, or `"context"`. Spelling out the default is not allowed, so that a
+    /// proof object has one form only.
+    fn on_the_wire<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Scope, D::Error> {
+        match Scope::deserialize(deserializer)? {
+            Scope::Context => Ok(Scope::Context),
+            Scope::Day => Err(serde::de::Error::custom("`scope` is \"context\" or absent")),
+        }
+    }
 }
 
 /// Size of the serialized proof: an 8-byte length prefix, then the BBS proof of 3 G1
@@ -133,7 +143,7 @@ pub struct ProofObject {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub context: Option<String>,
     /// What `nym` is scoped to. Absent for the default, the signing day.
-    #[serde(default, skip_serializing_if = "Scope::is_day")]
+    #[serde(default, skip_serializing_if = "Scope::is_day", deserialize_with = "Scope::on_the_wire")]
     pub scope: Scope,
     /// Pseudonym tag, base64url. Equal for all proofs the same pseudonym makes in
     /// the same scope, unrelated otherwise.
@@ -247,11 +257,26 @@ fn check_context(context: Option<&str>) -> Result<(), Error> {
     }
 }
 
+/// Contexts that begin like this belong to the protocol itself. The renewal proof a
+/// wallet shows its issuer uses one (see [`crate::renewal`]).
+pub const RESERVED_CONTEXT_PREFIX: &str = "civic-proof/";
+
+/// A context an application may ask for. A wallet must never sign under a reserved
+/// context on a platform's request: the tag it would show there is the one its
+/// issuer sees at every renewal, and the issuer knows whose it is.
+fn check_application_context(context: Option<&str>) -> Result<(), Error> {
+    match context {
+        Some(c) if c.starts_with(RESERVED_CONTEXT_PREFIX) => Err(Error::Context),
+        _ => check_context(context),
+    }
+}
+
 /// Creates a proof that the holder of `credential` authorizes `text`.
 ///
 /// `text` is canonicalized with `text-v1`; the caller should have shown the user the
 /// exact content being authorized. `signed_on` is the signer's current UTC date.
 pub fn create_proof(text: &str, credential: &Credential, policy: &TrustPolicy, signed_on: Date, context: Option<&str>) -> Result<ProofObject, Error> {
+    check_application_context(context)?;
     create_scoped_proof(text, credential, policy, signed_on, context, Scope::Day)
 }
 
@@ -259,6 +284,7 @@ pub fn create_proof(text: &str, credential: &Credential, policy: &TrustPolicy, s
 /// alone and therefore lasts as long as the pseudonym. `context` names the place the
 /// identity belongs to, for example a platform or the thing being reviewed.
 pub fn create_lasting_proof(text: &str, credential: &Credential, policy: &TrustPolicy, signed_on: Date, context: &str) -> Result<ProofObject, Error> {
+    check_application_context(Some(context))?;
     create_scoped_proof(text, credential, policy, signed_on, Some(context), Scope::Context)
 }
 
@@ -365,6 +391,7 @@ fn authorize(text: &str, credential: &Credential, policy: &TrustPolicy, signed_o
     if !find_markers(text).is_empty() {
         return Err(Error::ContainsMarker);
     }
+    check_application_context(context)?;
     let proof = create_scoped_proof(text, credential, policy, signed_on, context, scope)?;
     let hint = claims::claim_info(&proof.claim).map(|c| c.jurisdiction);
     let marker = Marker::generate(hint)?;
@@ -426,5 +453,16 @@ mod tests {
         assert!(check_context(Some("")).is_err());
         assert!(check_context(Some("line\nbreak")).is_err());
         assert!(check_context(Some(&"x".repeat(MAX_CONTEXT_BYTES + 1))).is_err());
+    }
+
+    #[test]
+    fn applications_cannot_ask_for_a_reserved_context() {
+        assert!(check_application_context(None).is_ok());
+        assert!(check_application_context(Some("reviews.example/cafe-norden")).is_ok());
+        for reserved in ["civic-proof/v1/renewal:issuer.example", "civic-proof/", "civic-proof/anything"] {
+            assert!(check_application_context(Some(reserved)).is_err(), "{reserved}");
+        }
+        // The protocol's own use of such a context is not affected.
+        assert!(check_context(Some("civic-proof/v1/renewal:issuer.example")).is_ok());
     }
 }

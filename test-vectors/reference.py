@@ -8,7 +8,10 @@ the Rust core, and using only the Python standard library. It covers:
   * marker parsing and the split of a text into signed segments,
   * derivation of the resolver lookup identifier and sealing key,
   * opening and creating sealed proofs (XChaCha20-Poly1305),
-  * the presentation header bound into a proof.
+  * the form of a proof object and the presentation header bound into a proof,
+  * storage receipts (Ed25519), which date a proof,
+  * what a verifier concludes from a genuine proof and the dates around it:
+    current, expired, verifiable from a storage record, or under a revoked key.
 
 It does not implement BBS proofs, so it cannot decide whether a proof is genuine.
 
@@ -236,7 +239,8 @@ def open_sealed(secret: bytes, sealed: bytes) -> bytes:
 # --- proof object ---------------------------------------------------------------
 
 PRESENTATION_DOMAIN = b"civic-proof/v1/presentation\n"
-PROOF_FIELDS = {"v", "canon", "claim", "issuer", "kid", "valid_from", "valid_until", "digest", "signed_on", "context", "nym", "proof"}
+PROOF_REQUIRED = {"v", "canon", "claim", "issuer", "kid", "valid_from", "valid_until", "digest", "signed_on", "nym", "proof"}
+PROOF_FIELDS = PROOF_REQUIRED | {"context", "scope"}
 # Members bound by the proof itself rather than through the presentation header.
 NOT_IN_HEADER = {"proof", "nym"}
 
@@ -247,6 +251,142 @@ def presentation_header(proof: dict) -> bytes:
     keys and minimal JSON string escaping give exactly the RFC 8785 form."""
     bound = {key: value for key, value in proof.items() if key not in NOT_IN_HEADER}
     return PRESENTATION_DOMAIN + json.dumps(bound, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def proof_object_problem(proof: dict):
+    """Why a JSON object is not a proof object, or None if it is one."""
+    if not PROOF_REQUIRED <= set(proof):
+        return "a required member is missing"
+    if not set(proof) <= PROOF_FIELDS:
+        return "a member outside the specification"
+    if "scope" in proof and proof["scope"] != "context":
+        return "`scope` is \"context\" or absent"
+    return None
+
+
+def judge(proof: dict, policy: dict, today: str, stored_on, expected_context):
+    """What a verifier reports for a proof whose BBS part is genuine and whose digest
+    matches the content: (status, reason). `stored_on` is the day the verifier has
+    established the proof was stored, or None. ISO dates compare as strings."""
+    issuer = next((i for i in policy["issuers"] if i["id"] == proof["issuer"]), None)
+    key = issuer and next((k for k in issuer["keys"] if k["kid"] == proof["kid"]), None)
+    if key is None:
+        return ("unavailable", "unknown_issuer")
+    if proof.get("context") != expected_context:
+        return ("invalid", "context_mismatch")
+    if not proof["valid_from"] <= proof["signed_on"] <= proof["valid_until"]:
+        return ("invalid", "signed_outside_validity")
+    revoked = key.get("status") == "revoked"
+    # A revoked key voids its proofs, except those stored before a dated revocation.
+    if revoked and not (key.get("revoked_on") and stored_on and stored_on < key["revoked_on"]):
+        return ("revoked", "key_revoked")
+    if today > proof["valid_until"] or revoked:
+        # The signer's own date proves nothing about time. A storage record does.
+        if stored_on and stored_on <= proof["valid_until"]:
+            return ("verified", "ok_historical")
+        return ("expired", "credential_expired")
+    return ("verified", "ok")
+
+
+# --- Ed25519 verification (RFC 8032) ----------------------------------------------
+
+_P = 2**255 - 19
+_L = 2**252 + 27742317777372353535851937790883648493
+_D = -121665 * pow(121666, -1, _P) % _P
+_SQRT_M1 = pow(2, (_P - 1) // 4, _P)
+
+
+def _recover_x(y: int, sign: int):
+    if y >= _P:
+        return None
+    x2 = (y * y - 1) * pow(_D * y * y + 1, -1, _P) % _P
+    if x2 == 0:
+        return None if sign else 0
+    x = pow(x2, (_P + 3) // 8, _P)
+    if (x * x - x2) % _P:
+        x = x * _SQRT_M1 % _P
+    if (x * x - x2) % _P:
+        return None
+    return _P - x if (x & 1) != sign else x
+
+
+def _point_decode(data: bytes):
+    y = int.from_bytes(data, "little")
+    x = _recover_x(y & ((1 << 255) - 1), y >> 255)
+    y &= (1 << 255) - 1
+    return None if x is None else (x, y, 1, x * y % _P)
+
+
+def _point_add(p, q):
+    a = (p[1] - p[0]) * (q[1] - q[0]) % _P
+    b = (p[1] + p[0]) * (q[1] + q[0]) % _P
+    c = 2 * p[3] * q[3] * _D % _P
+    d = 2 * p[2] * q[2] % _P
+    e, f, g, h = b - a, d - c, d + c, b + a
+    return (e * f % _P, g * h % _P, f * g % _P, e * h % _P)
+
+
+def _point_mul(scalar: int, point):
+    result = _IDENTITY
+    while scalar:
+        if scalar & 1:
+            result = _point_add(result, point)
+        point = _point_add(point, point)
+        scalar >>= 1
+    return result
+
+
+def _point_equal(p, q) -> bool:
+    return (p[0] * q[2] - q[0] * p[2]) % _P == 0 and (p[1] * q[2] - q[1] * p[2]) % _P == 0
+
+
+_IDENTITY = (0, 1, 1, 0)
+_BASE = _point_decode((4 * pow(5, -1, _P) % _P).to_bytes(32, "little"))
+
+
+def ed25519_verify(public: bytes, message: bytes, signature: bytes) -> bool:
+    """Strict verification: canonical point encodings, S below the group order, no
+    small-order public key or R, and [S]B = R + [k]A without a cofactor."""
+    if len(public) != 32 or len(signature) != 64:
+        return False
+    a, r = _point_decode(public), _point_decode(signature[:32])
+    s = int.from_bytes(signature[32:], "little")
+    if a is None or r is None or s >= _L:
+        return False
+    if _point_equal(_point_mul(8, a), _IDENTITY) or _point_equal(_point_mul(8, r), _IDENTITY):
+        return False
+    k = int.from_bytes(hashlib.sha512(signature[:32] + public + message).digest(), "little") % _L
+    return _point_equal(_point_mul(s, _BASE), _point_add(r, _point_mul(k, a)))
+
+
+# --- storage receipts -------------------------------------------------------------
+
+RECEIPT_DOMAIN = b"civic-proof/v1/receipt\n"
+RECEIPT_FIELDS = {"v", "lookup", "sealed_sha256", "stored_on", "kid", "sig"}
+
+
+def receipt_signed_bytes(receipt: dict) -> bytes:
+    """Domain prefix followed by the RFC 8785 serialization of every member except `sig`."""
+    bound = {key: value for key, value in receipt.items() if key != "sig"}
+    return RECEIPT_DOMAIN + json.dumps(bound, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def receipt_date(receipt: dict, lookup: str, sealed: bytes, policy: dict):
+    """The day a receipt shows a sealed proof to have been stored, or None when the
+    receipt counts for nothing. Raises ValueError for an object that is not a receipt."""
+    if set(receipt) != RECEIPT_FIELDS:
+        raise ValueError("not a receipt")
+    if receipt["v"] != 1 or receipt["lookup"] != lookup or receipt["sealed_sha256"] != b64u(hashlib.sha256(sealed).digest()):
+        return None
+    key = next((k for k in policy.get("receipt_keys", []) if k["kid"] == receipt["kid"]), None)
+    # Receipts under a retired key keep counting; under a revoked key they do not.
+    if key is None or key["alg"] != "Ed25519" or key.get("status", "active") == "revoked":
+        return None
+    try:
+        public, signature = b64u_decode(key["public_key"]), b64u_decode(receipt["sig"])
+    except ValueError:
+        return None
+    return receipt["stored_on"] if ed25519_verify(public, receipt_signed_bytes(receipt), signature) else None
 
 
 # --- vector checks ---------------------------------------------------------------
@@ -271,6 +411,14 @@ def self_test():
     )
     assert sealed[:16].hex() == "bd6d179d3e83d43b9576579493c0e939", "XChaCha20 self-test"
     assert sealed[-16:].hex() == "c0875924c1c7987947deafd8780acf49", "XChaCha20-Poly1305 self-test"
+    # RFC 8032 section 7.1, test 2.
+    public = bytes.fromhex("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c")
+    signature = bytes.fromhex(
+        "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da"
+        "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00"
+    )
+    assert ed25519_verify(public, b"\x72", signature), "Ed25519 self-test"
+    assert not ed25519_verify(public, b"\x73", signature), "Ed25519 self-test, other message"
 
 
 def check_canonicalization(failures):
@@ -339,10 +487,12 @@ def check_sealing(failures):
 
 def check_proofs(failures):
     """Checks everything about the proof vectors that does not need BBS: each
-    stored proof opens under its marker, is a well-formed proof object, and its
-    digest matches the content whenever the vector says integrity holds."""
+    stored proof opens under its marker, is a well-formed proof object, its digest
+    matches the content whenever the vector says integrity holds, and the verdict
+    that follows from the dates and the trust policy is the expected one."""
     vectors = _load("proofs.json")
     resolver = vectors["resolver"]
+    policy = vectors["policy"]
     checked = 0
 
     def proof_for(marker: str):
@@ -355,28 +505,44 @@ def check_proofs(failures):
         except ValueError:
             return None
 
-    def check(name, content, marker, expect):
+    def check_genuine(name, content, proof, case, expect):
+        """A proof the vector says is genuine and covers the content."""
+        if proof_object_problem(proof) or proof["digest"] != b64u(digest(content)):
+            failures.append(f"proofs/{name}: digest does not match the content")
+        if len(b64u_decode(proof["proof"])) != 344 or len(b64u_decode(proof["nym"])) != 48:
+            failures.append(f"proofs/{name}: unexpected proof or tag length")
+        if proof["nym"] != expect["pseudonym"] or proof["signed_on"] != expect["signed_on"]:
+            failures.append(f"proofs/{name}: tag or signing day differs from the expectation")
+        if proof.get("scope", "day") != expect["pseudonym_scope"]:
+            failures.append(f"proofs/{name}: tag scope differs from the expectation")
+        verdict = judge(proof, policy, case["today"], case.get("stored_on"), case.get("expected_context"))
+        if verdict != (expect["status"], expect["reason"]):
+            failures.append(f"proofs/{name}: verdict {verdict}, expected {expect['status']}/{expect['reason']}")
+
+    def check(name, content, marker, case, expect):
         proof = proof_for(marker)
         if expect["integrity"]:
             if proof is None:
                 failures.append(f"proofs/{name}: proof does not open")
                 return
-            if not set(proof) <= PROOF_FIELDS or proof["digest"] != b64u(digest(content)):
-                failures.append(f"proofs/{name}: digest does not match the content")
-            if len(b64u_decode(proof["proof"])) != 344 or len(b64u_decode(proof["nym"])) != 48:
-                failures.append(f"proofs/{name}: unexpected proof or tag length")
-            if proof["nym"] != expect["pseudonym"] or proof["signed_on"] != expect["signed_on"]:
-                failures.append(f"proofs/{name}: tag or signing day differs from the expectation")
+            check_genuine(name, content, proof, case, expect)
         elif expect["reason"] == "content_mismatch":
             if proof is None or proof["digest"] == b64u(digest(content)):
                 failures.append(f"proofs/{name}: expected a digest mismatch")
+        elif expect["reason"] == "context_mismatch":
+            # A genuine proof offered where another context, or none, is expected.
+            verdict = None if proof is None else judge(proof, policy, case["today"], case.get("stored_on"), case.get("expected_context"))
+            if verdict != ("invalid", "context_mismatch"):
+                failures.append(f"proofs/{name}: verdict {verdict}, expected a context mismatch")
         elif expect["reason"] in ("proof_not_found", "proof_unreadable"):
             if proof is not None and expect["reason"] == "proof_not_found":
                 failures.append(f"proofs/{name}: expected no stored proof")
+            if proof is not None and expect["reason"] == "proof_unreadable" and proof_object_problem(proof) is None:
+                failures.append(f"proofs/{name}: expected an unreadable proof")
 
     for case in vectors["cases"]:
         if case.get("source", "resolver") == "resolver":
-            check(case["name"], case["content"], case["marker"], case["expect"])
+            check(case["name"], case["content"], case["marker"], case, case["expect"])
         checked += 1
     for document in vectors["documents"]:
         segments, tail = signed_segments(document["text"])
@@ -384,15 +550,35 @@ def check_proofs(failures):
             failures.append(f"proofs/documents/{document['name']}: segmentation differs")
             continue
         for index, ((marker, content), expect) in enumerate(zip(segments, document["expect"])):
-            check(f"documents/{document['name']}[{index}]", content, marker, expect)
+            check(f"documents/{document['name']}[{index}]", content, marker, document, expect)
         checked += 1
     for case in vectors["exported"]:
+        if bool(case.get("expect_error")) != (proof_object_problem(case["proof"]) is not None):
+            failures.append(f"proofs/exported/{case['name']}: well-formedness differs from the expectation")
         if not case.get("expect_error") and case["expect"]["integrity"]:
-            if case["proof"]["digest"] != b64u(digest(case["content"])):
-                failures.append(f"proofs/exported/{case['name']}: digest does not match the content")
+            check_genuine(f"exported/{case['name']}", case["content"], case["proof"], case, case["expect"])
         if "presentation_header" in case:
             if presentation_header(case["proof"]) != case["presentation_header"].encode("utf-8"):
                 failures.append(f"proofs/exported/{case['name']}: presentation header differs")
+        checked += 1
+    return checked
+
+
+def check_receipts(failures):
+    """Storage receipts: the signed bytes, and which receipts a verifier may rely on."""
+    vectors = _load("proofs.json")
+    checked = 0
+    for case in vectors["receipts"]:
+        name = f"receipts/{case['name']}"
+        try:
+            got = receipt_date(case["receipt"], case["lookup_id"], b64u_decode(case["sealed"]), vectors["policy"])
+        except ValueError:
+            got = ValueError
+        expected = ValueError if case.get("expect_error") else case["expect_stored_on"]
+        if got != expected:
+            failures.append(f"{name}: got {got}, expected {expected}")
+        if "signed_bytes" in case and receipt_signed_bytes(case["receipt"]) != case["signed_bytes"].encode("utf-8"):
+            failures.append(f"{name}: signed bytes differ")
         checked += 1
     return checked
 
@@ -410,7 +596,7 @@ def main(argv):
         return 2
     self_test()
     failures, total = [], 0
-    for check in (check_canonicalization, check_markers, check_sealing, check_proofs):
+    for check in (check_canonicalization, check_markers, check_sealing, check_proofs, check_receipts):
         total += check(failures)
     for failure in failures:
         print("FAIL", failure)

@@ -58,7 +58,7 @@ function check(name, result, expect) {
     else assert.deepEqual(result[key], expected, `${name}: ${key}`);
   }
   if (!result.integrity) {
-    for (const key of ['claim', 'claim_label', 'issuer', 'issuer_name', 'jurisdiction', 'signed_on', 'valid_until', 'pseudonym']) {
+    for (const key of ['claim', 'claim_label', 'issuer', 'issuer_name', 'jurisdiction', 'signed_on', 'valid_until', 'pseudonym', 'pseudonym_scope']) {
       assert.equal(result[key], undefined, `${name}: ${key} reported without integrity`);
     }
     assert.equal(result.demo_issuer, false, name);
@@ -86,8 +86,14 @@ test('proof vectors', () => {
     return JSON.parse(core.verify(content, marker, kind, kind === 'found' ? sealed : undefined, policy, c.today, c.stored_on, c.expected_context));
   };
 
-  assert.ok(vectors.cases.length >= 30);
+  assert.ok(vectors.cases.length >= 50);
   for (const c of vectors.cases) check(c.name, verify(c.content, c.marker, c.source, c), c.expect);
+  // A day tag is shared within a day, a lasting tag within a context, across months.
+  const tag = (name) => vectors.cases.find((c) => c.name === name).expect.pseudonym;
+  assert.equal(tag('verified'), tag('pseudonym-same-day'));
+  assert.notEqual(tag('verified'), tag('pseudonym-next-day'));
+  assert.equal(tag('lasting-tag'), tag('lasting-tag-next-month'));
+  assert.notEqual(tag('lasting-tag'), tag('lasting-tag-other-context'));
 
   for (const doc of vectors.documents) {
     const segments = JSON.parse(core.signed_segments(doc.text));
@@ -101,6 +107,26 @@ test('proof vectors', () => {
     if (c.expect_error) assert.throws(run, undefined, c.name);
     else check(c.name, run(), c.expect);
   }
+});
+
+test('storage receipt vectors', () => {
+  const vectors = load('proofs.json');
+  const policy = JSON.stringify(vectors.policy);
+  assert.ok(vectors.receipts.length >= 10);
+  for (const c of vectors.receipts) {
+    // A malformed receipt and one that counts for nothing both yield no date.
+    const day = core.receipt_date(JSON.stringify(c.receipt), c.lookup_id, c.sealed, policy);
+    assert.equal(day ?? null, c.expect_stored_on, c.name);
+  }
+  // The date a receipt yields is what carries a proof past its credential's month.
+  const [receipt] = vectors.receipts;
+  const main = vectors.cases.find((c) => c.name === 'ten-years-later');
+  const sealed = vectors.resolver[core.lookup_id(main.marker)];
+  assert.equal(sealed, receipt.sealed);
+  const storedOn = core.receipt_date(JSON.stringify(receipt.receipt), receipt.lookup_id, sealed, policy);
+  const verify = (day) => JSON.parse(core.verify(main.content, main.marker, 'found', sealed, policy, main.today, day, undefined));
+  assert.equal(verify(storedOn).reason, 'ok_historical');
+  assert.equal(verify(undefined).reason, 'credential_expired');
 });
 
 test('enrollment starts with a fresh commitment each time', () => {

@@ -19,19 +19,24 @@ client, issuer and resolver. Each threat is marked:
    authorized, and the authorizer held a credential for the stated claim from an
    issuer the reader's client trusts.
 2. **The signer's pseudonymity.** Signing must not reveal the signer's legal
-   identity, and must not make two of their messages linkable to each other or to
-   their enrollment, beyond what the platform and the text already reveal.
+   identity, and must not make their messages linkable to each other or to their
+   enrollment beyond the links the design states: one pseudonym's public messages
+   of one day, and one pseudonym's messages for one platform that asked for a
+   lasting identity.
 3. **The standing of everyone else.** People who do not or cannot sign must not be
    made to look suspect. A failure of infrastructure must not look like forgery.
 4. **The holder's control.** Nothing is signed without the holder's approval of
    the exact text.
+5. **The record.** What verified once must keep verifying after the credential,
+   the pseudonym and the wallet are gone, and must not start verifying after the
+   fact for a proof that did not exist in time.
 
 ## 2. Who is trusted for what
 
 | Party | Trusted to | Not trusted to |
 |---|---|---|
-| Identity broker and issuer | Enroll only eligible people; keep the signing key secret; apply the validity schedule | Stay ignorant of who enrolled (it knows); link enrollments to messages (it should not be able to) |
-| Resolver | Stay available; report the day a proof was first stored | Read proofs; learn who said what; decide validity |
+| Identity broker and issuer | Enroll only eligible people; keep the signing key secret; apply the validity schedule; hold a person to one pseudonym at a time and the yearly limit | Stay ignorant of who enrolled or when a wallet renews (it knows); link enrollments to messages (it should not be able to) |
+| Resolver | Stay available; state truthfully, in a signed receipt, the day a proof was first stored; keep its receipt key secret | Read proofs; learn who said what; decide validity |
 | Platform | Nothing | Preserve text, markers or layout |
 | The page a message appears on | Nothing | Leave the extension's interface alone or describe it honestly |
 | Reader's client | Run the verification honestly and show its result faithfully | — |
@@ -58,44 +63,58 @@ client uses controls what that client calls verified.
 | F11 | Make text look different from what is signed using invisible, bidirectional or look-alike characters | Reduced | The digest covers code points, so signer and reader are bound to the same ones. The signing client warns about invisible and bidirectional characters before approval. Look-alike letters from other scripts are not flagged. Fonts and rendering differ between devices. |
 | F12 | Draw a fake "verified" badge on a page | Open | A page can imitate the extension's badge pixel for pixel; a closed shadow root keeps the page out of the real one but does not stop imitation. The toolbar popup, which a page cannot draw into, offers a paste-and-check. Trustworthy in-page indication needs browser or platform support. |
 | F13 | Have the resolver return something else | Addressed | The lookup identifier is authenticated data of the seal, so another marker's proof does not open. Whatever a resolver returns, the result is `unavailable` at worst; a property test checks that arbitrary resolver data never yields `invalid` or `verified`. |
-| F14 | Have the resolver backdate a proof so an expired credential reads as historically valid | Open | Clients trust the resolvers named in their policy for the storage day. There is no independent timestamp. |
-| F15 | Weakness in the cryptographic construction or its implementation | Open | BBS and blind BBS are Internet-Drafts. The library has not been audited for this use, and neither has this composition. |
+| F14 | Have the resolver backdate a proof so that an expired or stolen credential reads as historically valid | Open | A verifier relies on a storage day only from a receipt signed by a key in its policy, bound to the exact sealed bytes and lookup identifier. That stops everyone except the resolver itself and a thief of its key. There is no independent timestamp. |
+| F15 | Weakness in the cryptographic construction or its implementation | Open | BBS, blind BBS and the pseudonym extension are Internet-Drafts. The library has not been audited for this use, and neither has this composition. |
+| F16 | Forge, redate or reuse a receipt | Addressed | A receipt is an Ed25519 signature over its own fields. A changed day, a receipt offered for other bytes or another identifier, an unlisted key and a revoked key all yield no storage day, and the proof then reads `expired`. Vectors cover each. |
+| F17 | Pass a bare storage date to a verifier | Addressed | A verifier whose policy lists receipt keys ignores the unsigned `X-Stored-On` header. |
+| F18 | An old proof stops verifying because its issuer or resolver moved to new keys | Reduced | Keys that stop signing are listed as `retired` and keep verifying what they signed. A revoked issuer key with a stated day keeps the proofs stored before it. This depends on the policy's maintainers keeping old keys listed. |
+| F19 | A proof becomes unverifiable because the resolver is gone or the signer withdrew it | Reduced | Anyone who holds the marker can keep the sealed proof and its receipt, and verify from that copy offline. Nobody is obliged to. A proof that only the resolver held is lost with it. |
+| F20 | The cryptography is broken years later, and old proofs can be forged with old dates | Open | A forged proof would still need a receipt from the time. A forged receipt needs the resolver key or a break of Ed25519. Neither BBS nor Ed25519 resists a large quantum computer. |
 
 ## 4. Identifying or tracking the signer
 
 Unlinkability here is a property of the proof values only. It is a design goal
-that has been tested at that level, and nothing more. Since proofs carry a
-pseudonym tag for their signing day, it also has one deliberate exception, P2.
+that has been tested at that level, and nothing more. It rests on the decisional
+Diffie-Hellman assumption in the group the tags live in. Proofs carry a pseudonym
+tag, so it also has two deliberate exceptions, P2 and P10.
 
 | # | Threat | Status | Control and remainder |
 |---|---|---|---|
 | P1 | The proof reveals who signed | Addressed | A proof discloses the claim, issuer, key and the credential's validity dates. No name, CPR number, eID identifier or account. A test inspects published proofs for the test identity's data. |
-| P2 | Two proofs from one credential are linked by their contents | By design within one day; addressed beyond it | Every proof carries a tag shared by all messages the same pseudonym signs that day, so that platforms can count them. Anyone can link those messages, on any platform. Tags of different days, of a person's different pseudonyms, and of different application contexts are unrelated, and each proof is otherwise freshly randomized. A person who needs two same-day activities kept apart has to use two pseudonyms. |
-| P3 | The issuer links a proof to an enrollment | Reduced | Issuance is blind: the issuer never sees the holder secret or the final signature, and keeps neither commitments nor signatures. It is not contacted at signing or verification. It still knows who enrolled and when. |
-| P4 | Small anonymity set | Open | The set is everyone who enrolled with the same issuer, claim and validity period. Early on, or for a rare claim, that is few people. One period per calendar year makes it as large as the schedule allows: everyone who enrolled that year. |
+| P2 | Two proofs from one pseudonym are linked by their contents | By design within one day; addressed beyond it | Every public proof carries a tag shared by all messages the same pseudonym signs that day, so that platforms can count them. Anyone can link those messages, on any platform. Tags of different days and of different application contexts are unrelated, and each proof is otherwise freshly randomized. A person has one pseudonym at a time, so two same-day public activities cannot be kept apart. |
+| P3 | The issuer links a proof to an enrollment | Reduced | Issuance is blind: the issuer never sees the holder's part of the pseudonym secret or the final signature. It is not contacted at signing or verification. It knows who enrolled, sees each wallet once a month, and at each renewal sees a tag that is scoped to the issuer and matches no tag shown anywhere else. |
+| P4 | Small anonymity set | Open | The set is everyone who holds a credential from the same issuer for the same claim and month. Early on, or for a rare claim, that is few people. One period per calendar month for everybody makes it as large as the schedule allows. |
 | P5 | The resolver learns who said what | Reduced | It stores ciphertext under an identifier derived one-way from the marker's secret, records only the storage day and keeps no access log. But anyone who sees a published marker can compute its identifier, and a resolver that chose to log could tie the network address that uploaded an entry to the public message. No proxy, batching or oblivious relay is implemented. |
 | P6 | The resolver learns who reads what | Open | A lookup tells the resolver that some address is looking at a given marker. The extension caches results; that is all. |
 | P7 | Guessing short messages from stored digests | Addressed | Digests are inside the sealed proof. Someone with only the resolver's data cannot test guesses. Someone with the marker has the message anyway. |
 | P8 | Timing correlation between enrollment, upload and posting | Open | The proof carries a day, not a time. A network observer, or a resolver and platform comparing notes, can still correlate by time. |
 | P9 | The platform account, writing style or the content itself identifies the signer | Out of scope | The protocol adds no identifier. It removes none either. |
-| P10 | A lasting identifier that tracks a person | Addressed | There is none. The only shared value is the day tag, which changes every day and differs per pseudonym and per application context. The cost is that the protocol cannot show that two voices are two people (A2). |
-| P11 | A public, permanent record of who authorized what | Reduced | Proofs are not published in a log. A signer can withdraw a proof with a token only they hold; the resolver then answers "withdrawn" and keeps nothing but the reservation. Copies already fetched cannot be recalled. |
+| P10 | A lasting identifier that tracks a person | By design on one platform; addressed across platforms | A platform that asks for it sees one tag per pseudonym for as long as the pseudonym lasts. That is what one profile per person, one review per product and a ban that holds require. The tag is scoped to that platform's context: two platforms, or two products, see unrelated tags and cannot join them. The person ends the link by changing pseudonym. The signing client must show the context before approval. |
+| P11 | A public, permanent record of who authorized what | Reduced | Proofs are not published in a log. A signer can withdraw a proof with a token only they hold; the resolver then answers "withdrawn" and keeps nothing but the reservation. Copies already fetched cannot be recalled, and a kept copy still verifies. Long-term verifiability and withdrawal pull in opposite directions; this design lets the signer empty the resolver and no more. |
+| P12 | A platform obtains the tag a wallet shows its issuer, and the two compare notes | Addressed | Renewal proofs use a context reserved for the protocol. A wallet refuses to sign under any context beginning `civic-proof/` when asked by a platform or a user. A test covers every signing entry point. |
+| P13 | Two platforms choose the same context string and join their users | Open | Nothing ties a context to the platform that uses it. A context should start with a domain the platform controls; no client enforces that yet. |
+| P14 | The issuer learns usage patterns from renewals | Reduced | It sees that a wallet renewed and when, once a month. It does not see whether, where or how much the wallet signs. Renewals are not proxied or batched. |
+| P15 | A platform asks for a lasting tag where a day tag would do | Open | The signing client shows the binding in the approval window. Nothing stops a platform from making signing conditional on it. |
 
 ## 5. Abuse of credentials
 
 | # | Threat | Status | Control and remainder |
 |---|---|---|---|
-| A1 | Theft of the credential from the device | Open | The extension keeps the credential in extension storage without hardware protection or a passphrase. Malware with access to the browser profile can copy it and sign until it expires, which with yearly validity is up to fifteen months. This is the main cost of the long period. |
-| A2 | One person appearing as many, or flooding a platform with verified messages | Reduced | A credential is one pseudonym and the issuer gives a person at most five a year. The day tag lets a platform count each pseudonym's signed messages and limit them, so one person is bounded at five times the platform's daily limit. Within that bound one person's pseudonyms are indistinguishable from several people's. |
+| A1 | Theft of the credential from the device | Reduced | The extension keeps the wallet in extension storage without hardware protection or a passphrase. Malware with access to the browser profile can copy it. A copied credential signs until the end of its month. A copied wallet can also renew, in competition with the real one: only one of them gets each month's credential, and the other's renewal is refused. The person ends it by signing in again, which retires the old token. Nothing alerts them, and until then the thief speaks under the person's pseudonym. |
+| A2 | One person appearing as many, or flooding a platform with verified messages | Reduced | A person holds one valid pseudonym on any day. The day tag lets a platform count its signed messages and limit them, so one person is bounded at the platform's daily limit. Over a year a person can appear under at most three pseudonyms on one platform, one after another. |
 | A12 | Dating a signature to another day to get a fresh tag and escape the count | Reduced | The tag is scoped to the date the signer states, so a platform counts a proof only if that date is the day it received the message. Anything else is shown with its date and not counted, and signed-only threads refuse it. A message first published on another platform that same day cannot be told apart from one posted only here, which is harmless: it counts here too. |
-| A3 | Lending, selling or sharing a credential | Open | Nothing prevents it, and a shared credential lasts until it expires, up to fifteen months. |
-| A4 | A credential outliving the holder's eligibility | Reduced | Credentials last at most fifteen months and there is no per-credential revocation. That is tolerable for civil registration, which almost never changes, and not for claims that do. |
-| A5 | Issuer key compromise | Reduced | The policy can mark a key revoked, after which its proofs read `revoked`. Proofs made with a stolen key before that are indistinguishable from honest ones. |
+| A3 | Lending, selling or sharing a credential | Reduced | Nothing prevents it. A shared credential lasts until its month ends, and whoever shares a wallet shares the one pseudonym, the daily limit and every lasting identity with it. |
+| A4 | A credential outliving the holder's eligibility | Reduced | A credential lasts a month, but eligibility is checked only at sign-in, once per enrollment period of up to fifteen months, and there is no per-credential revocation. That is tolerable for civil registration, which almost never changes, and not for claims that do. An issuer told of a change could stop renewing; the reference issuer has no such input. |
+| A5 | Issuer key compromise | Reduced | The policy can mark a key revoked, after which its proofs read `revoked`, except those a receipt shows were stored before the stated day of revocation. Proofs made with a stolen key before that day and stored in time are indistinguishable from honest ones. |
 | A6 | Signing without the holder's approval | Reduced | Every signature needs a click in a window the extension owns, which shows the exact text and enables its button after a short delay. The page's own scripts cannot click it, and a synthetic click on the in-page Sign control is ignored. A user who approves without reading is not protected. |
 | A7 | A page gets a signature on text other than what the user sees in the compose field | Reduced | The approval window shows the text that will be signed, as text. If the draft changed while it was open, the marker is not inserted. If a page publishes other text with the marker anyway, it fails verification. |
 | A8 | A malicious page drives the wallet through the content script | Reduced | From a content script the wallet accepts only requests to open an approval window, to canonicalize and to verify. Everything else is accepted only from the extension's own pages. Content scripts run only on the two demo platforms and on sites the user enabled. |
 | A9 | A compromised extension or dependency | Open | It would hold the credential and could sign anything. Controls today are a small permission set, no remote code and a strict content security policy. Signed, reproducible releases and dependency review are not in place. |
 | A10 | Flooding the resolver | Open | Uploads are unauthenticated and limited only by a size cap and a total entry cap. There is no rate limiting. |
+| A13 | A wallet changes pseudonym without asking, to get more than its share | Reduced | The issuer cannot see a change when it happens, because issuance is blind. It sees it at the wallet's next renewal, when the tag the wallet shows no longer matches. The change is then counted, or the renewal refused. The gain is at most one month of one extra pseudonym, after which the wallet is cut off until the person signs in again. |
+| A14 | Evading a ban by changing pseudonym | Reduced | A lasting tag holds until the person changes pseudonym, which is possible from the next month and three times a year. A platform that needs more than that needs something this protocol does not give. |
+| A15 | Theft or guessing of a renewal token | Reduced | A token is 32 random bytes and is sent only to the issuer. Without the wallet's latest credential it renews nothing: every renewal needs a proof made with that credential over a fresh challenge. |
+| A16 | A malicious issuer hands one person several pseudonyms, or tracks one | Open | The issuer is trusted for the limits it enforces. It can issue more than the rules allow. It cannot compute a holder's tags, because it never learns the holder's part of the secret. |
 | A11 | Squatting on a marker's storage slot | Addressed | The slot is derived from a 128-bit secret that is public only once the message is. Entries are write-once and withdrawn slots stay reserved. |
 
 ## 6. Harm to people who are not signing
@@ -114,6 +133,9 @@ pseudonym tag for their signing day, it also has one deliberate exception, P2.
 * Protection of issuer keys, key ceremonies, and a governed, signed trust policy.
 * Hardware-backed or passphrase-protected credential storage, user presence, recovery.
 * Network privacy toward the resolver, and resolver operations: retention, abuse limits, deletion duties.
+* Independent evidence of time for receipts, such as a transparency log, and a plan for keeping old proofs sound as algorithms age.
+* A rule for naming contexts, so that a lasting identity belongs to one platform.
+* Durable, protected storage for the issuer's ledger, which this prototype keeps in memory.
 * A data-protection impact assessment and a rights-impact assessment.
 * Accessibility review of the signing and verification interfaces.
 * Signed, reproducible extension releases.

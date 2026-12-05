@@ -66,6 +66,16 @@ pub const TEST_IDENTITIES: &[TestIdentity] = &[
         },
     },
     TestIdentity {
+        id: "erik",
+        display_name: "Erik Mønstermand",
+        note: "Has a CPR number · assurance: substantial",
+        assertion: BrokerAssertion {
+            subject: "mock-sub-9a4e02d7-erik",
+            assurance: Assurance::Substantial,
+            has_cpr: true,
+        },
+    },
+    TestIdentity {
         id: "bo",
         display_name: "Bo Eksempel",
         note: "Has a CPR number · assurance: low (too low: issuance is refused)",
