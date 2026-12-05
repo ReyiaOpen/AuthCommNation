@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 352" role="img" aria-labelledby="t d">
+  <title id="t">How Civic Proof works, in three steps</title>
+  <desc id="d">Step 1: sign in once a year with MitID. Step 2: sign a message on your own device. Step 3: anyone can check it. MitID and the issuer are not involved in steps 2 and 3.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .title { font-size: 17px; font-weight: 700; }
+    .body { font-size: 15px; }
+    .num { font-size: 16px; font-weight: 700; fill: #ffffff; }
+    .card { fill: #ffffff; stroke: #cdd6d3; stroke-width: 1.5; }
+    .icon { fill: none; stroke: #1b4b8f; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .arrow { fill: none; stroke: #55655f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <rect width="800" height="352" rx="14" fill="#f3f6f5"/>
+
+  <rect class="card" x="24" y="24" width="232" height="212" rx="12"/>
+  <circle cx="60" cy="62" r="17" fill="#14201d"/>
+  <text class="num" x="60" y="67.5" text-anchor="middle">1</text>
+  <g class="icon" transform="translate(190 42)">
+    <rect x="0" y="4" width="46" height="32" rx="5"/>
+    <circle cx="13" cy="16" r="4.5"/>
+    <path d="M5.5 29c1.5-5 13.5-5 15 0"/>
+    <path d="M27 15h12M27 23h9"/>
+  </g>
+  <text class="title" x="44" y="116">Sign in once a year</text>
+  <text class="body" x="44" y="146">With MitID. The issuer</text>
+  <text class="body" x="44" y="168">learns one thing: that</text>
+  <text class="body" x="44" y="190">you have a CPR number.</text>
+
+  <path class="arrow" d="M261 130h17m-6-6l6 6l-6 6"/>
+
+  <rect class="card" x="284" y="24" width="232" height="212" rx="12"/>
+  <circle cx="320" cy="62" r="17" fill="#14201d"/>
+  <text class="num" x="320" y="67.5" text-anchor="middle">2</text>
+  <g class="icon" transform="translate(450 42)">
+    <path d="M5 2h36a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H19l-9 8v-8H5a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z"/>
+    <path d="M9 12h28M9 20h12"/>
+    <rect x="26" y="17" width="12" height="7" rx="2" fill="#1b4b8f"/>
+  </g>
+  <text class="title" x="304" y="116">Sign a message</text>
+  <text class="body" x="304" y="146">Your own device adds a</text>
+  <text class="body" x="304" y="168">short code to the text.</text>
+  <text class="body" x="304" y="190">Nobody else is asked.</text>
+
+  <path class="arrow" d="M521 130h17m-6-6l6 6l-6 6"/>
+
+  <rect class="card" x="544" y="24" width="232" height="212" rx="12"/>
+  <circle cx="580" cy="62" r="17" fill="#14201d"/>
+  <text class="num" x="580" y="67.5" text-anchor="middle">3</text>
+  <g class="icon" transform="translate(712 42)">
+    <circle cx="18" cy="18" r="15"/>
+    <path d="M29 29l12 12"/>
+    <path d="M11 18.5l5 5l9-10"/>
+  </g>
+  <text class="title" x="564" y="116">Anyone can check</text>
+  <text class="body" x="564" y="146">On any website: is the</text>
+  <text class="body" x="564" y="168">text unchanged, and did</text>
+  <text class="body" x="564" y="190">a registered person</text>
+  <text class="body" x="564" y="212">approve it?</text>
+
+  <rect x="24" y="256" width="752" height="72" rx="12" fill="#dde8f6"/>
+  <text class="body" x="400" y="286" text-anchor="middle" font-weight="700">MitID is used once a year, to get the credential.</text>
+  <text class="body" x="400" y="309" text-anchor="middle">After that, signing and checking happen without MitID and without the issuer.</text>
+</svg>
