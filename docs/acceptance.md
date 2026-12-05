@@ -83,11 +83,13 @@ the records are anonymous in the legal sense.
 | The issuer sends a phone back only to the app's own address | Issuer test `redirect_uri_allowlist` |
 | The same wallet works when driven from Kotlin and from Swift, with the storage written in that language | 6 Kotlin tests in `mobile/kotlin` and 6 Swift tests in `mobile/swift`, run by `scripts/test-mobile-bindings.sh` against a running issuer and proof store |
 | Each app's model, which is the app without its screens, signs, checks, reopens and recovers | 4 tests in `mobile/android`, 4 in `mobile/swift` (`CivicProofKitTests`) |
+| The Android app's screens do what they should: nothing is signed before the exact text is approved, a signed message checks as verified and is marked as a demo, an altered one is refused | 2 tests in `mobile/android` (`ScreensTest`) that draw and tap the real screens on a computer |
 | The Android app builds, with the core for three kinds of phone processor inside | `scripts/build-android.sh`: lint without findings and an installable file |
 
 What this evidence does not show: **neither app has been started**, on a phone
-or on an emulator. The tests of the apps' models run on a computer, and no test
-touches a screen. The iPhone app's screens and its Keychain storage have never
+or on an emulator. The tests of the apps' models and of the Android screens run
+on a computer, with the phone's secure storage replaced by memory. The iPhone
+app's screens and its Keychain storage have never
 been compiled, because that needs a Mac. The Android Keystore storage has been
 compiled and never run. The sign-in has been tested without a browser. Nothing
 asks for a fingerprint or a face before signing. The TestFlight workflow has

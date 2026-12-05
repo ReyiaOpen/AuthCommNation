@@ -44,9 +44,16 @@ android {
     }
 
     testOptions {
+        // The screens are tested on this computer too, which needs the app's resources.
+        unitTests.isIncludeAndroidResources = true
         unitTests.all {
-            // The tests of the app's model run on this computer and load the core built for it.
+            // The tests run on this computer and load the core built for it.
             it.systemProperty("jna.library.path", repository.resolve("target/debug").path)
+            // Where the test of the screens saves its pictures.
+            it.systemProperty("civicproof.screens", layout.buildDirectory.dir("screens").get().asFile.path)
+            it.systemProperty("roborazzi.test.record", "true")
+            // The test of the screens fetches a copy of Android to draw with, from the same mirror.
+            it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
             it.outputs.upToDateWhen { false }
             it.testLogging { events("passed", "failed", "skipped") }
         }
@@ -80,4 +87,12 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     // JNA with the libraries for this computer, for the tests.
     testImplementation("net.java.dev.jna:jna:5.17.0")
+    // The screens, drawn and driven on this computer without a phone or an emulator.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.50.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.50.0")
+    testImplementation(platform("androidx.compose:compose-bom:2025.10.00"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

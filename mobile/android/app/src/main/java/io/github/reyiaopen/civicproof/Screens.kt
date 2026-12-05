@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -127,7 +128,13 @@ fun CivicProofApp(model: WalletModel, incoming: StateFlow<Incoming?>, onIncoming
             bottomBar = {
                 NavigationBar {
                     listOf("Write" to "✎", "Check" to "✓", "Wallet" to "◍").forEachIndexed { index, (label, glyph) ->
-                        NavigationBarItem(selected = tab == index, onClick = { tab = index }, icon = { Text(glyph) }, label = { Text(label) })
+                        NavigationBarItem(
+                            selected = tab == index,
+                            onClick = { tab = index },
+                            icon = { Text(glyph) },
+                            label = { Text(label) },
+                            modifier = Modifier.testTag("tab-$label"),
+                        )
                     }
                 }
             },
@@ -290,7 +297,11 @@ private fun CheckScreen(state: UiState, model: WalletModel, text: String, onText
         modifier = Modifier.fillMaxWidth(),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(enabled = text.isNotBlank() && !state.busy, onClick = { scope.launch { model.check(text) } }) { Text("Check") }
+        Button(
+            enabled = text.isNotBlank() && !state.busy,
+            onClick = { scope.launch { model.check(text) } },
+            modifier = Modifier.testTag("check-button"),
+        ) { Text("Check") }
         OutlinedButton(onClick = { onText(clipboardText(context)) }) { Text("Paste") }
     }
     Text("You can also share a post to Civic Proof from another app.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)

@@ -20,6 +20,17 @@ and nothing in them is connected to MitID.
   credentials inside the app. What it signs can then be checked on that phone
   only.
 
+## What it looks like
+
+<p>
+<img src="images/android/approve.png" width="30%" alt="The Android app asks: Sign exactly this text? It shows the text, and the buttons Cancel and Approve and sign">
+<img src="images/android/signed.png" width="30%" alt="The Android app shows the signed message with its code, and the buttons Copy and Share">
+<img src="images/android/verified.png" width="30%" alt="The Android app shows a checked message as Verified, marked DEMO, with the issuer, the day and the tag">
+</p>
+
+These are the Android app's real screens, drawn on a computer by the test that
+taps through them. They are not photographs of a phone.
+
 ## What the apps do
 
 | | Android | iPhone |
@@ -177,9 +188,10 @@ never been run.
 | The same wallet from Kotlin | Tested on a computer's JVM, with the storage written in Kotlin |
 | The same wallet from Swift | Tested on Linux, with the storage written in Swift |
 | The Android app's model | Tested on a computer. This is the app without its screens |
+| The Android app's screens | Drawn and tapped on a computer by a test: get a credential, write, approve, sign, check, see an altered text refused, and sign text selected in another app. No phone or emulator is involved |
 | The iPhone app's model | Tested on Linux. The same |
 | The shared core compiled for Android phones | Done, for three kinds of processor |
-| The Android app | Built into an installable file, and checked by Android's lint. **Never started** |
+| The Android app | Built into an installable file, and checked by Android's lint. **Never started on a device** |
 | The shared core compiled for iPhone | Not done here. It needs a Mac |
 | The iPhone app's screens and Keychain storage | Written. **Never compiled**, because that needs a Mac |
 | Either app on a phone or an emulator | Not done |

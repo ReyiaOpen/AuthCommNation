@@ -33,7 +33,14 @@ jobs:
     name: Core from Kotlin and Swift, and the Android app
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses Git's SHA-256 format, which actions/checkout@v4 could not
+      # fetch. A plain clone works.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -56,7 +63,14 @@ jobs:
     name: iPhone app, built for the simulator
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses Git's SHA-256 format, which actions/checkout@v4 could not
+      # fetch. A plain clone works.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
       - name: Rust for iPhone
         run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
       - name: XcodeGen
