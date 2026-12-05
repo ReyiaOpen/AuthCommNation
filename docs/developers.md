@@ -19,6 +19,8 @@ repository. For what Civic Proof is and why, start with the
 | [`spec/threat-model.md`](../spec/threat-model.md) | What is defended, what is not, and what is still open |
 | [`spec/emergency-integration.md`](../spec/emergency-integration.md) | The path from this demonstrator to emergency communications (Reyia) |
 | [`docs/acceptance.md`](acceptance.md) | The paper's prototype acceptance criteria and the evidence for each |
+| [`docs/society.md`](society.md) | What it could and could not do for public debate, and the risks it brings |
+| [`docs/other-countries.md`](other-countries.md) | What another country would bring, what it could reuse, and where to hesitate |
 | [`docs/mitid-integration.md`](mitid-integration.md) | What connecting to MitID would take, what sign-ins cost, and why one sign-in a year is enough |
 | [`test-vectors/`](../test-vectors/) | Vectors and an independent Python reference implementation |
 | `crates/civic-proof-core` | The protocol in Rust; no network I/O |

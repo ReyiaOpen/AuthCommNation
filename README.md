@@ -24,6 +24,29 @@ I think Denmark needs a broader discussion about digital sovereignty.
 > sign-in is a stand-in with made-up people, and nobody outside the project has
 > reviewed the security. It shows that the idea works. It is not ready for use.
 
+## What it could help with
+
+![Today one person can look like a crowd. With signed messages each registered person counts once](docs/images/problems.svg)
+
+Civic Proof helps where the trouble is not knowing whether a voice is a real
+person, or how many people are really speaking.
+
+| Problem today | What changes | What it does not fix |
+|---|---|---|
+| **Fake crowds.** One person, company or state runs thousands of accounts, and AI can now write for all of them. In 2017, nearly 18 of the 22 million comments sent to one US regulator were fake. | A signed message comes from a registered person, and each person has one pseudonym. A crowd of signed voices is a crowd of people. | Fake accounts can still post without a signature. |
+| **Altered quotes.** Words are changed and passed on. | Change one word and the check fails. | Pictures, sound and video. |
+| **Fake reviews.** Banned in the EU and the US, and still common. | A site can hold everyone to one review per product. | A real person can still write a dishonest review. |
+| **People leaving the debate.** Danish studies find that many hold back because of the tone, young people and women most. | Those who run a debate can limit how much one person posts, and a ban holds. | It makes nobody kinder. |
+| **Flooded consultations.** Public hearings and inboxes filled with messages from no one. | An authority can count people instead of messages, without collecting names. | It shows a CPR number, not citizenship or an address. |
+
+It never decides what is true. A registered person can be wrong, can lie, and
+can sign text that a machine wrote. What changes is that a real person stands
+behind the words, and that each person counts once.
+
+It also carries risks. The largest is that messages without a signature begin to
+look suspect, and that people who cannot sign are pushed out. More in
+[What it could do for public debate](docs/society.md).
+
 ## How it works
 
 ![Three steps: sign in once a year, sign a message on your own device, anyone can check it](docs/images/how-it-works.svg)
@@ -144,6 +167,38 @@ million people.
 These figures come from public price lists found by search. They have not been
 confirmed with MitID. See [the MitID assessment](docs/mitid-integration.md).
 
+## Other countries
+
+![Each country brings its own login and its own fact. Everything else is shared](docs/images/other-countries.svg)
+
+Civic Proof is not tied to Denmark. Three things are national. Everything else
+is shared.
+
+| National | Shared by everyone |
+|---|---|
+| The login. In Denmark, MitID | The code, and how it is checked |
+| The fact that is confirmed. In Denmark, having a CPR number | The browser extension, the checker and the other tools |
+| The body that issues credentials, and the law it works under | The privacy rules: one pseudonym at a time, and no identity in the proof |
+
+A country needs four things: a trusted digital login, a register that can answer
+yes or no, a legal basis, and an issuer that people have reason to trust.
+Sweden, Norway, Finland and Estonia have the first two. Germany's identity card
+already gives each service its own pseudonym. The EU's digital identity wallet
+is meant to give every member state a login of this kind. Denmark's version,
+AltID, launched in June 2026.
+
+Every checker keeps its own list of the countries it accepts. A Danish forum
+could accept Danish and Swedish signatures side by side, each under its own
+label.
+
+One warning. The design stops an issuer from seeing what people sign. It cannot
+stop a government from refusing credentials to some people, handing out false
+ones, or making signing compulsory. Where the issuer cannot be trusted, readers
+elsewhere can leave that country off their list.
+
+Only the Danish version exists, as a prototype. More in
+[Building it for another country](docs/other-countries.md).
+
 ## Where it stands
 
 **Built and tested as a prototype:** the rules, a browser extension, a
@@ -200,6 +255,8 @@ No. It means a registered person stands behind exactly that text.
 | | |
 |---|---|
 | The idea, in full | [Concept paper](docs/concept-paper.md) |
+| What it could do for public debate, and the risks | [Public debate](docs/society.md) |
+| Building it for another country | [Other countries](docs/other-countries.md) |
 | What connecting to MitID would take | [MitID assessment](docs/mitid-integration.md) |
 | What can go wrong | [Threat model](spec/threat-model.md) |
 | The evidence behind each claim | [Acceptance evidence](docs/acceptance.md) |

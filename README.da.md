@@ -26,6 +26,30 @@ Jeg synes, Danmark har brug for en bredere debat om digital suverænitet.
 > Login er en erstatning med opdigtede personer, og ingen uden for projektet har
 > gennemgået sikkerheden. Den viser, at idéen virker. Den er ikke klar til brug.
 
+## Hvad det kan hjælpe med
+
+![I dag kan én person ligne en hel flok. Med underskrevne beskeder tæller hver registreret person én gang](docs/images/problems.da.svg)
+
+Civic Proof hjælper dér, hvor problemet er, at man ikke ved, om en stemme er et
+rigtigt menneske, eller hvor mange mennesker der i virkeligheden taler.
+
+| Problem i dag | Hvad der ændrer sig | Hvad det ikke løser |
+|---|---|---|
+| **Falske flokke.** Én person, én virksomhed eller én stat styrer tusindvis af konti, og kunstig intelligens kan nu skrive for dem alle. I 2017 var næsten 18 af de 22 mio. høringssvar til en amerikansk myndighed falske. | En underskrevet besked kommer fra en registreret person, og hver person har ét pseudonym. Mange underskrevne stemmer er mange mennesker. | Falske konti kan stadig skrive uden underskrift. |
+| **Forvanskede citater.** Ord bliver ændret og sendt videre. | Ændres ét ord, fejler kontrollen. | Billeder, lyd og video. |
+| **Falske anmeldelser.** Forbudt i EU og USA, og stadig udbredt. | En side kan holde alle til én anmeldelse pr. produkt. | En rigtig person kan stadig skrive en uærlig anmeldelse. |
+| **Folk, der forlader debatten.** Danske undersøgelser viser, at mange holder sig tilbage på grund af tonen, især unge og kvinder. | De, der står for en debat, kan begrænse, hvor meget én person skriver, og en udelukkelse holder. | Det gør ingen venligere. |
+| **Oversvømmede høringer.** Høringer og indbakker, der fyldes med beskeder fra ingen. | En myndighed kan tælle mennesker i stedet for beskeder, uden at indsamle navne. | Det viser et CPR-nummer, ikke statsborgerskab eller adresse. |
+
+Det afgør aldrig, hvad der er sandt. En registreret person kan tage fejl, kan
+lyve og kan underskrive tekst, som en maskine har skrevet. Det nye er, at et
+rigtigt menneske står bag ordene, og at hver person tæller én gang.
+
+Det rummer også risici. Den største er, at beskeder uden underskrift begynder at
+se mistænkelige ud, og at mennesker, der ikke kan underskrive, bliver skubbet
+ud. Læs mere i [Hvad det kan gøre for den offentlige debat](docs/society.md) (på
+engelsk).
+
 ## Sådan virker det
 
 ![Tre trin: log ind én gang om året, underskriv en besked på din egen enhed, alle kan kontrollere den](docs/images/how-it-works.da.svg)
@@ -151,6 +175,39 @@ Tallene stammer fra offentlige prislister, der er fundet ved søgning. De er ikk
 bekræftet hos MitID. Se [vurderingen af MitID](docs/mitid-integration.md) (på
 engelsk).
 
+## Andre lande
+
+![Hvert land kommer med sit eget login og sin egen oplysning. Alt andet er fælles](docs/images/other-countries.da.svg)
+
+Civic Proof er ikke bundet til Danmark. Tre ting er nationale. Alt andet er
+fælles.
+
+| Nationalt | Fælles for alle |
+|---|---|
+| Login. I Danmark MitID | Koden, og hvordan den kontrolleres |
+| Den oplysning, der bekræftes. I Danmark at man har et CPR-nummer | Browserudvidelsen, kontrollen og de andre værktøjer |
+| Den instans, der udsteder legitimationer, og den lov, den arbejder under | Privatlivsreglerne: ét pseudonym ad gangen og ingen identitet i beviset |
+
+Et land skal have fire ting: et betroet digitalt login, et register, der kan
+svare ja eller nej, et lovgrundlag og en udsteder, som folk har grund til at
+stole på. Sverige, Norge, Finland og Estland har de to første. Det tyske id-kort
+giver allerede hver tjeneste sit eget pseudonym. EU's digitale
+identitetstegnebog skal give alle medlemslande et login af den slags. Den danske
+udgave, AltID, blev lanceret i juni 2026.
+
+Hver kontrol har sin egen liste over de lande, den godtager. Et dansk
+debatforum kunne godtage danske og svenske underskrifter side om side, hver
+under sin egen betegnelse.
+
+Én advarsel. Løsningen forhindrer, at udstederen kan se, hvad folk
+underskriver. Den kan ikke forhindre en regering i at nægte nogle mennesker en
+legitimation, i at udstede falske eller i at gøre underskrift obligatorisk. Hvor
+man ikke kan stole på udstederen, kan læsere andre steder lade det land stå uden
+for deres liste.
+
+Kun den danske version findes, som prototype. Læs mere i
+[Sådan kan det bygges til et andet land](docs/other-countries.md) (på engelsk).
+
 ## Status
 
 **Bygget og afprøvet som prototype:** reglerne, en browserudvidelse, et
@@ -211,6 +268,8 @@ De øvrige dokumenter er på engelsk.
 | | |
 |---|---|
 | Idéen i sin helhed | [Konceptpapir](docs/concept-paper.md) |
+| Hvad det kan gøre for den offentlige debat, og risiciene | [Den offentlige debat](docs/society.md) |
+| At bygge det til et andet land | [Andre lande](docs/other-countries.md) |
 | Hvad en kobling til MitID kræver | [Vurdering af MitID](docs/mitid-integration.md) |
 | Hvad der kan gå galt | [Trusselsmodel](spec/threat-model.md) |
 | Dokumentationen bag hver påstand | [Dokumentation for acceptkriterierne](docs/acceptance.md) |

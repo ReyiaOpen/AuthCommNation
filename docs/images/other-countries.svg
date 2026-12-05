@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 408" role="img" aria-labelledby="t d">
+  <title id="t">Each country brings its own login and its own fact. Everything else is shared</title>
+  <desc id="d">Four examples of what is national: Denmark with MitID and the CPR number, Sweden with BankID and the personal number, an EU country with the EU identity wallet, and any country with a trusted eID and a register. All plug into a shared core: the code and how it is checked, the tools, and the privacy rules. Each checker keeps its own list of the countries it accepts. Only the Danish version exists, as a prototype.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; fill: #14201d; }
+    .name { font-size: 16px; font-weight: 700; }
+    .line { font-size: 13px; }
+    .state { font-size: 11.5px; font-weight: 700; }
+    .head { font-size: 15px; font-weight: 700; }
+    .item { font-size: 14px; font-weight: 700; }
+    .sub { font-size: 13px; fill: #55655f; }
+    .note { font-size: 13.5px; fill: #55655f; }
+    .chip { font-size: 13px; font-weight: 700; }
+    .card { fill: #ffffff; stroke: #cdd6d3; stroke-width: 1.5; }
+    .arrow { fill: none; stroke: #55655f; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <rect width="800" height="408" rx="14" fill="#f3f6f5"/>
+
+  <rect class="card" x="24" y="24" width="170" height="112" rx="12"/>
+  <text class="name" x="38" y="50">Denmark</text>
+  <text class="line" x="38" y="74">Login: MitID</text>
+  <text class="line" x="38" y="93">Fact: CPR number</text>
+  <rect x="38" y="104" width="142" height="22" rx="11" fill="#d9efe4"/>
+  <text class="state" x="109" y="119" text-anchor="middle" style="fill:#0b6b47">prototype</text>
+
+  <rect class="card" x="218" y="24" width="170" height="112" rx="12"/>
+  <text class="name" x="232" y="50">Sweden</text>
+  <text class="line" x="232" y="74">Login: BankID</text>
+  <text class="line" x="232" y="93">Fact: personal number</text>
+  <rect x="232" y="104" width="142" height="22" rx="11" fill="#eceff0"/>
+  <text class="state" x="303" y="119" text-anchor="middle" style="fill:#55655f">not built</text>
+
+  <rect class="card" x="412" y="24" width="170" height="112" rx="12"/>
+  <text class="name" x="426" y="50">An EU country</text>
+  <text class="line" x="426" y="74">Login: EU ID wallet</text>
+  <text class="line" x="426" y="93">Fact: set nationally</text>
+  <rect x="426" y="104" width="142" height="22" rx="11" fill="#eceff0"/>
+  <text class="state" x="497" y="119" text-anchor="middle" style="fill:#55655f">not built</text>
+
+  <rect class="card" x="606" y="24" width="170" height="112" rx="12"/>
+  <text class="name" x="620" y="50">Any country</text>
+  <text class="line" x="620" y="74">Login: a trusted eID</text>
+  <text class="line" x="620" y="93">Fact: in a register</text>
+  <rect x="620" y="104" width="142" height="22" rx="11" fill="#eceff0"/>
+  <text class="state" x="691" y="119" text-anchor="middle" style="fill:#55655f">not built</text>
+
+  <g class="arrow">
+    <path d="M109 140v22m-6-7l6 7l6-7"/><path d="M303 140v22m-6-7l6 7l6-7"/><path d="M497 140v22m-6-7l6 7l6-7"/><path d="M691 140v22m-6-7l6 7l6-7"/>
+  </g>
+
+  <rect x="24" y="168" width="752" height="104" rx="12" fill="#dde8f6"/>
+  <text class="head" x="44" y="196">Shared by every country</text>
+  <text class="item" x="44" y="228">The code</text>
+  <text class="sub" x="44" y="248">and how it is checked</text>
+  <text class="item" x="296" y="228">The tools</text>
+  <text class="sub" x="296" y="248">extension, checker, bot</text>
+  <text class="item" x="548" y="228">The privacy rules</text>
+  <text class="sub" x="548" y="248">one pseudonym, no names</text>
+
+  <text class="head" x="24" y="306">Each checker keeps its own list of the countries it accepts</text>
+  <rect x="24" y="320" width="150" height="30" rx="15" fill="#d9efe4" stroke="#0b6b47" stroke-width="1.5"/>
+  <path d="M42 335.5l4.5 4.5l8-9" fill="none" stroke="#0b6b47" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="chip" x="64" y="340">Denmark</text>
+  <rect x="186" y="320" width="150" height="30" rx="15" fill="#d9efe4" stroke="#0b6b47" stroke-width="1.5"/>
+  <path d="M204 335.5l4.5 4.5l8-9" fill="none" stroke="#0b6b47" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="chip" x="226" y="340">Sweden</text>
+  <rect x="348" y="320" width="190" height="30" rx="15" fill="#eceff0" stroke="#9db0aa" stroke-width="1.5"/>
+  <path d="M366 335h12" fill="none" stroke="#55655f" stroke-width="2.2" stroke-linecap="round"/>
+  <text class="chip" x="388" y="340" style="fill:#55655f">an untrusted issuer</text>
+
+  <text class="note" x="400" y="384" text-anchor="middle">Only the Danish version exists, as a prototype with a stand-in for MitID.</text>
+</svg>
