@@ -1,0 +1,6 @@
+# Settings for the generated Swift and Kotlin (scripts/build-mobile-bindings.sh).
+
+[bindings.kotlin]
+# The same Kotlin runs in the Android app, from Android 8 on, and on a desktop JVM
+# for the tests. This keeps it to calls that all of them have.
+java_8_compatible = true

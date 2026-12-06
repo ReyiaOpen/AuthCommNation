@@ -37,6 +37,7 @@ pub mod proof;
 pub mod receipt;
 pub mod renewal;
 pub mod seal;
+pub mod similar;
 pub mod trust;
 pub mod verify;
 

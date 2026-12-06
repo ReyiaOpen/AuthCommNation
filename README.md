@@ -123,7 +123,7 @@ There are four ways to use it:
 |---|---|---|
 | **Browser extension** | Adds a Sign button to the text fields of a website, and shows a badge beside signed posts. You switch it on for the websites you choose. | Built. Tested on two demo websites, not yet on real ones |
 | **Copy and check** | Copy any post, with its code, into the checker. This works for every app, because it needs only the text. | Built |
-| **Phone keyboard** | A keyboard with a Sign button, so that messages can be signed inside the apps on a phone. | Not built yet |
+| **Phone app** | An app for Android and one for iPhone that sign and check on the phone itself. On Android, "Sign with Civic Proof" also appears in the menu on selected text in other apps. | Both are built. Neither has been run on a real phone ([details](docs/mobile-apps.md)) |
 | **Moderator bot** | Checks the posts in a community and says what it found, so readers do not have to install anything. | Built for Reddit. Never run on Reddit |
 
 A platform can also choose to build the check in. That makes it more
@@ -239,6 +239,10 @@ As people post, each public comment can be turned into a small record on the
 side: the day, the community, whether it was signed, and a set of numbers that
 describe its wording. Nobody posting has to do anything.
 
+A person's own phone can also work out those numbers for a message they sign,
+so the text passes through nobody else. That would be the person's choice, and
+switched off until they turn it on.
+
 Collected in one place, such records answer questions nobody can answer today:
 
 * **How many people hold this view?** Not how many times it was posted.
@@ -311,6 +315,9 @@ anonymous records of them, and a page for trying it out.
   independent confirms it yet.
 * **Real websites.** It has been tested on two demo websites, not on existing
   services. The Reddit bot has never run on Reddit.
+* **Phones.** There is an Android app and an iPhone app, on top of one shared
+  wallet that is tested. Neither has been run on a real phone yet, and neither
+  asks for a fingerprint or a face before signing.
 * **Text only.** Pictures, video and links are not covered.
 
 The full list is in the [threat model](spec/threat-model.md).
@@ -354,6 +361,7 @@ away the fake crowd that makes a false claim look widely believed.
 | What it could do for public debate, and the risks | [Public debate](docs/society.md) |
 | Building it for another country | [Other countries](docs/other-countries.md) |
 | A database for government and researchers | [A shared record of public debate](docs/research-database.md) |
+| Apps for iPhone and Android | [Phone apps](docs/mobile-apps.md) |
 | What connecting to MitID would take | [MitID assessment](docs/mitid-integration.md) |
 | What can go wrong | [Threat model](spec/threat-model.md) |
 | The evidence behind each claim | [Acceptance evidence](docs/acceptance.md) |

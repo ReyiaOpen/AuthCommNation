@@ -1,0 +1,81 @@
+name: Phone apps
+
+# Builds and tests what the phone apps are made of, on GitHub's machines: the shared
+# core driven from Kotlin and Swift, the Android app, and the iPhone app for the
+# simulator. Nothing here needs a secret or an Apple account. Sending the iPhone app
+# to TestFlight is a separate workflow that someone starts by hand.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "crates/**"
+      - "mobile/**"
+      - "config/**"
+      - "scripts/build-mobile-bindings.sh"
+      - "scripts/test-mobile-bindings.sh"
+      - "scripts/build-android.sh"
+      - "scripts/build-ios.sh"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/mobile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Core from Kotlin and Swift, and the Android app
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses Git's SHA-256 format, which actions/checkout@v4 could not
+      # fetch. A plain clone works.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Rust for Android
+        run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          cargo install cargo-ndk --locked
+      - name: Kotlin and Swift against the core, the issuer and the proof store
+        run: scripts/test-mobile-bindings.sh
+      - name: Android app
+        run: scripts/build-android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: civic-proof-android-debug
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  ios:
+    name: iPhone app, built for the simulator
+    runs-on: macos-latest
+    steps:
+      # This repository uses Git's SHA-256 format, which actions/checkout@v4 could not
+      # fetch. A plain clone works.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+      - name: Rust for iPhone
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: Swift and Kotlin against the core, the issuer and the proof store
+        run: scripts/test-mobile-bindings.sh
+      - name: iPhone app
+        run: scripts/build-ios.sh

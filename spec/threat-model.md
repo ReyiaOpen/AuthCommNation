@@ -146,13 +146,37 @@ happens beside the protocol ([protocol, section 12](protocol.md),
 | R10 | The moderator alert becomes a way to act against a view | Open | It is off by default and reports only. What moderators do with a report is theirs to decide. |
 | R11 | The platform that supplies records links them to accounts | Out of scope | A platform already knows which account posted what. The records add nothing to that, and the database receives no accounts. |
 | R12 | Records without names are still personal data | Open | Comments on politics reveal opinions, and European law protects those specially for as long as a record can be linked to a person. No assessment has been made. |
+| R13 | A device sends a false vector for its own message, to hide it from a group or to push it into one | Reduced | Addressed for public posts, where anyone can recompute the vector from the text. Where the text is not shared, nobody can check. A record from a device can carry the proof for the message, so one person still counts as one person, whatever vectors they send. Marking such records as coming from the writer is designed and not built. |
+| R14 | Contributing a record from a phone shows the receiver the phone's network address, close to the time of posting | Open | Contribution is the holder's choice and off by default. Sending later, and through a relay, is designed and not built. No phone app exists yet. |
+| R15 | Computing vectors on the device grows into examining everything a person writes | Addressed in the rules, open in practice | A wallet computes a vector only for a text its holder chose to sign and post, and sends one nowhere without the holder's choice ([protocol, section 12](protocol.md)). Nothing technical stops a different app from doing more. That is a matter for law and for review of the apps. |
+| R16 | A proof store that receives vectors groups the sealed proofs it holds by subject | Addressed | A vector is never sent to a proof store. The store sees sealed data and a lookup id, as before. |
 
-## 8. Not done, and needed before any real deployment
+## 8. Phone apps
+
+The Android and iPhone apps ([phone apps](../docs/mobile-apps.md)) are a third
+kind of wallet beside the browser extension and the command-line client. They
+share the core, so sections 3 to 6 apply to them. This is what differs.
+
+| # | Threat | Status | Control and remainder |
+|---|---|---|---|
+| P1 | Theft of the wallet from the phone | Reduced | The wallet is encrypted on the device: under an Android Keystore key, or in the iPhone Keychain, readable only while the phone is unlocked. It is left out of backups and transfers. Code running as the app can still use it, and a copied credential signs until the end of its month (A1). |
+| P2 | Someone with the unlocked phone signs as its owner | Open | The approval screen is the only step. Neither app asks for a fingerprint, a face or the passcode before signing. |
+| P3 | Another app takes the answer to a sign-in | Addressed | A phone lets any app claim the address the issuer redirects to. The one-time code that arrives there is useless without the code verifier, which only the wallet that started the sign-in holds. The wallet also forgets a sign-in as soon as any answer to it arrives. |
+| P4 | Another app drives the wallet through the text menu or the share button | Reduced | Text that arrives that way is only shown. Nothing is signed without the approval screen, which shows the exact text. An app that draws over the screen could mislead the tap. No protection against overlays is set. |
+| P5 | The built-in demo is mistaken for the real thing | Reduced | Its issuer key is published, so anyone can make its credentials, and anyone can make a "verified" demo message. Every result from it is marked as a demo, and its issuer is in no other client's trust policy. A demo proof leaves the phone only when its owner sends it along with a message, and only another wallet in the built-in demo uses it. The marking is the only thing a screenshot of the app carries. |
+| P10 | A proof sent along with a message is swapped, altered or forged | Addressed | A proof is opened only by the code of its own message, and is then verified like one from a resolver: against the text and against the issuer's key. One that does not open is ignored, and the message shows as not checkable. The day in the receipt that comes with it is signed with the demo store's published key, so in the demo it proves nothing, like the rest of the demo. A connected wallet does not use proofs that come along. |
+| P6 | A connected wallet is pointed at a hostile issuer or proof store | Reduced | The addresses are typed by the person. The wallet accepts a credential only if it verifies under the trust policy shipped with the app, so a hostile issuer cannot issue one. A hostile proof store can refuse, withhold or log, as any resolver can (section 4). |
+| P7 | Interception of a connected wallet's connections | Reduced | Connections are verified against a list of certificate authorities carried in the core, not the phone's own. An address beginning `http://` is accepted, for trying the apps against servers on one's own network, and is not protected at all. A real deployment has to refuse it. |
+| P8 | The list of signed messages on the phone is read | Open | The wallet keeps the first words of each signed message so that a proof can be withdrawn. Anyone who opens the unlocked app sees them. |
+| P9 | The apps themselves are altered or wrong | Open | Neither app has been reviewed, and neither has been run on a real phone. Releases are not signed or reproducible. |
+
+## 9. Not done, and needed before any real deployment
 
 * An independent review of the protocol, the cryptographic profile and the code.
 * Integration with an authorized eID broker under its terms, replacing the mock.
 * Protection of issuer keys, key ceremonies, and a governed, signed trust policy.
 * Hardware-backed or passphrase-protected credential storage, user presence, recovery.
+* For the phone apps: a run on real phones, a fingerprint, face or passcode check before signing, refusing unprotected addresses, and a review of both apps.
 * Network privacy toward the resolver, and resolver operations: retention, abuse limits, deletion duties.
 * Independent evidence of time for receipts, such as a transparency log, and a plan for keeping old proofs sound as algorithms age.
 * A rule for naming contexts, so that a lasting identity belongs to one platform.

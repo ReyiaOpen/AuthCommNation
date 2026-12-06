@@ -130,7 +130,7 @@ Der er fire måder at bruge det på:
 |---|---|---|
 | **Browserudvidelse** | Giver hjemmesidens tekstfelter en knap til at underskrive og viser en markering ved underskrevne indlæg. Du slår den selv til på de hjemmesider, du vælger. | Bygget. Afprøvet på to demonstrationssider, endnu ikke på rigtige |
 | **Kopiér og tjek** | Kopiér et hvilket som helst indlæg med dets kode ind i kontrollen. Det virker for alle apps, fordi det kun kræver teksten. | Bygget |
-| **Mobiltastatur** | Et tastatur med en knap til at underskrive, så beskeder kan underskrives inde i apps på telefonen. | Ikke bygget endnu |
+| **Mobilapp** | En app til Android og en til iPhone, der underskriver og kontrollerer på selve telefonen. På Android findes "Sign with Civic Proof" også i menuen på markeret tekst i andre apps. | Begge er bygget. Ingen af dem er kørt på en rigtig telefon ([detaljer](docs/mobile-apps.md), på engelsk) |
 | **Moderatorrobot** | Kontrollerer indlæggene i et fællesskab og fortæller, hvad den fandt, så læserne ikke skal installere noget. | Bygget til Reddit. Har aldrig kørt på Reddit |
 
 En platform kan også vælge at bygge kontrollen ind. Det gør det nemmere. Det er
@@ -251,6 +251,10 @@ Mens folk skriver, kan hver offentlig kommentar blive til en lille post ved
 siden af: dagen, fællesskabet, om den var underskrevet, og en række tal, der
 beskriver ordlyden. De, der skriver, skal ikke gøre noget.
 
+Ens egen telefon kan også selv regne de tal ud for en besked, man underskriver,
+så teksten ikke skal forbi nogen anden. Det er ens eget valg, og det er slået
+fra, indtil man selv slår det til.
+
 Samlet ét sted kan sådanne poster besvare spørgsmål, som ingen kan besvare i
 dag:
 
@@ -327,6 +331,10 @@ hinanden, og laver anonyme poster om dem, og en side, hvor man kan prøve det.
   bekræfter den endnu.
 * **Rigtige hjemmesider.** Det er afprøvet på to demonstrationssider, ikke på
   eksisterende tjenester. Reddit-robotten har aldrig kørt på Reddit.
+* **Telefoner.** Der er en app til Android og en til iPhone. Begge bygger på
+  den samme fælles kerne, som er afprøvet. Ingen af dem er kørt på en rigtig
+  telefon endnu, og ingen af dem beder om fingeraftryk eller ansigt, før de
+  underskriver.
 * **Kun tekst.** Billeder, video og links er ikke omfattet.
 
 Den fulde liste står i [trusselsmodellen](spec/threat-model.md) (på engelsk).
@@ -374,6 +382,7 @@ De øvrige dokumenter er på engelsk.
 | Hvad det kan gøre for den offentlige debat, og risiciene | [Den offentlige debat](docs/society.md) |
 | At bygge det til et andet land | [Andre lande](docs/other-countries.md) |
 | En database til myndigheder og forskere | [Et fælles register over debatten](docs/research-database.md) |
+| Apps til iPhone og Android | [Mobilapps](docs/mobile-apps.md) |
 | Hvad en kobling til MitID kræver | [Vurdering af MitID](docs/mitid-integration.md) |
 | Hvad der kan gå galt | [Trusselsmodel](spec/threat-model.md) |
 | Dokumentationen bag hver påstand | [Dokumentation for acceptkriterierne](docs/acceptance.md) |

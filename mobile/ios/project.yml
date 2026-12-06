@@ -1,0 +1,57 @@
+# The Xcode project of the iPhone app is made from this file with XcodeGen
+# (https://github.com/yonaskolb/XcodeGen), so that no project file has to be kept
+# in the repository:
+#
+#   scripts/build-ios.sh
+#
+# The app's screens are in CivicProof/. Everything else it does comes from the
+# Swift package in ../swift, which calls the shared core.
+name: CivicProof
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  CivicProof:
+    path: ../swift
+targets:
+  CivicProof:
+    type: application
+    platform: iOS
+    # A shared scheme, so that the app can be built from a terminal.
+    scheme: {}
+    sources:
+      - path: CivicProof
+      # The trust policy of the demo issuer and proof store, for a wallet that connects to them.
+      - path: ../../config/demo-trust-policy.json
+        buildPhase: resources
+    dependencies:
+      - package: CivicProof
+        product: CivicProofKit
+    info:
+      path: CivicProof/Info.plist
+      properties:
+        CFBundleDisplayName: Civic Proof
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSLocalNetworkUsageDescription: Civic Proof contacts the issuer and the proof store whose addresses you entered. They may be on your own network.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.reyiaopen.civicproof
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
