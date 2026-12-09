@@ -348,6 +348,19 @@ any warning label. Where a website gives unsigned accounts less room, that
 applies to them too. That is why other credentials matter, for example from
 other countries, and they can be added in the same way.
 
+**Doesn't AltID already do this?**
+
+No. AltID proves something about you to one service, when that service asks: an
+identity card, or that you are old enough. On social media that means checking
+the account, and only on the platforms that have built it in. For an age limit
+that is the right tool. Civic Proof works on the message. The proof goes with
+the text, so it needs nothing from the platform, it follows the text when it is
+copied somewhere else, and any reader can check it for themselves. A checked
+account says nothing about a single post: the account can be sold, shared or
+taken over afterwards, and a quote can be altered. The two fit together. AltID
+could be the sign-in that hands out the credential, in place of MitID. More in
+[Why the message, and not the account](docs/society.md#why-the-message-and-not-the-account).
+
 **Does "verified" mean the message is true?**
 
 No. It means a registered person stands behind exactly that text. It does take
