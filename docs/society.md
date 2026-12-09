@@ -365,6 +365,36 @@ volume, never a warning label. An unsigned post is never shown as fake. And
 credentials have to exist for people outside the main register. Without the
 last one, a limit on unsigned posts is a limit on those people.
 
+## Why the message, and not the account
+
+Most ways of dealing with fake voices check the **account**. A platform asks a
+person to prove something once, and marks the account. Verification ticks work
+like that. So does an identity wallet such as Denmark's AltID, as it is
+described today: it proves a fact about its holder, for example an age, to a
+service that asks for it. For an age limit that is the right tool.
+
+Civic Proof checks the **message**. That is its main difference from those, and
+it is deliberate.
+
+| | Checking the account | Checking the message |
+|---|---|---|
+| Who has to build it | Each platform, one by one, and only if it wants to | Nobody. The proof is part of the text |
+| Whom the reader has to trust | The platform's mark | Their own check |
+| When the text is copied somewhere else | The check stays behind | The proof goes with it |
+| After the check | The account can be sold, shared, taken over or handed to a program | Every message needs the wallet's approval. A lent wallet is still one voice |
+| A quote that was altered | Not noticed | Shown as not the signed text |
+| One person with many accounts | Each account can pass the check | Everything they sign counts as one voice |
+| What it covers | Everything the account does, with no effort from the person | Only the text a person chooses to sign |
+
+The last row is the price. A checked account covers pictures and video, and asks
+nothing more of its owner. A signature covers text, has to be asked for each
+time, and is only seen by readers who have a checker.
+
+The two fit together. A check of the account answers "may this person be here".
+A signature answers "does a person stand behind this text". And a wallet such as
+AltID could be the sign-in that hands out the credential, in place of MitID
+([other countries](other-countries.md)).
+
 ## A shared record for government and researchers
 
 Today nobody can say how many people are behind a debate. A platform sees
@@ -485,6 +515,10 @@ None of these has been tested.
 Found by web search in December 2026 and read as summaries. Not checked against
 the primary pages line by line.
 
+* Danish Agency for Digital Government, about AltID:
+  <https://en.digst.dk/systems/altid/about-altid/> and Biometric Update on its
+  launch (June 2026):
+  <https://www.biometricupdate.com/202606/denmark-launches-altid-digital-wallet-for-proof-of-age-identity>
 * New York Attorney General, report on fake comments to the FCC (May 2021):
   <https://ag.ny.gov/press-release/2021/attorney-general-james-issues-report-detailing-millions-fake-comments-revealing>
   and the report itself: <https://ag.ny.gov/sites/default/files/oag-fakecommentsreport.pdf>

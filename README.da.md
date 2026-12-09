@@ -367,6 +367,21 @@ underskrift og uden advarselsmærke. Hvor en hjemmeside giver konti uden
 underskrift mindre plads, gælder det også dem. Derfor er andre legitimationer
 vigtige, for eksempel fra andre lande, og de kan tilføjes på samme måde.
 
+**Gør AltID ikke allerede det?**
+
+Nej. AltID beviser noget om dig over for én tjeneste, når den tjeneste spørger:
+et id-kort, eller at du er gammel nok. På sociale medier betyder det, at kontoen
+bliver kontrolleret, og kun på de platforme, der har bygget det ind. Til en
+aldersgrænse er det det rigtige værktøj. Civic Proof arbejder med selve
+beskeden. Beviset følger teksten, så det kræver intet af platformen, det følger
+med, når teksten kopieres et andet sted hen, og enhver læser kan selv
+kontrollere det. En kontrolleret konto siger intet om det enkelte indlæg:
+Kontoen kan bagefter blive solgt, delt eller overtaget, og et citat kan være
+ændret. De to passer sammen. AltID kunne være det login, der udleverer
+legitimationen, i stedet for MitID. Mere i
+[Why the message, and not the account](docs/society.md#why-the-message-and-not-the-account)
+(på engelsk).
+
 **Betyder "bekræftet", at beskeden er sand?**
 
 Nej. Det betyder, at en registreret person står bag præcis den tekst. Men det
