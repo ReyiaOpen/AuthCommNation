@@ -217,6 +217,11 @@ beskeden kontrolleres mange år senere, også uden at nogen tjeneste er i drift.
 | | At et menneske har skrevet den |
 | | At kontoen, der har lagt den op, tilhører underskriveren |
 
+**Det er med vilje, at den ikke siger hvem.** En underskrift, der ikke nævner
+nogen, kan ikke nævne den forkerte, og den efterlader intet register over, hvem
+der skrev hvad. Den lader mennesker stå ved deres ord som rigtige mennesker uden
+at blive fundet.
+
 Det er frivilligt at underskrive. En besked uden kode er blot ubekræftet. Den
 får intet advarselsmærke, og den vises aldrig som falsk. En hjemmeside kan give
 konti, der ikke underskriver, mindre plads, som mange allerede gør med nye
@@ -380,6 +385,32 @@ Kontoen kan bagefter blive solgt, delt eller overtaget, og et citat kan være
 ændret. De to passer sammen. AltID kunne være det login, der udleverer
 legitimationen, i stedet for MitID. Mere i
 [Why the message, and not the account](docs/society.md#why-the-message-and-not-the-account)
+(på engelsk).
+
+**Hvorfor ikke et nyt socialt netværk, som man logger ind på med MitID?**
+
+Det ville være enkelt, og alt i det ville komme fra et rigtigt menneske. Men
+virksomheden bag kunne spore hver konto til en person og dermed alt, hvad
+personen skriver dér, for altid. Folk skulle forlade de platforme, hvor debatten
+foregår, og den debat ville være, som den var. Mennesker uden MitID ville stå
+udenfor. Og et indlæg, der blev kopieret ud af netværket, ville ikke have noget
+bevis med sig. Civic Proof er tænkt til de platforme, folk allerede bruger, og
+ingen ligger inde med koblingen mellem en person og det, personen underskriver.
+Mere i
+[Why not a social network that you enter with MitID](docs/society.md#why-not-a-social-network-that-you-enter-with-mitid)
+(på engelsk).
+
+**Er det en svaghed, at en underskrift ikke siger, hvem du er?**
+
+Nej. Det er selve pointen. En underskrift siger, at en registreret person har
+godkendt teksten, og aldrig hvilken. Derfor kan den ikke nævne den forkerte, når
+en anden styrer en konto. Der er intet register over, hvem der skrev hvad, som
+kan lække, kræves udleveret eller sælges. Intet følger et menneske hele livet.
+Og det er nok: For at vide, at fem hundrede kommentarer kom fra fem hundrede
+mennesker, behøver ingen at vide, hvilke mennesker. Prisen er, at en underskrift
+ikke kan stille en navngiven person til ansvar. Trusler håndteres som i dag, af
+platformen og politiet. Mere i
+[Not saying who is a feature, not a gap](docs/society.md#not-saying-who-is-a-feature-not-a-gap)
 (på engelsk).
 
 **Betyder "bekræftet", at beskeden er sand?**

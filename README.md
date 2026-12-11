@@ -207,6 +207,10 @@ message can be checked years later, even with no service running.
 | | That a human typed it |
 | | That the account posting it belongs to the signer |
 
+**Not saying who is deliberate.** A signature that names nobody cannot name the
+wrong person, and it leaves no register of who wrote what. It lets people stand
+behind their words as real people without being found.
+
 Signing is voluntary. A message without a code is simply unverified. It gets no
 warning label, and it is never shown as fake. A website may give accounts that
 do not sign less room, as many already do with new accounts. If something is out
@@ -360,6 +364,28 @@ account says nothing about a single post: the account can be sold, shared or
 taken over afterwards, and a quote can be altered. The two fit together. AltID
 could be the sign-in that hands out the credential, in place of MitID. More in
 [Why the message, and not the account](docs/society.md#why-the-message-and-not-the-account).
+
+**Why not a new social network that you enter with MitID?**
+
+It would be simple, and everything in it would come from a real person. But the
+company running it could trace every account to a person, and with that
+everything the person writes there, for good. People would have to leave the
+platforms where the debate is, and that debate would stay as it was. People
+without MitID would be outside. And a post copied out of the network would
+carry no proof with it. Civic Proof is meant for the platforms people already
+use, and nobody holds the link between a person and what they sign. More in
+[Why not a social network that you enter with MitID](docs/society.md#why-not-a-social-network-that-you-enter-with-mitid).
+
+**Is it a weakness that a signature does not say who you are?**
+
+No. It is the point. A signature says that a registered person approved the
+text, and never which one. So it cannot name the wrong person when someone else
+runs an account. There is no register of who wrote what to leak, to demand or to
+sell. Nothing follows a person for life. And it is enough: to know that five
+hundred comments came from five hundred people, nobody needs to know which
+people. The price is that a signature cannot hold a named person to account.
+Threats are dealt with as they are today, by the platform and the police. More
+in [Not saying who is a feature, not a gap](docs/society.md#not-saying-who-is-a-feature-not-a-gap).
 
 **Does "verified" mean the message is true?**
 

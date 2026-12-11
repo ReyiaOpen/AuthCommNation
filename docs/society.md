@@ -22,6 +22,9 @@ any figure before quoting it. Sources are listed at the end.
   democracy in the western world.
 * It matters to the platforms too. A social network whose users stop believing
   that the others are real has little left to offer.
+* It checks the **message, not the account**, and it **never says who signed**.
+  Both are deliberate. Not naming anyone is what makes it safe to use: there is
+  no register of who wrote what, and it is still enough to count people.
 * Records made on the side, as people post, could give government and
   researchers a shared picture of public debate without knowing who anyone is.
 * It brings risks of its own. The largest is that speech without a signature
@@ -395,6 +398,81 @@ A signature answers "does a person stand behind this text". And a wallet such as
 AltID could be the sign-in that hands out the credential, in place of MitID
 ([other countries](other-countries.md)).
 
+## Why not a social network that you enter with MitID
+
+Another answer to fake voices is a new, local network where everyone logs in
+with MitID. Such a network has been proposed in Denmark. A search in December
+2026 found none that had launched, so this section is about the idea in general.
+
+It has real strengths. It is simple to understand. Everything inside comes from
+a real person, pictures and video included. Nobody needs an extra tool. Threats
+can be traced through the courts. And it needs nothing new from MitID, where
+Civic Proof still waits for an answer about MitID's terms.
+
+For the person using it, these things are worse:
+
+| | A network you enter with MitID | A signature on the message |
+|---|---|---|
+| Who can trace an account to a person | The operator. To log someone in, it receives an identifier for them, and often a name or an age | Nobody. The issuer never sees a message, and the platform never learns who signed |
+| Where it works | Inside that network. People have to move, and the debate they left stays as it was | Meant for the platforms people already use. Tried on demo websites so far |
+| What follows a person | Everything they write there, for good, under one account | A tag that changes every day, and a pseudonym that can be changed |
+| Choice | All or nothing: verify to get in | Message by message. Not signing stays allowed |
+| People without MitID | Outside | Can still take part, unsigned |
+| A post copied somewhere else | Nothing shows where it came from | The proof goes with it |
+| Dependence | One company's rules, moderation, business and survival | An open format that any client can check |
+
+A careful operator can keep only an anonymous identifier. The person using the
+network then has a promise. With a signature on the message nobody holds the
+link, so there is nothing to promise.
+
+The two are not either-or. A local network could accept a Civic Proof credential
+as its way in, and would then not hold the link at all.
+
+### Three things a check of the account cannot know
+
+* **Who is writing.** An account is checked when it is opened. After that a
+  relative, an employee or a media company can run it, and the accounts of
+  well-known people often are run that way. The mark on the account then says
+  more than the check knew.
+* **Whether the person deserves trust.** A check of identity shows that someone
+  exists. A network that advertises "everyone here is verified" invites more
+  trust than that can carry. The same limit holds for a signature: verified does
+  not mean true.
+* **What the register will be used for later.** A register of who held which
+  views does not fade. Denmark has an example. A transcript of the Danish Nazi
+  party's membership file was made in 1945, part of it was published only in
+  2018, and it is still read for names more than eighty years on. Whatever one
+  thinks of each such case, a network that ties MitID to everything its users
+  write builds that kind of register about all of them, for every opinion,
+  including the ones that only become unwelcome later.
+
+### Not saying who is a feature, not a gap
+
+A signature here says "a registered person approved this text". It never says
+which person. That can look like something missing. **It is the part that makes
+the rest safe to use.**
+
+* **It claims only what it can know.** A system that names a person is wrong
+  every time someone else holds the phone or runs the account, and readers are
+  then misled in that person's name. A signature that names nobody cannot name
+  the wrong person.
+* **There is no register to leak, to demand or to sell.** Nobody holds a list of
+  which person signed what: not the issuer, not the proof store, not the
+  platform.
+* **Nothing follows a person for life.** The signature attaches no name to what
+  someone wrote, then or forty years later.
+* **People can say what is hard to say.** Someone with an unpopular view, in a
+  small town, in an exposed job, or with someone to fear, can stand behind their
+  words as a real person without being found.
+* **It is enough for the problem.** The fake crowd is a problem of counting, not
+  of names. To know that five hundred comments came from five hundred people,
+  nobody needs to know which people.
+
+The price is real, and it stays. A signature cannot hold a named person to
+account. Threats and harassment are dealt with as they are today, by the
+platform and the police, through the account that posted them. And someone who
+wants to be recognised by name has to say who they are in some other way.
+
 ## A shared record for government and researchers
 
 Today nobody can say how many people are behind a debate. A platform sees
@@ -427,8 +505,9 @@ design, its safeguards and where they could fail are in
 * **It does not judge truth.** A registered person can be wrong, and can lie.
 * **It does not show that a human wrote the text,** only that a person stood
   behind it.
-* **It does not identify anyone.** That is the point, and it also means a
-  signature cannot hold a named person to account.
+* **It does not identify anyone.** That is the point
+  ([why](#not-saying-who-is-a-feature-not-a-gap)), and it also means a signature
+  cannot hold a named person to account.
 * **It covers text only.** Deepfakes in picture, sound and video need other
   tools.
 * **It does nothing for readers who do not check,** and nothing on platforms
@@ -515,6 +594,11 @@ None of these has been tested.
 Found by web search in December 2026 and read as summaries. Not checked against
 the primary pages line by line.
 
+* A proposal for a publicly owned Danish platform with verified users, in
+  Altinget:
+  <https://www.altinget.dk/digital/artikel/forening-sociale-medier-er-offentlig-infrastruktur-derfor-boer-de-ejes-af-faellesskabet>
+* The Bovrup file, the transcript of the Danish Nazi party's membership file:
+  <https://en.wikipedia.org/wiki/Bovrup-kartoteket>
 * Danish Agency for Digital Government, about AltID:
   <https://en.digst.dk/systems/altid/about-altid/> and Biometric Update on its
   launch (June 2026):
